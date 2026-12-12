@@ -20,11 +20,6 @@ export const profile = [
         handle: 'ChadMaddela',
       },
       {
-        platform: 'gitlab',
-        url: 'https://gitlab.com/charlesmaddela',
-        handle: 'charlesmaddela',
-      },
-      {
         platform: 'linkedin',
         url: 'https://linkedin.com/in/chadmaddela',
         handle: 'chadmaddela',

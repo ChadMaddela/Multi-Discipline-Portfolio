@@ -4,7 +4,7 @@ import { DomainSlug, HttpsUrl, maybe } from './primitives.ts';
 /** The work address must never appear on the site (spec Section 3). */
 const FORBIDDEN_EMAIL = /accenture/i;
 
-export const SocialPlatform = z.enum(['github', 'gitlab', 'linkedin']);
+export const SocialPlatform = z.enum(['github', 'linkedin']);
 
 export const Profile = z
   .object({

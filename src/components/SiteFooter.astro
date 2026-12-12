@@ -1,14 +1,16 @@
 ---
 /**
- * Footer, after the owner's previous site: copyright on the left, a square
- * back-to-top button on the right. Contact links from `profile` (email +
- * socials; the phone is never rendered, D2) sit between them from `md`, and
- * on their own row above below `md`.
+ * Footer, after the owner's previous site: copyright on the left, an outlined
+ * square back-to-top button on the right. Contact links from `profile` (email +
+ * socials; the phone is never rendered, D2) are line icons, drawn in the same
+ * 24px / 1.5 stroke language as the theme toggle, each a 44px target with its
+ * name and address for screen readers. They sit between the copyright and the
+ * button from `md`, and on their own row above below `md`.
  *
  * The year is the build year. Back to top targets `#top` (the <body>, see
  * BaseLayout); it glides only under prefers-reduced-motion: no-preference
- * (global.css). The button's negative margins keep the 44px target from
- * making the footer taller.
+ * (global.css). Negative margins keep the 44px targets from making the footer
+ * taller.
  */
 import { getProfile } from '@/lib/collections';
 import { displayName } from '@/lib/display-name';
@@ -17,15 +19,27 @@ const profile = await getProfile();
 const name = displayName(profile.name, { formal: false });
 const buildYear = new Date().getFullYear();
 
+type Platform = (typeof profile.socials)[number]['platform'];
+type Icon = 'email' | Platform;
+
 const PLATFORM_LABELS = {
   github: 'GitHub',
-  gitlab: 'GitLab',
   linkedin: 'LinkedIn',
-} as const satisfies Record<(typeof profile.socials)[number]['platform'], string>;
+} as const satisfies Record<Platform, string>;
 
-const links = [
-  { label: 'Email', detail: profile.email, url: `mailto:${profile.email}`, rel: undefined },
+/** Stroke paths on a 24×24 grid. GitHub outline after Feather (MIT). */
+const ICON_PATHS = {
+  email: ['M3 5h18v14H3z', 'M3 7l9 6 9-6'],
+  github: [
+    'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22',
+  ],
+  linkedin: ['M3 3h18v18H3z', 'M8 10v7', 'M8 7v.01', 'M12 17v-7', 'M12 13.5a3 3 0 0 1 6 0V17'],
+} as const satisfies Record<Icon, readonly string[]>;
+
+const links: { icon: Icon; label: string; detail: string; url: string; rel: string | undefined }[] = [
+  { icon: 'email', label: 'Email', detail: profile.email, url: `mailto:${profile.email}`, rel: undefined },
   ...profile.socials.map((social) => ({
+    icon: social.platform,
     label: PLATFORM_LABELS[social.platform],
     detail: social.handle,
     url: social.url,
@@ -36,13 +50,29 @@ const links = [
 
 <footer class="mx-auto w-full max-w-page px-gutter">
   <div class="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-rule py-4">
-    <ul class="type-label flex w-full flex-wrap gap-x-6 gap-y-2 md:order-2 md:w-auto" aria-label="Contact and profiles">
+    <ul class="-my-2 flex w-full flex-wrap gap-x-2 md:order-2 md:w-auto" aria-label="Contact and profiles">
       {
         links.map((link) => (
           <li>
-            <a href={link.url} rel={link.rel} class="text-fg-muted no-underline hover:text-fg">
-              {link.label}
-              <span class="sr-only">: {link.detail}</span>
+            <a
+              href={link.url}
+              rel={link.rel}
+              title={link.label}
+              class="grid size-touch place-items-center text-fg-muted transition-motion hover:text-fg"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                class="size-5 fill-none stroke-current"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                {ICON_PATHS[link.icon].map((d) => <path d={d} />)}
+              </svg>
+              <span class="sr-only">
+                {link.label}: {link.detail}
+              </span>
             </a>
           </li>
         ))
@@ -54,7 +84,7 @@ const links = [
     <a
       href="#top"
       aria-label="Back to top"
-      class="group -my-2 grid size-touch shrink-0 place-items-center bg-fg text-bg md:order-3"
+      class="group -my-2 grid size-touch shrink-0 place-items-center border border-rule-strong text-fg transition-motion hover:border-fg md:order-3"
     >
       <svg
         aria-hidden="true"

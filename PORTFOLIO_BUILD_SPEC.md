@@ -98,7 +98,8 @@ src/content/
   work address, which must never appear on this site
 - Phone: `[redacted]` — stored in `profile` with `publish: false`. Never
   rendered in HTML, `security.txt`, or metadata (see Section 11, D2).
-- GitHub: `github.com/ChadMaddela` · GitLab: `gitlab.com/charlesmaddela`
+- GitHub: `github.com/ChadMaddela`. GitLab is not linked on the site (owner,
+  2026-12-13).
 - LinkedIn: `linkedin.com/in/chadmaddela`
 - Location: Philippines
 
