@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * Post-build gate over dist/. Run after `astro build`.
+ *
+ * Every HTML page:
+ *   - has a CSP <meta>, placed before any <script>
+ *   - CSP has no 'unsafe-inline' / 'unsafe-eval'
+ *   - every inline <script>/<style> body is hashed in the CSP
+ *   - has no style="" attributes
+ * Every text file (html/css/js/xml/txt/json/svg/webmanifest):
+ *   - no "accenture.com" (work address must never appear)
+ *   - no fragment of the phone number (D2): fragments, or the full
+ *     number with any separators
+ */
+import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const DIST = join(ROOT, 'dist');
+const TEXT = /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/;
+
+const FORBIDDEN = [
+  { id: 'work-email-domain', test: /accenture\.com/i },
+  { id: 'phone-full', test: /[redacted]/ },
+];
+
+async function* walk(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) yield* walk(path);
+    else yield path;
+  }
+}
+
+const sha256 = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
+const failures = [];
+let pages = 0;
+let textFiles = 0;
+
+for await (const file of walk(DIST)) {
+  if (!TEXT.test(file)) continue;
+  textFiles += 1;
+  const rel = relative(ROOT, file).replaceAll('\\', '/');
+  const text = await readFile(file, 'utf8');
+
+  for (const rule of FORBIDDEN) {
+    const match = rule.test.exec(text);
+    if (match) {
+      const at = Math.max(0, match.index - 40);
+      failures.push(`${rel}  [${rule.id}] …${text.slice(at, match.index + 40).replace(/\s+/g, ' ')}…`);
+    }
+  }
+
+  if (!file.endsWith('.html')) continue;
+  pages += 1;
+
+  const meta = /<meta http-equiv="content-security-policy" content="([^"]+)"/i.exec(text);
+  if (!meta) {
+    failures.push(`${rel}  [csp-missing] no CSP <meta>`);
+    continue;
+  }
+  const csp = meta[1];
+  const firstScript = text.search(/<script\b/i);
+  if (firstScript !== -1 && firstScript < meta.index) {
+    failures.push(`${rel}  [csp-order] a <script> precedes the CSP <meta>, so the policy does not cover it`);
+  }
+  for (const banned of ["'unsafe-inline'", "'unsafe-eval'"]) {
+    if (csp.includes(banned)) failures.push(`${rel}  [csp-unsafe] CSP contains ${banned}`);
+  }
+  for (const [kind, re] of [
+    ['script', /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi],
+    ['style', /<style\b[^>]*>([\s\S]*?)<\/style>/gi],
+  ]) {
+    for (const match of text.matchAll(re)) {
+      if (match[1].trim() === '') continue;
+      if (!csp.includes(sha256(match[1]))) {
+        failures.push(`${rel}  [csp-unhashed-${kind}] inline ${kind} not in CSP: ${match[1].slice(0, 60)}…`);
+      }
+    }
+  }
+  if (/<[a-z][^>]*\sstyle=/i.test(text)) failures.push(`${rel}  [style-attribute] inline style attribute`);
+}
+
+if (pages === 0) failures.push('dist/ has no HTML pages: run `npm run build` first');
+
+if (failures.length > 0) {
+  console.error(`check-dist: ${failures.length} problem(s)\n`);
+  console.error(failures.join('\n'));
+  process.exit(1);
+}
+console.log(`check-dist: OK (${pages} pages, ${textFiles} text files; CSP hashed, no forbidden strings)`);

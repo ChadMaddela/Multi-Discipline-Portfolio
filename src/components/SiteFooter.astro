@@ -1,0 +1,36 @@
+---
+import { getProfile } from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+
+const profile = await getProfile();
+const buildYear = new Date().getFullYear();
+
+const PLATFORM_LABELS = {
+  github: 'GitHub',
+  gitlab: 'GitLab',
+  linkedin: 'LinkedIn',
+} as const satisfies Record<(typeof profile.socials)[number]['platform'], string>;
+---
+
+<footer class="mt-section border-t border-rule">
+  <div
+    class="mx-auto flex max-w-page flex-col gap-6 px-gutter py-12 sm:flex-row sm:items-baseline sm:justify-between"
+  >
+    <ul class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Profiles elsewhere">
+      {
+        profile.socials.map((social) => (
+          <li>
+            <a href={social.url} rel="me noopener" class="type-label">
+              {PLATFORM_LABELS[social.platform]}
+              <span class="sr-only">: {social.handle}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="text-small text-fg-muted">
+      © {buildYear}
+      {displayName(profile.name, { formal: false })}
+    </p>
+  </div>
+</footer>

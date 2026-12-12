@@ -1,0 +1,82 @@
+# NOTES
+
+## Open questions. Phase 2 is blocked on these, so I stopped here.
+
+1. **Visual direction.** Runbook Step 3 says to propose three directions and
+   "do not pick for me". Picking one myself would change the plan, so that's
+   your call.
+2. **Hub copy doesn't exist yet.** The positioning line, the five domain
+   one-liners and the visitor-intent labels are all `todo()`. Section 1 only
+   describes the idea. If you build the hub without them it gets a name, five
+   labels and nothing else. Please supply the wording, or say "build it sparse".
+3. **RCMED featured card vs. the disclosure gate.** `clearance` is `pending`,
+   so by the rule the hub's featured RCMED card renders nothing. Does the gate
+   cover the problem/approach text you wrote in Section 3, or only media, links
+   and specifics? Either answer works. I just need to know which.
+
+## Handoff (2026-12-12)
+
+**Done:** Phase 1 (Foundations). `npm run verify` passes. Gate checks are in the
+log below. Committed on branch `phase-1-foundations`; not pushed, not merged.
+
+**Broke / caveats:**
+- On this PC Windows Application Control blocks Astro's native compiler
+  (`.node`). The local workaround is the WASM binding (see README, "Local
+  Windows note"). Every `npm install` removes it, so re-add it. When a
+  validation error kills the build under WASI, Node crashes on exit with a
+  libuv assertion (exit 127 instead of 1). It still fails, just noisily.
+  CI (Linux, native) is unaffected.
+- `/favicon.ico` 404s and logs one console error. A favicon is a design asset,
+  so it's left for Phase 2.
+- `npm audit`: 4 moderate (css-what via svgo inside Astro). Nothing at
+  high, so the CI gate passes.
+
+**Start here:** answer the three questions above, then go to runbook Step 3.
+`npm run todos` lists the 72 content TODOs and 3 disclosure gates.
+
+## Decisions log (judgment calls not in the spec)
+
+- **TypeScript 6.0.3, not 7.0.2.** `@astrojs/check` 0.9.12 peers on `^5 || ^6`.
+- **`light-dark()` instead of duplicated `@media` + `[data-theme]` blocks.** Each
+  colour is declared once and can't drift between modes. Any subtree can be
+  pinned (the specimen shows both modes at once). Browsers that lack it fall
+  back to UA black-on-white, which is still readable.
+- **Theme-init script is the first child of `<body>`, not in `<head>`.** Astro
+  puts the CSP `<meta>` at the end of `<head>`, and a meta CSP only governs
+  what follows it. Its hash comes from `initTheme.toString()` at render time
+  via `Astro.csp.insertScriptHash`, so it can't drift. Verified in Chrome: the
+  theme is set before `<header>` parses.
+- **Fonts: plain `@font-face`, not Astro's fonts API.** This keeps all CSS
+  external (no inline `<style>` to hash). The woff2 files were copied from
+  fontsource 5.3.1 and the package removed. Newsreader "standard" has both
+  opsz and wght axes.
+- **Primitives are `--ramp-*` in plain `:root`, not `@theme`.** That way Tailwind
+  generates no utilities for them, and components physically can't use them.
+- **`--*: initial` turns undefined steps into no-ops.** Verified: `p-5`,
+  `bg-red-500`, `text-lg` produce no CSS, so check-tokens needs no whitelist.
+  The risk is a silent no-op class, not off-token output.
+- **Two validation layers.** The inline loader checks collection-wide rules,
+  then Astro checks each entry. Both were tested independently and each fails
+  the build. The loader also expands `maybe()` union errors so authors see the
+  allowed values.
+- **sortAnchor.** It's `maybe(PartialDate)`, required when every date is a todo.
+  A todo anchor means no sort key, which keeps the entry out of timelines
+  until it's resolved (RCMED TA II has no derivable date). For SMDC, the
+  anchors come from where the sources agree: PE `2022-09`, QA `2018`.
+- **Ayala, SMDC and Metrotech are tagged `engineering`.** The spec gives no tag
+  and the schema needs one. This is a classification, not copy. Please confirm.
+- **PRC licence `issued: '2018'`** is the board-passed year (no issue date given).
+- **PCO credential type is `training`**, taken from its own title. All other
+  unstated types and issuers are todos. "Primerli — Media Industry
+  Foundations" is kept verbatim because it's unclear whether Primerli is the issuer.
+- **Research RCMED `role`** is "Technical Assistant II", from the experience entry.
+- **Accenture security role has no `employmentType`.** Full-time isn't stated.
+- **Added `designation` to experience** for verbatim "Trainee / Team Member".
+- **Added `intents: maybe(...)` to profile** for the hub's intent row (todo).
+- **`phone.publish` is `z.literal(false)`**, so publishing it requires a schema change.
+- **Added `scripts/check-dist.mjs` to verify:** CSP present before any script,
+  every inline script/style hashed, no unsafe-*, no `style=`, no
+  `accenture.com`/phone fragments in any text output.
+- **`npm run todos` also lists pending disclosure gates.** That's where
+  Project ROSE's "whether it may be listed" lives.
+- **CI actions pinned to commit SHAs** (checkout v7.0.1, setup-node v7.2.0).

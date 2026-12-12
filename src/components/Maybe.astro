@@ -1,0 +1,21 @@
+---
+/**
+ * Renders its slot only when `value` is known: not a todo() sentinel, not
+ * undefined/null. The slot may be a function receiving the value:
+ *
+ *   <Maybe value={project.outcome}>{(text: string) => <p>{text}</p>}</Maybe>
+ *
+ * Unknown content renders nothing. Never a placeholder.
+ */
+import { isTodo } from '@/lib/todo';
+
+interface Props {
+  value: unknown;
+}
+
+const { value } = Astro.props;
+const known = value !== undefined && value !== null && !isTodo(value);
+const html = known && Astro.slots.has('default') ? await Astro.slots.render('default', [value]) : '';
+---
+
+{known && <Fragment set:html={html} />}

@@ -1,0 +1,31 @@
+---
+/**
+ * System / light / dark. Hidden until its script runs: without JS the site
+ * follows prefers-color-scheme and there is nothing to toggle.
+ */
+const choices = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const;
+---
+
+<div data-theme-toggle hidden role="group" aria-label="Colour theme" class="flex gap-1">
+  {
+    choices.map((choice) => (
+      <button
+        type="button"
+        data-theme-choice={choice.value}
+        aria-pressed="false"
+        class="type-label cursor-pointer rounded-sm border border-transparent px-2 py-1 text-fg-muted hover:text-fg aria-pressed:border-rule-strong aria-pressed:text-fg"
+      >
+        {choice.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { mountThemeToggles } from '@/scripts/theme-toggle';
+  mountThemeToggles();
+</script>

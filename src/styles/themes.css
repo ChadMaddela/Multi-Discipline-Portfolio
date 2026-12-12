@@ -1,0 +1,66 @@
+/*
+ * Colour modes and domain accents.
+ *
+ * Every semantic colour is declared ONCE as light-dark(<light>, <dark>)
+ * (see @theme in tokens.css and the domain scopes below). The mode is
+ * chosen by `color-scheme`, which is per element:
+ *
+ *   no data-theme        → `light dark`: follows prefers-color-scheme, no JS
+ *   data-theme="light"   → light, whatever the system says
+ *   data-theme="dark"    → dark, whatever the system says
+ *
+ * Because light-dark() resolves where the colour is used, any subtree can be
+ * pinned to a mode with data-theme (the token specimen shows both at once).
+ *
+ * Components use utilities only (bg-bg, text-fg, border-rule, text-accent-text)
+ * and never `dark:` variants or --ramp-* primitives.
+ */
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /*
+   * Inherited `color` is resolved on the ancestor, so a pinned subtree must
+   * re-establish its own foreground and background.
+   */
+  [data-theme] {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  /*
+   * Domain scopes. Keys match DOMAIN_SLUGS and domains[].accent.
+   * accent      → rules, markers, non-text UI (≥ 3:1 on bg)
+   * accent-text → text set in the accent (≥ 4.5:1 on bg)
+   */
+  [data-domain='engineering'] {
+    --color-accent: light-dark(var(--ramp-engineering-600), var(--ramp-engineering-400));
+    --color-accent-text: light-dark(var(--ramp-engineering-700), var(--ramp-engineering-300));
+  }
+  [data-domain='teaching'] {
+    --color-accent: light-dark(var(--ramp-teaching-600), var(--ramp-teaching-400));
+    --color-accent-text: light-dark(var(--ramp-teaching-700), var(--ramp-teaching-300));
+  }
+  [data-domain='research'] {
+    --color-accent: light-dark(var(--ramp-research-600), var(--ramp-research-400));
+    --color-accent-text: light-dark(var(--ramp-research-700), var(--ramp-research-300));
+  }
+  [data-domain='security'] {
+    --color-accent: light-dark(var(--ramp-security-600), var(--ramp-security-400));
+    --color-accent-text: light-dark(var(--ramp-security-700), var(--ramp-security-300));
+  }
+  [data-domain='development'] {
+    --color-accent: light-dark(var(--ramp-development-600), var(--ramp-development-400));
+    --color-accent-text: light-dark(var(--ramp-development-700), var(--ramp-development-300));
+  }
+}

@@ -1,0 +1,13 @@
+---
+interface Props {
+  target?: string;
+}
+const { target = 'main' } = Astro.props;
+---
+
+<a
+  href={`#${target}`}
+  class="type-label absolute left-4 top-4 z-10 -translate-y-24 bg-fg px-4 py-3 text-bg focus-visible:translate-y-0"
+>
+  Skip to content
+</a>

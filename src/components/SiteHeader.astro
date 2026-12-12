@@ -1,0 +1,41 @@
+---
+import { getDomains, getProfile } from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { href } from '@/lib/url';
+import ThemeToggle from './ThemeToggle.astro';
+
+const [profile, domains] = await Promise.all([getProfile(), getDomains()]);
+const currentPath = Astro.url.pathname;
+---
+
+<header class="border-b border-rule">
+  <div
+    class="mx-auto flex max-w-page flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-gutter py-4"
+  >
+    <a href={href('/')} class="text-h3 font-semibold no-underline">
+      {displayName(profile.name, { formal: false })}
+    </a>
+    <ThemeToggle />
+    <nav aria-label="Domains" class="w-full">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {
+          domains.map((domain) => {
+            const target = href(`/${domain.id}`);
+            const current = currentPath === target;
+            return (
+              <li data-domain={domain.accent}>
+                <a
+                  href={target}
+                  aria-current={current ? 'page' : undefined}
+                  class="type-label border-b-2 border-transparent pb-1 no-underline hover:border-accent current-page:border-accent"
+                >
+                  {domain.shortLabel}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

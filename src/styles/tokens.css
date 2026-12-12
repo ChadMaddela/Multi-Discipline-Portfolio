@@ -1,0 +1,185 @@
+/*
+ * Design tokens. Names are fixed; values are provisional until Phase 2.
+ *
+ * Two layers:
+ *   1. Primitives (--ramp-*) in plain :root. Tailwind generates NO utilities
+ *      for these, so components cannot reach them.
+ *   2. Semantic tokens in @theme. These are the only utilities that exist.
+ *      Colours are light-dark() pairs; per-domain accents live in themes.css.
+ *
+ * `--*: initial` wipes Tailwind's default theme: no stray palette, no
+ * default spacing multiplier, nothing a component can reach for by accident.
+ */
+
+:root {
+  /* Neutral ramp: OKLCH, slightly warm (hue 75), low chroma. */
+  --ramp-neutral-25: oklch(0.985 0.003 75);
+  --ramp-neutral-50: oklch(0.968 0.004 75);
+  --ramp-neutral-100: oklch(0.94 0.005 75);
+  --ramp-neutral-200: oklch(0.895 0.006 75);
+  --ramp-neutral-300: oklch(0.83 0.007 75);
+  --ramp-neutral-400: oklch(0.72 0.008 75);
+  --ramp-neutral-500: oklch(0.6 0.009 75);
+  --ramp-neutral-600: oklch(0.5 0.009 75);
+  --ramp-neutral-700: oklch(0.4 0.008 75);
+  --ramp-neutral-800: oklch(0.31 0.007 75);
+  --ramp-neutral-900: oklch(0.235 0.006 75);
+  --ramp-neutral-950: oklch(0.175 0.005 75);
+
+  /* Engineering: drafting blue. */
+  --ramp-engineering-300: oklch(0.8 0.08 255);
+  --ramp-engineering-400: oklch(0.72 0.11 255);
+  --ramp-engineering-500: oklch(0.62 0.14 255);
+  --ramp-engineering-600: oklch(0.52 0.15 255);
+  --ramp-engineering-700: oklch(0.44 0.13 255);
+
+  /* Teaching: ochre. */
+  --ramp-teaching-300: oklch(0.84 0.1 80);
+  --ramp-teaching-400: oklch(0.77 0.12 75);
+  --ramp-teaching-500: oklch(0.66 0.13 70);
+  --ramp-teaching-600: oklch(0.56 0.12 65);
+  --ramp-teaching-700: oklch(0.46 0.1 60);
+
+  /* Research: violet. */
+  --ramp-research-300: oklch(0.8 0.08 305);
+  --ramp-research-400: oklch(0.72 0.11 305);
+  --ramp-research-500: oklch(0.62 0.14 305);
+  --ramp-research-600: oklch(0.52 0.15 305);
+  --ramp-research-700: oklch(0.44 0.13 305);
+
+  /* Security: signal green (deliberately not red). */
+  --ramp-security-300: oklch(0.83 0.1 160);
+  --ramp-security-400: oklch(0.75 0.12 160);
+  --ramp-security-500: oklch(0.64 0.12 160);
+  --ramp-security-600: oklch(0.53 0.1 160);
+  --ramp-security-700: oklch(0.44 0.08 160);
+
+  /* Development: vermilion. */
+  --ramp-development-300: oklch(0.8 0.09 35);
+  --ramp-development-400: oklch(0.72 0.13 35);
+  --ramp-development-500: oklch(0.63 0.16 35);
+  --ramp-development-600: oklch(0.54 0.16 35);
+  --ramp-development-700: oklch(0.46 0.14 35);
+}
+
+@theme {
+  --*: initial;
+
+  /*
+   * ---- Colour (semantic only) -----------------------------------------
+   * light-dark(<light>, <dark>); mode selection is in themes.css.
+   * Focus ring = foreground, so it always has full contrast.
+   */
+  --color-bg: light-dark(var(--ramp-neutral-25), var(--ramp-neutral-950));
+  --color-surface: light-dark(var(--ramp-neutral-50), var(--ramp-neutral-900));
+  --color-fg: light-dark(var(--ramp-neutral-950), var(--ramp-neutral-50));
+  --color-fg-muted: light-dark(var(--ramp-neutral-600), var(--ramp-neutral-400));
+  --color-rule: light-dark(var(--ramp-neutral-200), var(--ramp-neutral-800));
+  --color-rule-strong: light-dark(var(--ramp-neutral-500), var(--ramp-neutral-500));
+  --color-focus: light-dark(var(--ramp-neutral-950), var(--ramp-neutral-50));
+  /* Outside any [data-domain] the accent is the foreground itself. */
+  --color-accent: light-dark(var(--ramp-neutral-950), var(--ramp-neutral-50));
+  --color-accent-text: light-dark(var(--ramp-neutral-950), var(--ramp-neutral-50));
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* ---- Type families ------------------------------------------------ */
+  --font-text: 'Newsreader', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-ui: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /*
+   * ---- Type scale ---------------------------------------------------
+   * Fluid between 22.5rem (360px) and 80rem (1280px) viewports:
+   *   size = min + (max - min) * (100vw - 22.5rem) / 57.5rem
+   * The rem intercept keeps the scale responsive to browser zoom.
+   */
+  --text-display: clamp(3.25rem, 1.7826rem + 6.5217vw, 7rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.03em;
+
+  --text-h1: clamp(2.5rem, 1.7174rem + 3.4783vw, 4.5rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.025em;
+
+  --text-h2: clamp(1.875rem, 1.5326rem + 1.5217vw, 2.75rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.015em;
+
+  --text-h3: clamp(1.375rem, 1.2283rem + 0.6522vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+
+  --text-lead: clamp(1.1875rem, 1.0897rem + 0.4348vw, 1.4375rem);
+  --text-lead--line-height: 1.45;
+
+  --text-body: clamp(1.0625rem, 1.038rem + 0.1087vw, 1.125rem);
+  --text-body--line-height: 1.6;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+
+  /* Used with font-ui + uppercase via the `type-label` utility. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.08em;
+
+  /* ---- Spacing: named 4px-base steps, plus two fluid steps ------------ */
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+  --spacing-section: clamp(4rem, 2.4348rem + 6.9565vw, 8rem);
+  --spacing-gutter: clamp(1rem, 0.2174rem + 3.4783vw, 3rem);
+
+  /* ---- Measures and containers (max-w-*) --------------------------- */
+  --container-measure-narrow: 58ch;
+  --container-measure: 68ch;
+  --container-measure-wide: 75ch;
+  --container-page: 80rem;
+
+  /* ---- Breakpoints --------------------------------------------------- */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* ---- Radii --------------------------------------------------------- */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-pill: 9999px;
+
+  /* ---- Rules (border widths: use border / border-2 / border-4) ------- */
+  --rule-thin: 1px;
+  --rule-medium: 2px;
+  --rule-thick: 4px;
+
+  /* ---- Focus ---------------------------------------------------------- */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* ---- Motion: transform and opacity only ---------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

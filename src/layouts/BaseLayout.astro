@@ -1,0 +1,59 @@
+---
+import { createHash } from 'node:crypto';
+import '@/styles/global.css';
+import SiteFooter from '@/components/SiteFooter.astro';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SkipLink from '@/components/SkipLink.astro';
+import { initTheme } from '@/scripts/theme-init';
+import type { DomainSlug } from '@/lib/domains';
+
+interface Props {
+  title: string;
+  /** Omit to keep the page out of search snippets until copy exists. */
+  description?: string;
+  /** Scopes accent tokens for the whole page. */
+  domain?: DomainSlug;
+}
+
+const { title, description, domain } = Astro.props;
+
+/*
+ * Pre-paint theme script. Inline and parser-blocking so it runs before first
+ * paint (no flash of the wrong theme); its SHA-256 goes into the page CSP so
+ * no 'unsafe-inline' is needed.
+ * The hash is computed from the exact string rendered, so it cannot drift.
+ */
+const themeInitScript = `(${initTheme.toString()})();`;
+const themeInitHash = createHash('sha256').update(themeInitScript).digest('base64');
+Astro.csp?.insertScriptHash(`sha256-${themeInitHash}`);
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-domain={domain}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body class="bg-bg text-fg">
+    {/*
+      First child of <body>, not in <head>: Astro injects the CSP <meta> at the
+      end of <head>, and a meta CSP only governs what follows it. Here the
+      script is covered by the policy and still runs before any body content
+      is parsed or painted.
+    */}
+    <script is:inline set:html={themeInitScript} />
+    <SkipLink />
+    <SiteHeader />
+    <main id="main" tabindex="-1" class="focus:outline-none">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

@@ -1,0 +1,36 @@
+import { z } from 'astro/zod';
+import { Clearance, PartialDate, maybe, uniqueBy } from './primitives.ts';
+
+export const ResearchStatus = z.enum(['proposal', 'active', 'completed']);
+
+export const Publication = z
+  .object({
+    title: z.string().trim().min(1),
+    venue: z.string().trim().min(1),
+    year: PartialDate,
+    doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).optional(),
+    authors: z.array(z.string().trim().min(1)).min(1),
+  })
+  .strict();
+
+export const Research = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().trim().min(1),
+    role: maybe(z.string().trim().min(1)),
+    status: maybe(ResearchStatus),
+    description: maybe(z.string().trim().min(1)),
+    /** Whether the project may be listed at all. */
+    listable: Clearance,
+    projectRef: z.string().trim().min(1).optional(),
+    publications: maybe(z.array(Publication)),
+  })
+  .strict();
+
+export const ResearchCollection = z
+  .array(Research)
+  .min(1)
+  .superRefine(uniqueBy((entry) => entry.id, 'research id'));
+
+export type ResearchInput = z.input<typeof Research>;
+export type ResearchEntry = z.output<typeof Research>;

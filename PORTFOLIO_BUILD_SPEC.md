@@ -1,0 +1,474 @@
+# Portfolio Build Spec — Chad Maddela
+
+Paste this whole file into Claude Code as your opening prompt, or save it at the
+repo root and open with: `Read PORTFOLIO_BUILD_SPEC.md and build Phase 1.`
+
+---
+
+## 0. Role and standing instruction
+
+You are building a personal portfolio web application for a multidisciplinary
+professional. Work in phases (Section 8). Do not scaffold all five domain
+sections at once — build the shell and one exemplar section, get it approved,
+then fan out.
+
+**Hard rule: do not invent content.** All copy, projects, dates, and credentials
+come from `src/content/` (Section 3). Where a field is marked `TODO:` in the
+content files, render nothing and leave the TODO in place. Never fill a gap with
+plausible-sounding placeholder text. A missing project is better than a fake one.
+
+---
+
+## 1. The person
+
+Chad Maddela — Licensed Civil Engineer (PRC), cybersecurity analyst, university
+instructor, researcher, and full-stack developer. Based in the Philippines.
+
+Five domains, each with a different audience:
+
+| Domain | Who reads it | What convinces them |
+|---|---|---|
+| Civil engineering | Firms, project owners | License, built projects, standards compliance |
+| Teaching | Dept heads, students | Courses taught, materials, field grounding |
+| Research | Academic collaborators, grant panels | Publications, datasets, methodology |
+| Cybersecurity | Security leads, recruiters | Write-ups, labs, certifications, reasoning |
+| Web development | Clients, eng managers | Live apps, architecture, code |
+
+Positioning line: he works on physical and digital infrastructure — the same
+systems thinking applied to roads and to the software that monitors them. RCMED
+(Section 3) is the proof, and it sits at the centre of all five.
+
+---
+
+## 2. Architecture
+
+**Hub and doors, not one filterable page.**
+
+```
+/                     Hub. Positioning line, five equal-weight cards,
+                      visitor-intent row, one featured crossover project.
+/engineering          Case studies, PRC license, standards work
+/teaching             Courses, materials, teaching approach
+/research             Projects, publications, datasets, methodology
+/security             Write-ups, labs, certifications
+/development          Live projects, stack, services
+/projects             Unified index — THIS is where filter pills live
+/projects/[slug]      Individual case study
+/about                Full bio, timeline, downloadable CV
+/contact              Intent-routed contact form
+```
+
+Rules:
+
+- Hub fits in roughly one viewport on desktop. No domain outranks another there.
+- Each domain route owns a single accent colour drawn from one shared palette,
+  and may vary density and tone. Engineering reads formal; teaching reads
+  approachable; security reads terse and technical. One type system throughout —
+  the accent and rhythm change, the fonts do not.
+- Filter pills (`All / Engineering / Teaching / Research / Security / Dev`) exist
+  **only** on `/projects`. They filter a real list, operate on URL state
+  (`?domain=security`) so filtered views are linkable, and work without JS.
+- A project may carry more than one domain tag. RCMED carries four. Surface
+  multi-tag projects prominently — range is the selling point.
+
+---
+
+## 3. Content layer
+
+Create `src/content/` as the single source of truth. Typed collections, one file
+per entity. The UI reads these; no copy is hardcoded in components.
+
+```
+src/content/
+  profile.ts        Name, positioning line, contact, social links
+  domains.ts        Five domains: slug, label, accent, one-line description
+  experience.ts     Roles, chronological, each tagged with domains[]
+  projects.ts       Problem / approach / outcome / stack / domains[] / links
+  credentials.ts    Licenses and certifications, each tagged with a domain
+  teaching.ts       Courses, institution, term, materials
+  research.ts       Research projects, role, outputs, status
+```
+
+### Seed data — use exactly this, verbatim
+
+**profile**
+- Name: Chad Maddela. Display as `Engr. Chad Maddela` where the engineering
+  credential is the point; plain `Chad Maddela` elsewhere.
+- Email: `charlesmaddela@gmail.com` — the personal address, not the Accenture
+  work address, which must never appear on this site
+- Phone: `[redacted]` — stored in `profile` with `publish: false`. Never
+  rendered in HTML, `security.txt`, or metadata (see Section 11, D2).
+- GitHub: `github.com/ChadMaddela` · GitLab: `gitlab.com/charlesmaddela`
+- LinkedIn: `linkedin.com/in/chadmaddela`
+- Location: Philippines
+
+**experience — two entries written in final form, use as-is**
+
+`Part-Time Instructor — Physics Department, College of Science, TUP Manila`
+Terms: Oct–Dec 2025; Jan–May 2026 (render as one entry with a combined range)
+Domains: `[teaching]`
+```
+Delivered lectures and facilitated discussions in Engineering Physics and
+Engineering Mechanics (Statics) in accordance with the approved syllabus and
+course outcomes.
+
+Prepared lesson plans, instructional materials, quizzes, examinations, and other
+assessment tools.
+
+Evaluated student performance and provided timely feedback to support learning
+and academic development.
+
+Maintained accurate records of attendance, grades, and academic requirements
+while observing university policies and departmental guidelines.
+
+Applied field experience from construction and infrastructure practice to ground
+theoretical concepts in real engineering applications.
+```
+
+`Technical Assistant II — RCMED Project, TUP Manila`
+Domains: `[research, development, engineering]`
+```
+Developed the Road Condition Monitoring and Evaluation Dashboard (RCMED) for the
+Department of Public Works and Highways, a full-stack web application that maps
+AI-detected road damage across the national road network to support maintenance
+prioritization.
+
+Built the frontend in React with ArcGIS mapping integration, georeferencing
+damage records against the Philippine RBIA kilometer post system for accurate
+field location.
+
+Developed the backend using Django REST Framework with JWT authentication and a
+PostgreSQL database, deployed on AWS, covering dashboard analytics, map
+services, reporting, and administrative account management.
+
+Coordinated and managed the dataset pipeline, including the precise labeling and
+annotation of road condition data for model training, supporting detection of
+potholes, cracks, alligator cracks, pumping, and depression with severity
+classification.
+
+Provided technical support to the project, ensuring milestones, development
+sprints, and deliverables were met on schedule.
+
+Contributed to the authoring of technical research papers, conference
+manuscripts, and literature reviews detailing the project's AI-driven
+infrastructure monitoring.
+```
+
+`Security Managed Services Associate — Accenture`
+March 2026 – Present
+Domains: `[security]`
+```
+Conduct static and dynamic security assessments of Android applications,
+identifying vulnerabilities, hidden obfuscation methods, and unauthorized or
+malicious third-party SDKs.
+
+Reverse engineer Android APKs to investigate application logic, deobfuscate
+protected code, and determine the behavior and intent of suspicious components.
+
+Analyze potentially malicious applications for spyware behavior, hidden
+functionality, and data exfiltration risk, documenting findings to support
+threat identification and risk classification.
+
+Support incident triage and containment by assessing the impact of identified
+threats and escalating with root cause analysis.
+
+Develop custom scripts in Python and Apps Script to automate repetitive analysis
+workflows, reducing triage time and accelerating incident containment.
+
+Apply SAST and DAST methodologies using JADX, Frida, and HTTP Toolkit to assess
+mobile application risk against security best practices and compliance
+requirements.
+```
+
+`Technology Analyst School (ATAS) — Accenture`
+February 2026 – March 2026 · Trainee / Team Member
+Domains: `[development]`
+```
+Served as Team Researcher on a cross-functional international Agile team
+delivering the Star Homes project, aligning sprint objectives and resolving
+technical constraints through to successful delivery.
+```
+
+`Reinvention Full Stack Bootcamp — Accenture`
+September 2025 – January 2026 · Trainee
+Domains: `[development]`
+```
+Engineered and maintained scalable full-stack microservices using Java, Spring
+Boot, ReactJS, and MySQL to support robust backend functionality.
+
+Built responsive, consistently styled user interfaces with Tailwind CSS across
+client applications.
+```
+
+**experience — remaining entries**
+- Ayala Land — ends Sept 2025. `TODO: title, start date, bullets`
+- SMDC — Project Engineer. `TODO: confirm dates — CV says Sept 2022–Apr 2023,
+  PDS says start 09/18/2022`
+- SMDC — QA Engineer. `TODO: confirm dates — LinkedIn says Aug 2018–Aug 2022,
+  PDS says from 06/16/2018`
+- Metrotech Steel, 2017–2018. `TODO: title and bullets` — on LinkedIn only,
+  absent from CV and PDS
+
+**projects — one entry supplied, the rest TODO**
+
+RCMED is the featured crossover project. Slug `rcmed`. Domains:
+`[research, development, engineering, security]`.
+- Problem: Road maintenance prioritization across the Philippine national road
+  network relied on manual inspection.
+- Approach: Camera-captured imagery processed by an AI detection model, mapped
+  against the RBIA kilometer post system (origin: Luneta Park), surfaced through
+  a dashboard with analytics, map, reporting, and admin account management.
+- Outcome: `TODO: deployment status, scale, measurable result`
+- Stack: React 18, Context API, React Router, ArcGIS JS SDK, Django REST
+  Framework, JWT, PostgreSQL (Supabase), AWS, Python (AI/ML model)
+- Links: `TODO: confirm what may be publicly linked`
+
+> **Disclosure gate.** RCMED is DPWH government work. Before publishing project
+> specifics, screenshots, data samples, or repository links, Chad must clear them
+> with the project lead. Build the case study so that `media: []` and
+> `links: []` degrade gracefully — text-only must still read well. Add a
+> `clearanceStatus` field; render nothing not marked `cleared`.
+
+Do not carry over the old site's bootcamp projects (BMI calculator, course
+booking, e-commerce API) unless Chad explicitly asks. Three of those cards had
+dead links and lorem ipsum.
+
+**credentials — tag each to a domain, never render as one flat list**
+
+Engineering
+- Professional Civil Engineer, PRC. License `0161021`. Board passed 2018,
+  rating 83.12, Manila. Valid until 2027-10-24.
+- Pollution Control Officer Accreditation Training — Gaby Training Center,
+  Dec 2023
+- Performance Based Design, Aug 2023
+
+Security
+- Certified Ethical Hacker v13 (CEH v13) — 2026
+- Malware Analysis Essentials — 2026
+- OWASP Top 10 — 2026
+
+> `TODO: confirm CEH scope.` LinkedIn lists "CEH v13: Malware Threats," a single
+> module; the Accenture CV lists the full certification. These must agree before
+> publishing — security readers check. Add a `credentialType` field
+> (`license | certification | module | training`) and render the type, so the
+> distinction is explicit either way.
+
+Development
+- Technology Analyst School (ATAS) — Accenture, 2026
+- Reinvention Full Stack Java Bootcamp — Accenture, 2025
+- Full Stack Web Developer — Zuitt, Feb–Jun 2024, 180 hours
+- AWS: Managed Services; Fundamentals and Foundational Concepts; Serverless
+  Deployment — Zuitt, Sept 2024, 20 hours each
+- Laravel MVC Full Stack Web App — Zuitt, Aug 2024
+- PHP for JS Developers — Zuitt, Aug 2024
+- MySQL for MongoDB Developers — Zuitt, Aug 2024
+- WordPress with Docker — Zuitt, Jul 2024
+
+Professional
+- Software Product Management: Foundational Concepts
+- AI in the Telecommunications Industry
+- Primerli — Media Industry Foundations
+- Strategy and Analytics Games — LinkedIn Learning, Dec 2024, 16 hours
+- Excel Excellence; Word for Work — Jobstreet, Jul 2024
+- Dealing with Clients, Oct 2023
+- 7 Habits of Highly Effective People, May 2023
+- Effective Business Writing, May 2023
+- Effective Virtual Presentation, Apr 2023
+- Ensuring Excellence in Customer Experience, Mar 2023
+
+**education**
+- B.S. Civil Engineering — FEU Institute of Technology, 2017
+
+**teaching**
+- Engineering Physics — TUP Manila, Physics Dept, College of Science
+- Engineering Mechanics (Statics) — same
+- `TODO: lecture materials or student resources to publish`
+
+**research**
+- RCMED — see projects
+- Project ROSE — role: RA4, Research Governance, Ethics & Risk Management, on
+  the RPAG proposal application. `TODO: public description, status, whether it
+  may be listed`
+- `TODO: publications` — titles, venues, years, DOIs if available. The RCMED
+  entry references authored papers and conference manuscripts; those citations
+  belong here.
+
+---
+
+## 4. Design direction
+
+Editorial and typographic, not a template. Specifics:
+
+- **Type carries the design.** Two families at most. A real typographic scale —
+  display sizes genuinely large, body text at a comfortable measure (65–75
+  characters). Do not set everything at 16px with bold headings.
+- **Generous whitespace, high contrast.** Light and dark mode, both deliberate.
+  Respect `prefers-color-scheme` and offer a toggle that persists.
+- **One palette, five accents.** Neutral base. Each domain gets one accent used
+  sparingly — a rule, a label, a link. Not full-bleed coloured sections.
+- **No gradient meshes, no glassmorphism, no floating blurred orbs, no generic
+  hero illustration, no icon grid of logos.** If it looks like a Framer
+  template, start over.
+- **Motion is restrained and purposeful.** Transform and opacity only. Everything
+  wrapped in `prefers-reduced-motion`. No scroll-jacking.
+- **Mobile-first and genuinely responsive.** Two columns maximum on narrow
+  viewports. Test at 360px.
+
+Accessibility is a requirement, not a phase: semantic HTML, one `h1` per page,
+visible focus states, keyboard-operable filters, WCAG 2.1 AA contrast in both
+modes, labelled form controls, descriptive link text.
+
+---
+
+## 5. Technical stack
+
+- **Astro** with TypeScript, static output. Chosen for near-zero client JS, a
+  small attack surface, and a first-class content collections API — which is
+  what Section 3 needs. Islands only where interactivity is real (theme toggle,
+  project filters).
+- **Tailwind** with design tokens defined in config. No arbitrary values.
+- **Content Collections** with Zod schemas for everything in `src/content/`.
+  Schema validation is what stops a half-filled entry reaching production.
+- **Deploy: GitHub Pages**, same as the current site. Build in CI.
+- No analytics, no third-party fonts loaded from Google, no embedded widgets, no
+  tracking pixels. Self-host fonts. Every external dependency must be justified
+  in a comment.
+
+---
+
+## 6. Security posture
+
+This is a cybersecurity analyst's own site. It will be inspected. Treat the
+site's security as part of the deliverable.
+
+- Content Security Policy with no `unsafe-inline` and no `unsafe-eval`. If a
+  style or script needs inlining, hash it.
+- `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
+  denying what the site does not use, and a restrictive `frame-ancestors`.
+- Document headers in `SECURITY-HEADERS.md` with the Pages/CDN configuration
+  needed, since GitHub Pages cannot set arbitrary response headers — note where
+  a proxy or alternative host is required and what the meta-tag fallback covers.
+- Subresource Integrity on anything external that survives Section 5's audit.
+- Zero npm dependencies in the client bundle beyond the framework. Run
+  `npm audit` in CI and fail on high.
+- Add `/.well-known/security.txt` with a contact address.
+- Contact form: no third-party form service that injects scripts. Prefer a
+  `mailto:` with pre-filled intent, or a self-hosted endpoint with rate
+  limiting and no data retention. Never log submissions to a third party.
+- Target: A on securityheaders.com, 100 on Lighthouse Best Practices.
+
+---
+
+## 7. Migration
+
+The current site is `chadmaddela.github.io/Portfolio/`, linked from Chad's
+LinkedIn contact block and his CV. It presents him solely as a full-stack web
+developer, has three cards with dead links or lorem ipsum, and a 2024 copyright.
+
+Plan for replacement, not a parallel site: keep the same origin if possible, or
+add redirects from the old paths. Per Section 11, D1, the new site deploys to the
+user-site repo `ChadMaddela.github.io` (base `/`), and the old `Portfolio` repo's
+pages become meta-refresh redirect stubs pointing at the new root. Note in the README which external references
+(LinkedIn contact block, CV PDF) need their URL updated once live.
+
+---
+
+## 8. Build phases
+
+Stop after each phase and report. Do not run ahead.
+
+1. **Foundations.** Repo, Astro + TS + Tailwind, design tokens, type scale,
+   light/dark, base layout, nav, footer. Content collections with Zod schemas
+   and the seed data from Section 3 loaded and validating. No pages yet beyond
+   a bare index that proves the token system.
+2. **Hub.** The `/` page in full: positioning line, five domain cards,
+   visitor-intent row, featured RCMED card. This is the page that sets the
+   visual language — get it right before building five more.
+3. **One exemplar domain.** Build `/security` first. It is the domain entirely
+   absent from the current site, it now has the most specific content of the
+   five (mobile appsec and Android reverse engineering, not generic SOC work),
+   and it is the hardest to present well — most of the underlying work cannot
+   be shown. Solving it first means the remaining four are easier.
+4. **Remaining domains.** `/engineering`, `/teaching`, `/research`,
+   `/development`, each with its own density and accent.
+5. **Projects index and case study.** `/projects` with URL-state filter pills
+   and `/projects/[slug]`, built around RCMED as the reference case study.
+6. **About, contact, CV.** Timeline, credentials grouped by domain, contact with
+   intent routing.
+7. **Hardening and audit.** CSP, headers, `security.txt`, dependency audit,
+   accessibility pass, Lighthouse, 360px check, both colour modes.
+8. **Deploy.** CI build to GitHub Pages, redirects, README with the migration
+   checklist from Section 7.
+
+---
+
+## 9. Delegation
+
+Use subagents so each piece runs in its own context rather than one long thread.
+Check availability first with `/agents` — the plugin-provided ones below only
+exist if those plugins are installed in your Claude Code setup. Where one is
+missing, the fallback is `general-purpose` with the relevant skill invoked
+directly.
+
+| Phase | Agent | Why |
+|---|---|---|
+| Before Phase 1 | `Plan` | Turn this spec into a file-level implementation plan. Read-only, returns the plan and the critical files. |
+| Phase 1 | `hzblj-skills:web-developer` | Scaffolding, token config, content collections and Zod schemas. |
+| Phase 2 | `bencium-impact-designer` skill, then `hzblj-skills:web-developer` | Establish the visual language before implementing it. Invoke the skill for direction, the agent to build. |
+| Phases 3–6 | `hzblj-skills:web-developer`, one agent per route, run in parallel | Routes are independent once the hub sets the language. Fan out. |
+| Phase 5 | `hzblj-skills:deep-reasoner` | The filter + URL state + no-JS-fallback interaction is the one genuinely tricky piece. Worth reasoning through before implementing. |
+| Phase 7 | `a11y-enforcer:a11y-check` skill, then `design-qe` skill | Accessibility fixes, then rendered-browser QA against the token system at each breakpoint. |
+| Phase 7 | `hzblj-skills:clean-code-reviewer` | Read-only review of the whole diff before deploy. |
+| Any phase | `Explore` | Locating existing patterns across the repo once it has grown. Read-only, cheap. |
+
+Relevant skills to invoke directly regardless of agent availability:
+`typography:ui-typography` (auto-applies on any UI code with visible text),
+`anthropic-skills:frontend-design` (aesthetic direction),
+`ui-design-review:ui-review` (a designer's critique of a finished route),
+`hzblj-skills:unslop` (strip AI tells from all site copy and the README).
+
+If `hzblj-skills:orchestrate` is available, it can run Phases 3–6 as a single
+fan-out. Otherwise dispatch the parallel agents manually.
+
+---
+
+## 10. Acceptance criteria
+
+- No invented content anywhere. Every `TODO:` from Section 3 either filled from
+  a real source or still visibly a TODO.
+- Each of the five domains reachable in one click from `/` and visually distinct
+  from the others without changing type families.
+- Filter pills exist only on `/projects`, operate on URL state, and the filtered
+  list renders with JS disabled.
+- RCMED renders correctly with `media: []` and `links: []`.
+- CEH and OWASP entries labelled as modules.
+- WCAG 2.1 AA in both colour modes. Keyboard-operable throughout.
+- A on securityheaders.com (or documented why Pages prevents it, with the
+  alternative host configuration written up).
+- Zero client-side third-party requests in the network tab.
+- Lighthouse: 100 Accessibility, 100 Best Practices.
+- Legible and usable at 360px wide.
+
+---
+
+## 11. Decisions log
+
+Decisions made after the Phase 1–2 planning pass. These override earlier
+sections where they conflict.
+
+**D1 — Base path and host (2026-12-12).** Deploy to the GitHub user-site repo
+`ChadMaddela.github.io`, served at `https://chadmaddela.github.io/` with Astro
+`base: '/'`. This repo (`ChadMaddela/Multi-Discipline-Portfolio`) remains the
+source; CI publishes the built site to the user-site repo. `site` and `base` are
+read from env, and every internal link goes through a base-aware `href()`
+helper, so a later host change is configuration, not a rewrite. The old
+`ChadMaddela/Portfolio` pages are replaced with meta-refresh redirect stubs to
+the new root (same origin, so existing LinkedIn and CV links keep working).
+A Cloudflare proxy for response headers is deferred to Phase 7 and only needed
+for an A on securityheaders.com.
+
+**D2 — Phone number (2026-12-12).** Not published. Kept in `profile` as
+`phone: { value, publish: false }`. Contact on the site goes through `mailto:`
+intents. A Phase 1 gate check greps `dist/` for the number and must find zero
+hits.
