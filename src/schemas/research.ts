@@ -8,8 +8,12 @@ export const Publication = z
     title: z.string().trim().min(1),
     venue: z.string().trim().min(1),
     year: PartialDate,
+    /** As recorded in EDAS. Accepted papers render as "Accepted", never as published. */
+    status: z.enum(['published', 'accepted']),
+    /** Optional: added once IEEE Xplore indexes the paper, to give it a permanent link. */
     doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).optional(),
-    authors: z.array(z.string().trim().min(1)).min(1),
+    /** In paper order, as the proceedings list them. */
+    authors: maybe(z.array(z.string().trim().min(1)).min(1)),
   })
   .strict();
 

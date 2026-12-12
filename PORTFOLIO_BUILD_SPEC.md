@@ -495,5 +495,42 @@ Civil engineering projects join once their details are supplied.
 **D6 — RCMED is public (2026-12-12).** Chad confirmed the project is already
 public through IEEE papers he co-authored (as "Charles Darwin C. Maddela").
 The project and its research entry are `cleared`. Screenshots and data
-samples still need their own clearance; the code repository is private and is
-not linked.
+samples still need their own clearance. (The code repository was private at
+the time; see D8.)
+
+**D7 — Sources supplied by Chad (2026-12-13).** These resolve Section 3 TODOs
+and add content; they override Section 3 where they differ.
+- *CV ("Engr. Maddela - CV.pdf")*: Ayala Land Inc., Project Officer, Jan–Sep
+  2025 (ARILLO); **Ortigas Land Corporation**, Project Officer, Apr 2023–Jun
+  2024 (Maven @ Capitol Commons, The Empress), a role absent from Section 3;
+  SM Development Corporation, Project Engineer, Sep 2022–Apr 2023 (Vine, Glam
+  Residences); Quality Assurance Engineer, 2018–2022 (Vine, Trees, Shore, Grass
+  Residences), shown at year precision because sources disagree on months.
+  Bullets verbatim. Autodesk Certification (2012). CV "Seminars and Trainings"
+  entries are typed `training`.
+- *Civil projects*: every development on the CV becomes a project tagged
+  engineering; ARILLO, Maven @ Capitol Commons and Vine Residences are featured.
+- *Publications (EDAS)*: two published CICN 2026 papers with full author
+  lists; four accepted papers (one TENCON 2026, three IICAIET 2026), all part
+  of RCMED. DOIs to follow.
+- *Teaching*: courses are Statics of Rigid Bodies, Dynamics of Rigid Bodies,
+  Mechanics of Deformable Bodies, University Physics and STS, taught to
+  engineering and technical students. The TUP bullet was updated to match.
+- *Flashcard System*: Chad is the sole developer of the system required by
+  the Reyes study and has clearance to name it; tagged development + research.
+- *Course Booking*: shown as a project for the Zuitt bootcamp.
+
+**D8 — Follow-up answers (2026-12-13).**
+- Zuitt Full Stack Web Developer: Feb–Jun 2024 (Section 3 stands; the CV's
+  "May" is superseded). Ayala Land ended September 2025. QA Engineer at SMDC is
+  shown at year precision only, by choice.
+- Excel Excellence and Word for Work are removed from the site.
+- Civil project scope, in Chad's words: at Ortigas Land and Ayala Land he was
+  Project Officer, in effect assistant project manager on the developer's
+  (owner's) side; at Ortigas for a specific building, at Ayala Land for the
+  whole ARILLO estate (overall planning, development and construction). Vine
+  Residences: Quality Assurance Engineer.
+- Author lists for all four accepted papers supplied from EDAS. DOIs are
+  optional and added once IEEE Xplore indexes each paper.
+- RCMED-WebApp and this portfolio's repository are now public and linked.
+  Course Booking links stay hidden until the committed credentials are removed.

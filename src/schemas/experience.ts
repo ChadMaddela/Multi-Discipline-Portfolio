@@ -43,6 +43,8 @@ export const Experience = z
     dateSources: z.array(DateSource).min(1).optional(),
     domains: DomainList,
     bullets: maybe(z.array(z.string().trim().min(1)).min(1)),
+    /** Sites or developments worked on, verbatim from the CV's "Project/s" line. */
+    projects: z.array(z.string().trim().min(1)).min(1).optional(),
   })
   .strict()
   .superRefine((entry, ctx) => {

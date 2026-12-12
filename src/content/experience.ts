@@ -46,7 +46,8 @@ export const experience = [
     rangeDisplay: 'combined',
     domains: ['teaching'],
     bullets: [
-      'Delivered lectures and facilitated discussions in Engineering Physics and Engineering Mechanics (Statics) in accordance with the approved syllabus and course outcomes.',
+      // Updated 2026-12-13 at Chad's request to match the courses he taught.
+      'Delivered lectures and facilitated discussions for engineering and technical students in Statics of Rigid Bodies, Dynamics of Rigid Bodies, Mechanics of Deformable Bodies, University Physics, and Science, Technology, and Society (STS), in accordance with the approved syllabus and course outcomes.',
       'Prepared lesson plans, instructional materials, quizzes, examinations, and other assessment tools.',
       'Evaluated student performance and provided timely feedback to support learning and academic development.',
       'Maintained accurate records of attendance, grades, and academic requirements while observing university policies and departmental guidelines.',
@@ -90,51 +91,92 @@ export const experience = [
       "Contributed to the authoring of technical research papers, conference manuscripts, and literature reviews detailing the project's AI-driven infrastructure monitoring.",
     ],
   },
+  // The four entries below are verbatim from Chad's CV ("Engr. Maddela - CV.pdf",
+  // supplied 2026-12-13), including the "Project/s" lines.
   {
     id: 'ayala-land',
-    title: todo('Ayala Land job title'),
-    org: 'Ayala Land',
-    periods: [{ start: todo('Ayala Land start date'), end: '2025-09' }],
+    title: 'Project Officer',
+    org: 'Ayala Land Inc.',
+    // The CV (written while in the role) says "January 2025 - Present";
+    // spec Section 3 gives the end as September 2025.
+    periods: [{ start: '2025-01', end: '2025-09' }],
+    dateSources: [{ source: 'CV', value: 'January 2025 - Present' }],
     domains: ['engineering'],
-    bullets: todo('Ayala Land bullets'),
+    bullets: [
+      'Led end-to-end construction project lifecycle, from project planning and design review to procurement, bidding, awarding, execution, and turnover.',
+      'Coordinated with contractors, consultants, and internal teams to ensure alignment with project scope, budget, and timelines.',
+      'Managed cost monitoring and reconciliation processes, ensuring accuracy of billings and change orders prior to processing.',
+      'Facilitated contractor negotiations, contract preparation, and technical evaluations during procurement and bidding stages.',
+      'Oversaw site progress, conducted regular inspections, and resolved on-ground issues through proactive coordination and reporting.',
+      'Prepared technical reports, PowerPoint presentations, and construction documentation for internal stakeholders.',
+      'Utilized AutoCAD, Civil 3D, SketchUp, and Microsoft Office (Word, Excel, PowerPoint) to support design evaluation, documentation, and project tracking.',
+      'Ensured compliance with Ayala Land’s quality, safety, and sustainability standards across all assigned projects.',
+    ],
+    projects: ['ARILLO (An Ayala Land Estate)'],
+  },
+  {
+    id: 'ortigas-land',
+    title: 'Project Officer',
+    org: 'Ortigas Land Corporation',
+    periods: [{ start: '2023-04', end: '2024-06' }],
+    dateSources: [{ source: 'CV', value: 'April 2023-June 2024' }],
+    domains: ['engineering'],
+    bullets: [
+      'Oversaw the comprehensive production schedules and monitored the progress of projects, providing weekly updates to the VP of Operations.',
+      'Orchestrated and oversaw relationships with customers, vendors, and subcontractors.',
+      'Collaborated with the design team on all design-related aspects of the product and addressed any sourcing issues.',
+      'Daily communication and coordination of schedules with the operations team members.',
+      'Ensured the completion of final sign-offs and inspections.',
+      'Efficiently handled client concerns, resolving them in a timely manner and providing updates on progress.',
+      'Vigilantly monitored the quality assurance process to maintain safety compliance.',
+      'Maintained a detailed record of all changes, encompassing purchase orders, change orders, and work orders.',
+      'Worked closely with the purchasing department to manage budgets and select quality trade partners.',
+      'Troubleshot and resolved issues related to daily construction activities.',
+      "Offered strategic guidance to teams and managers to foster our company's culture and advance our business objectives.",
+    ],
+    projects: ['Maven @ Capitol Commons', 'The Empress'],
   },
   {
     id: 'smdc-project-engineer',
     title: 'Project Engineer',
-    org: 'SMDC',
-    periods: [
-      {
-        start: todo('confirm SMDC Project Engineer start: CV and PDS differ in precision'),
-        end: todo('confirm SMDC Project Engineer end: only the CV gives one'),
-      },
-    ],
-    // Both sources agree on September 2022; used for ordering only.
-    sortAnchor: '2022-09',
+    org: 'SM Development Corporation',
+    // CV and PDS agree on September 2022; the CV gives the end.
+    periods: [{ start: '2022-09', end: '2023-04' }],
     dateSources: [
-      { source: 'CV', value: 'Sept 2022–Apr 2023' },
+      { source: 'CV', value: 'SEPT. 2022-APRIL 2023' },
       { source: 'PDS', value: 'start 09/18/2022' },
     ],
     domains: ['engineering'],
-    bullets: todo('SMDC Project Engineer bullets'),
+    bullets: [
+      'Skillfully engaged in communication with clients, architects, designers, and contractors to ensure timely project delivery.',
+      'Played a role in overseeing the establishment and execution of quality assurance protocols, leading to a reduction in customer grievances.',
+      'Accomplished tasks with self-initiative, consistently keeping superiors informed of progress.',
+      'Conducted routine inspections of production facilities and meticulously recorded observations.',
+      'Collaborated closely with the project manager to promptly address any outstanding issues.',
+    ],
+    projects: ['Vine Residences', 'Glam Residences'],
   },
   {
     id: 'smdc-qa-engineer',
-    title: 'QA Engineer',
-    org: 'SMDC',
-    periods: [
-      {
-        start: todo('confirm SMDC QA Engineer start: LinkedIn says Aug 2018, PDS says 06/16/2018'),
-        end: todo('confirm SMDC QA Engineer end: only LinkedIn gives one (Aug 2022)'),
-      },
-    ],
-    // Both sources agree on 2018; used for ordering only.
-    sortAnchor: '2018',
+    title: 'Quality Assurance Engineer',
+    org: 'SM Development Corporation',
+    // Sources disagree on the months (start Jun vs Aug 2018, end Aug vs Sept
+    // 2022) but all agree on the years, so the range is shown at year precision.
+    periods: [{ start: '2018', end: '2022' }],
     dateSources: [
+      { source: 'CV', value: 'AUG. 2018-SEPT. 2022' },
       { source: 'LinkedIn', value: 'Aug 2018–Aug 2022' },
       { source: 'PDS', value: 'from 06/16/2018' },
     ],
     domains: ['engineering'],
-    bullets: todo('SMDC QA Engineer bullets'),
+    bullets: [
+      "Kept current records of all units by performing daily audits and making updates in the company's monitoring system.",
+      'Oversaw the adherence to safety regulations by monitoring quality control procedures.',
+      "Managed fit-out repairs conducted by a diverse team of contractors, ensuring that all work met the company's standards.",
+      'Conducted daily quality assurance inspections, pinpointing problems and inconsistencies.',
+      'Efficiently collaborated with the turnover team during the handover of approved units to unit owners, streamlining the process for maximum efficiency.',
+    ],
+    projects: ['Vine Residences', 'Trees Residences', 'Shore Residences', 'Grass Residences'],
   },
   {
     id: 'metrotech-steel',

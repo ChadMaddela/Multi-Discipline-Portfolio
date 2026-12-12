@@ -43,10 +43,16 @@ export const Project = z
     /** Domain tags withheld pending evidence, recorded so they are not lost. */
     domainTodos: z.array(Todo).optional(),
     clearance: Clearance,
+    /** For work done inside an employer's project: the employer and Chad's role there. */
+    organization: z.string().trim().min(1).optional(),
+    role: z.string().trim().min(1).optional(),
+    /** Why the project exists, e.g. the study or programme it was built for. */
+    context: z.string().trim().min(1).optional(),
     problem: maybe(z.string().trim().min(1)),
     approach: maybe(z.string().trim().min(1)),
     outcome: maybe(z.string().trim().min(1)),
-    stack: z.array(z.string().trim().min(1)).min(1),
+    /** Software stack. Built-environment projects have none. */
+    stack: z.array(z.string().trim().min(1)).min(1).optional(),
     media: z.array(ProjectMedia),
     links: z.union([Todo, z.array(ProjectLink)]),
     relatedExperience: z.string().trim().min(1).optional(),

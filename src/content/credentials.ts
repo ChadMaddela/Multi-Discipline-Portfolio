@@ -36,10 +36,20 @@ export const credentials = [
   {
     id: 'performance-based-design',
     title: 'Performance Based Design',
-    credentialType: typeUnstated('Performance Based Design'),
+    // Listed under "Seminars and Trainings" on the CV.
+    credentialType: 'training',
     group: 'engineering',
     issuer: issuerUnstated('Performance Based Design'),
     issued: '2023-08',
+  },
+  {
+    // CV, under "Certifications".
+    id: 'autodesk-certification',
+    title: 'Autodesk Certification',
+    credentialType: 'certification',
+    group: 'engineering',
+    issuer: 'Autodesk',
+    issued: '2012',
   },
 
   // Security
@@ -193,25 +203,10 @@ export const credentials = [
     hours: 16,
   },
   {
-    id: 'jobstreet-excel-excellence',
-    title: 'Excel Excellence',
-    credentialType: typeUnstated('Excel Excellence'),
-    group: 'professional',
-    issuer: 'Jobstreet',
-    issued: '2024-07',
-  },
-  {
-    id: 'jobstreet-word-for-work',
-    title: 'Word for Work',
-    credentialType: typeUnstated('Word for Work'),
-    group: 'professional',
-    issuer: 'Jobstreet',
-    issued: '2024-07',
-  },
-  {
     id: 'dealing-with-clients',
     title: 'Dealing with Clients',
-    credentialType: typeUnstated('Dealing with Clients'),
+    // Listed under "Seminars and Trainings" on the CV.
+    credentialType: 'training',
     group: 'professional',
     issuer: issuerUnstated('Dealing with Clients'),
     issued: '2023-10',
@@ -219,7 +214,8 @@ export const credentials = [
   {
     id: 'seven-habits',
     title: '7 Habits of Highly Effective People',
-    credentialType: typeUnstated('7 Habits of Highly Effective People'),
+    // Listed under "Seminars and Trainings" on the CV.
+    credentialType: 'training',
     group: 'professional',
     issuer: issuerUnstated('7 Habits of Highly Effective People'),
     issued: '2023-05',
@@ -227,7 +223,8 @@ export const credentials = [
   {
     id: 'effective-business-writing',
     title: 'Effective Business Writing',
-    credentialType: typeUnstated('Effective Business Writing'),
+    // Listed under "Seminars and Trainings" on the CV.
+    credentialType: 'training',
     group: 'professional',
     issuer: issuerUnstated('Effective Business Writing'),
     issued: '2023-05',
@@ -235,7 +232,8 @@ export const credentials = [
   {
     id: 'effective-virtual-presentation',
     title: 'Effective Virtual Presentation',
-    credentialType: typeUnstated('Effective Virtual Presentation'),
+    // Listed under "Seminars and Trainings" on the CV.
+    credentialType: 'training',
     group: 'professional',
     issuer: issuerUnstated('Effective Virtual Presentation'),
     issued: '2023-04',
@@ -243,7 +241,8 @@ export const credentials = [
   {
     id: 'customer-experience-excellence',
     title: 'Ensuring Excellence in Customer Experience',
-    credentialType: typeUnstated('Ensuring Excellence in Customer Experience'),
+    // Listed under "Seminars and Trainings" on the CV.
+    credentialType: 'training',
     group: 'professional',
     issuer: issuerUnstated('Ensuring Excellence in Customer Experience'),
     issued: '2023-03',

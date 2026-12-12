@@ -37,21 +37,28 @@ export const projects = [
       'Python (AI/ML model)',
     ],
     media: [],
-    // The RCMED-WebApp repository is private, so there is no code link.
-    // Publication links belong here once their titles and DOIs are supplied.
-    links: [],
+    // Chad made RCMED-WebApp public on 2026-12-13 (visibility checked).
+    links: [
+      {
+        label: 'Source on GitHub',
+        url: 'https://github.com/ChadMaddela/RCMED-WebApp',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-13' },
+      },
+    ],
     relatedExperience: 'tup-rcmed-technical-assistant',
   },
   {
     id: 'flashcard-system',
     title: 'AI-Driven Adaptive Flash Learning System',
     shortTitle: 'Flashcard System',
-    featuredOrder: 2,
-    domains: ['development'],
-    domainTodos: [
-      todo('research/teaching tags: the repo ties this system to a study by Reyes; confirm Chad’s role before tagging'),
-    ],
+    featuredOrder: 3,
+    domains: ['development', 'research'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
+    role: 'Sole developer',
+    // Chad confirmed (2026-12-13) he is the sole developer, built the system to
+    // the study's requirements, and has clearance to name the study.
+    context:
+      'Built as the system required by the study “Development and Validation of AI-Driven Adaptive Flash Learning System for Teaching Anatomy and Physiology” (Reyes), developed to the study’s requirements.',
     problem: todo('Flashcard System problem statement'),
     // From the repository README.
     approach:
@@ -86,10 +93,12 @@ export const projects = [
     id: 'course-booking',
     title: 'Course Booking System',
     shortTitle: 'Course Booking',
-    featuredOrder: 3,
+    featuredOrder: 5,
     domains: ['development'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
-    problem: todo('Course Booking problem statement and context (bootcamp project?)'),
+    // Chad (2026-12-13): "just say that it is a project for the bootcamp".
+    context: 'A project for the Zuitt Full Stack Web Development bootcamp.',
+    problem: todo('Course Booking problem statement'),
     // From the project card on the previous portfolio.
     approach: 'React.js course booking system with user enrollment and administrative tools.',
     outcome: todo('Course Booking outcome'),
@@ -123,7 +132,7 @@ export const projects = [
     id: 'portfolio',
     title: 'Multi-discipline portfolio',
     shortTitle: 'This portfolio',
-    featuredOrder: 4,
+    featuredOrder: 7,
     domains: ['development', 'security'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
     // From spec Section 7.
@@ -135,13 +144,76 @@ export const projects = [
     outcome: todo('Portfolio outcome: securityheaders.com grade and Lighthouse scores once live'),
     stack: ['Astro', 'TypeScript', 'Tailwind CSS', 'Zod'],
     media: [],
-    // The repository is private today; clear this when it is made public.
+    // Made public by Chad on 2026-12-13 (visibility checked).
     links: [
       {
         label: 'Source on GitHub',
         url: 'https://github.com/ChadMaddela/Multi-Discipline-Portfolio',
-        clearance: { status: 'pending' },
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-13' },
       },
     ],
   },
+  ...builtProjects(),
 ] satisfies ProjectInput[];
+
+/**
+ * Developments from the "Project/s" lines of Chad's CV (2026-12-13). Names and
+ * employers are verbatim. Roles and the scope descriptions come from Chad
+ * (2026-12-13): at Ortigas Land and Ayala Land he was Project Officer, in
+ * effect assistant project manager on the developer's (owner's) side; at
+ * Ortigas for a specific building, at Ayala Land for the whole estate. The
+ * SMDC descriptions summarise the CV bullets of the role he held there.
+ */
+function builtProjects(): ProjectInput[] {
+  const ortigasScope =
+    'Project Officer on the developer’s side, in effect assistant project manager, managing the overall project for this building.';
+  const smdcQaScope =
+    'Quality assurance on the developer’s side: daily inspections, fit-out repairs carried out by contractors, unit records, and turnover of approved units to owners.';
+  const smdcEngineerScope =
+    'Project Engineer on the developer’s side: coordination with clients, architects, designers and contractors, and the quality assurance protocols for the project.';
+
+  const built = (
+    id: string,
+    title: string,
+    organization: string,
+    role: string,
+    approach: string,
+    relatedExperience: string,
+    featuredOrder?: number,
+  ): ProjectInput => ({
+    id,
+    title,
+    shortTitle: title,
+    ...(featuredOrder === undefined ? {} : { featuredOrder }),
+    domains: ['engineering'],
+    clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-13' },
+    organization,
+    role,
+    problem: todo(`${title}: project-specific problem or scope`),
+    approach,
+    outcome: todo(`${title}: outcome (turnover, scale, figures)`),
+    media: [],
+    links: [],
+    relatedExperience,
+  });
+
+  return [
+    built(
+      'arillo',
+      'ARILLO',
+      'Ayala Land Inc.',
+      'Project Officer',
+      'Project Officer on the developer’s side, in effect assistant project manager for the whole estate, managing its overall planning, development, and construction.',
+      'ayala-land',
+      2,
+    ),
+    built('maven-capitol-commons', 'Maven @ Capitol Commons', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', 4),
+    built('the-empress', 'The Empress', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land'),
+    // Chad: "Vine Residences I am QA Engineer".
+    built('vine-residences', 'Vine Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', 6),
+    built('glam-residences', 'Glam Residences', 'SM Development Corporation', 'Project Engineer', smdcEngineerScope, 'smdc-project-engineer'),
+    built('trees-residences', 'Trees Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
+    built('shore-residences', 'Shore Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
+    built('grass-residences', 'Grass Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
+  ];
+}

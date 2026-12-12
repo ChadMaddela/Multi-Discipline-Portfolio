@@ -39,6 +39,12 @@ describe('content guards', () => {
     assert.equal(new Set(orders).size, orders.length);
   });
 
+  it('gives every software project a stack', () => {
+    for (const p of projects.filter((p) => p.domains.includes('development'))) {
+      assert.ok(p.stack && p.stack.length > 0, `${p.id} is tagged development but has no stack`);
+    }
+  });
+
   it('features RCMED first', () => {
     assert.equal(projects.find((p) => p.featuredOrder === 1)?.id, 'rcmed');
   });
@@ -54,14 +60,19 @@ describe('content guards', () => {
     assert.ok((rcmed.domainTodos ?? []).length > 0);
   });
 
-  // D6: RCMED is public through its publications, but no screenshots, data
-  // samples or code links until those are cleared separately.
-  it('publishes RCMED without media or links', () => {
+  // D6/D8: RCMED is public through its publications and its now-public repo,
+  // but no screenshots or data samples until those are cleared separately.
+  it('publishes RCMED without media', () => {
     const rcmed = projects.find((p) => p.id === 'rcmed');
     assert.ok(rcmed);
-    assert.equal(rcmed.clearance.status, 'cleared');
+    assert.equal(rcmed.clearance?.status, 'cleared');
     assert.equal(rcmed.media.length, 0);
-    assert.deepEqual(rcmed.links, []);
+  });
+
+  it('keeps the Course Booking links hidden (committed credentials)', () => {
+    const booking = projects.find((p) => p.id === 'course-booking');
+    assert.ok(booking && Array.isArray(booking.links));
+    for (const link of booking.links) assert.equal(link.clearance?.status, 'pending');
   });
 
   it('resolves cross-collection references', () => {
