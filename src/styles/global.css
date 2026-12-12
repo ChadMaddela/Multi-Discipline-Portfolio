@@ -69,6 +69,81 @@
 /* Named variant instead of the arbitrary aria-[current=page]: form. */
 @custom-variant current-page (&[aria-current='page']);
 
+/* A card whose link has keyboard focus (the link is stretched over the card). */
+@custom-variant card-focus (&:has(a:focus-visible));
+@custom-variant group-card-focus (.group:has(a:focus-visible) &);
+
+/* Hover on an icon control that is not aria-disabled (pointer devices only). */
+@custom-variant control-hover {
+  @media (hover: hover) {
+    .group:not([aria-disabled='true']):hover & {
+      @slot;
+    }
+  }
+}
+
+/* Theme toggle icons: set by theme-toggle.ts on the button (data-current). */
+@custom-variant theme-current-dark ([data-current='dark'] &);
+
+/*
+ * Motion: transform and opacity only, on the motion tokens, so
+ * prefers-reduced-motion (durations → 0ms in tokens.css) turns it off.
+ */
+@utility transition-motion {
+  transition-property: opacity, transform, translate, scale, rotate;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+/*
+ * Horizontal scroll-snap track (hub featured projects). Works with no JS:
+ * swipe, trackpad, scrollbar, or Tab through the links. Put it inside an
+ * inline-size container (`@container`): card widths come from that width.
+ *
+ * Each view shows `--track-visible` cards, so a partial card always peeks
+ * at the edge. `--track-whole` is the number of whole cards (and gaps) in it:
+ *   card = (container width - gap × whole) / visible
+ *
+ * Padding leaves room for the card focus outline, which overflow would clip.
+ * Top and start padding are cancelled by negative margins, so the first card
+ * sits on the page edge and the peeking card is cut at the end of the rule.
+ *
+ * End padding is a run-out after the last card, so the final scroll stop is
+ * also a card start (whole cards, then open space) rather than a position
+ * that leaves a sliver of the previous card cut at the start edge:
+ *   end padding = (visible - whole) × card + gap
+ * (Sized from the container, not the track, because the track's own content
+ * width depends on this padding.)
+ */
+@utility snap-track {
+  --track-visible: 1.15;
+  --track-whole: 1;
+  --track-gap: var(--spacing-4);
+  --track-card: calc((100cqi - var(--track-gap) * var(--track-whole)) / var(--track-visible));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--track-card);
+  column-gap: var(--track-gap);
+  margin: calc(var(--spacing-2) * -1) 0 0 calc(var(--spacing-2) * -1);
+  padding: var(--spacing-2) 0 var(--spacing-4) var(--spacing-2);
+  padding-inline-end: calc(var(--track-card) * (var(--track-visible) - var(--track-whole)) + var(--track-gap));
+  scroll-padding-inline-start: var(--spacing-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule-strong) var(--color-transparent);
+
+  @variant sm {
+    --track-visible: 1.6;
+  }
+  @variant lg {
+    --track-visible: 2.75;
+    --track-whole: 2;
+    --track-gap: var(--spacing-6);
+  }
+}
+
 /* UI labels: mono, caps, tracked. */
 @utility type-label {
   font-family: var(--font-ui);
@@ -88,6 +163,13 @@
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+
+  /* Back-to-top and in-page links glide only when motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

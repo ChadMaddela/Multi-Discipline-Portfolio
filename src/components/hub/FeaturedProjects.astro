@@ -1,59 +1,87 @@
 ---
 /**
- * Featured projects (D5, D9): every cleared project with a `featuredOrder`, in
- * order. Every entry has the same three lines:
- *   1. title (linked), followed by "[Organization]" for work done inside an
- *      employer's project
- *   2. one-line summary
- *   3. domain tags
- * Problem/approach/stack belong on the case study, not here, so entries read
- * the same with `media: []`, `links: []` and no stack. Two columns at `lg`.
+ * Featured projects (D5, D9) as a horizontal carousel: every cleared project
+ * with a `featuredOrder`, in order, one card each (FeaturedCard).
+ *
+ * Baseline (no JS): a CSS scroll-snap track (`snap-track`) that swipes,
+ * scrolls and tabs; a partial card always peeks at the edge.
+ * Enhancement (carousel.ts): previous/next buttons that move one card, and a
+ * position indicator ("01–03 / 07") for the cards fully in view. The controls
+ * stay hidden until the script runs, and hide again if every card fits.
+ * No autoplay.
  */
-import DomainTag from '@/components/DomainTag.astro';
 import { getDomains, getFeaturedProjects } from '@/lib/collections';
-import { href } from '@/lib/url';
+import FeaturedCard from './FeaturedCard.astro';
 
 const [projects, domains] = await Promise.all([getFeaturedProjects(), getDomains()]);
 const domainById = new Map(domains.map((domain) => [domain.id, domain]));
 const heading = projects.length === 1 ? 'Featured project' : 'Featured projects';
+const trackId = 'featured-track';
 ---
 
 {
   projects.length > 0 && (
-    <section aria-labelledby="featured-heading" class="flex flex-col gap-4 border-t border-rule pt-4">
-      <h2 id="featured-heading" class="type-label text-fg-muted">
-        {heading}
-      </h2>
-      <ol class="grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:gap-y-3">
+    <section
+      data-carousel
+      aria-labelledby="featured-heading"
+      class="@container flex flex-col gap-4 border-t border-rule pt-4"
+    >
+      <div class="flex min-h-6 items-center justify-between gap-4">
+        <h2 id="featured-heading" class="type-label text-fg-muted">
+          {heading}
+        </h2>
+        <div data-carousel-controls hidden class="-my-3 flex items-center">
+          <p data-carousel-status aria-hidden="true" class="type-label mr-1 tabular-nums text-fg-muted" />
+          <button
+            type="button"
+            data-carousel-prev
+            aria-controls={trackId}
+            aria-label="Previous project"
+            class="group grid size-touch cursor-pointer place-items-center text-fg aria-disabled:cursor-default aria-disabled:opacity-40 focus-visible:-outline-offset-2"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="size-6 fill-none stroke-current transition-motion control-hover:-translate-x-1"
+              stroke-width="1.5"
+            >
+              <path d="M20 12H4M10 6l-6 6 6 6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            data-carousel-next
+            aria-controls={trackId}
+            aria-label="Next project"
+            class="group grid size-touch cursor-pointer place-items-center text-fg aria-disabled:cursor-default aria-disabled:opacity-40 focus-visible:-outline-offset-2"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="size-6 fill-none stroke-current transition-motion control-hover:translate-x-1"
+              stroke-width="1.5"
+            >
+              <path d="M4 12h16M14 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <ol id={trackId} data-carousel-track class="snap-track">
         {projects.map((project) => (
-          <li class="flex flex-col gap-1">
-            <p class="flex flex-wrap items-baseline gap-x-2">
-              <a
-                href={href(`/projects/${project.id}`)}
-                class="text-lead italic no-underline decoration-1 hover:underline"
-              >
-                {project.shortTitle}
-              </a>
-              {project.organization && (
-                <span class="text-small text-fg-muted">[{project.organization}]</span>
-              )}
-            </p>
-            {project.summary && <p class="text-small text-fg-muted">{project.summary}</p>}
-            <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
-              {project.domains.map((slug) => {
-                const domain = domainById.get(slug);
-                return (
-                  domain && (
-                    <li class="flex">
-                      <DomainTag domain={domain} />
-                    </li>
-                  )
-                );
-              })}
-            </ul>
-          </li>
+          <FeaturedCard
+            id={project.id}
+            title={project.shortTitle}
+            organization={project.organization}
+            summary={project.summary}
+            domains={project.domains.flatMap((slug) => domainById.get(slug) ?? [])}
+          />
         ))}
       </ol>
     </section>
   )
 }
+
+<script>
+  import { mountCarousels } from '@/scripts/carousel';
+  mountCarousels();
+</script>

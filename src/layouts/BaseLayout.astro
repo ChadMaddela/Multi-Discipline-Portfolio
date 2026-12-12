@@ -44,7 +44,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
   </head>
-  <body class="flex flex-col bg-bg text-fg">
+  {/* id="top": target of the footer's back-to-top link. */}
+  <body id="top" class="flex flex-col bg-bg text-fg">
     {/*
       First child of <body>, not in <head>: Astro injects the CSP <meta> at the
       end of <head>, and a meta CSP only governs what follows it. Here the

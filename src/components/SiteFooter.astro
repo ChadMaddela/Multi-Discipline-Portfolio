@@ -1,13 +1,21 @@
 ---
 /**
- * Contact links from `profile` (email + socials; the phone is never rendered,
- * D2) and the theme toggle. The toggle lives here rather than in the header so
- * the header stays as quiet as direction A draws it.
+ * Footer, after the owner's previous site: copyright on the left, a square
+ * back-to-top button on the right. Contact links from `profile` (email +
+ * socials; the phone is never rendered, D2) sit between them from `md`, and
+ * on their own row above below `md`.
+ *
+ * The year is the build year. Back to top targets `#top` (the <body>, see
+ * BaseLayout); it glides only under prefers-reduced-motion: no-preference
+ * (global.css). The button's negative margins keep the 44px target from
+ * making the footer taller.
  */
 import { getProfile } from '@/lib/collections';
-import ThemeToggle from './ThemeToggle.astro';
+import { displayName } from '@/lib/display-name';
 
 const profile = await getProfile();
+const name = displayName(profile.name, { formal: false });
+const buildYear = new Date().getFullYear();
 
 const PLATFORM_LABELS = {
   github: 'GitHub',
@@ -27,10 +35,8 @@ const links = [
 ---
 
 <footer class="mx-auto w-full max-w-page px-gutter">
-  <div
-    class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-rule py-4"
-  >
-    <ul class="type-label flex flex-wrap gap-x-6 gap-y-2" aria-label="Contact and profiles">
+  <div class="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-rule py-4">
+    <ul class="type-label flex w-full flex-wrap gap-x-6 gap-y-2 md:order-2 md:w-auto" aria-label="Contact and profiles">
       {
         links.map((link) => (
           <li>
@@ -42,6 +48,22 @@ const links = [
         ))
       }
     </ul>
-    <ThemeToggle />
+    <p class="flex-1 font-ui text-meta text-fg-muted md:order-1">
+      Copyright ©&nbsp;{buildYear} {name}. All rights reserved.
+    </p>
+    <a
+      href="#top"
+      aria-label="Back to top"
+      class="group -my-2 grid size-touch shrink-0 place-items-center bg-fg text-bg md:order-3"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="size-6 fill-none stroke-current transition-motion control-hover:-translate-y-1"
+        stroke-width="1.5"
+      >
+        <path d="M12 20V4M6 10l6-6 6 6" />
+      </svg>
+    </a>
   </div>
 </footer>

@@ -154,6 +154,8 @@
   --spacing-32: 8rem;
   --spacing-section: clamp(4rem, 2.4348rem + 6.9565vw, 8rem);
   --spacing-gutter: clamp(1rem, 0.2174rem + 3.4783vw, 3rem);
+  /* Minimum touch target for icon-only controls (WCAG 2.5.5: 44px). */
+  --spacing-touch: 2.75rem;
 
   /* ---- Measures and containers (max-w-*) --------------------------- */
   --container-measure-narrow: 58ch;

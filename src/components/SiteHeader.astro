@@ -1,12 +1,17 @@
 ---
 /**
- * Wordmark + primary nav (direction A). The hairline sits inside the page
- * container, so it spans the content width, not the viewport.
+ * Wordmark, primary nav and the theme toggle (direction A). The hairline sits
+ * inside the page container, so it spans the content width, not the viewport.
  * The domains are reached from the hub's index, not from here.
+ *
+ * Below `sm` the nav takes its own row under the wordmark, and the toggle
+ * stays top right, beside the wordmark. From `sm` it is one row:
+ * wordmark … nav, toggle.
  */
 import { getProfile } from '@/lib/collections';
 import { displayName } from '@/lib/display-name';
 import { href } from '@/lib/url';
+import ThemeToggle from './ThemeToggle.astro';
 
 const profile = await getProfile();
 const currentPath = Astro.url.pathname;
@@ -20,7 +25,7 @@ const primary = [
 ---
 
 <header class="mx-auto w-full max-w-page px-gutter">
-  <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b border-rule py-4">
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-rule py-4">
     <a
       href={home}
       aria-current={currentPath === home ? 'page' : undefined}
@@ -28,7 +33,7 @@ const primary = [
     >
       {displayName(profile.name, { formal: false })}
     </a>
-    <nav aria-label="Primary">
+    <nav aria-label="Primary" class="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
       <ul class="type-label flex flex-wrap gap-x-6 gap-y-2">
         {
           primary.map((item) => (
@@ -45,5 +50,6 @@ const primary = [
         }
       </ul>
     </nav>
+    <ThemeToggle />
   </div>
 </header>

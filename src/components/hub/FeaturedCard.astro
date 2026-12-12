@@ -1,0 +1,52 @@
+---
+/**
+ * One featured project in the hub carousel (D9: title [+ organization],
+ * summary, domain tags; nothing else). The title link is stretched over the
+ * whole card, so the card is one tab stop and one click target.
+ *
+ * The top rule carries one accent segment per domain tag. At rest the bar is
+ * a short mark, like the domain index above it; on hover or keyboard focus it
+ * runs the full width of the card (scale only).
+ */
+import DomainTag from '@/components/DomainTag.astro';
+import { href } from '@/lib/url';
+import type { DomainEntry } from '@/schemas/domains';
+
+interface Props {
+  id: string;
+  title: string;
+  organization?: string | undefined;
+  summary?: string | undefined;
+  domains: readonly Pick<DomainEntry, 'accent' | 'shortLabel'>[];
+}
+
+const { id, title, organization, summary, domains } = Astro.props;
+---
+
+<li class="group relative flex snap-start flex-col gap-2 border-t border-rule pt-4 outline-focus card-focus:outline-2 card-focus:outline-offset-3">
+  <span
+    aria-hidden="true"
+    class="absolute -top-px left-0 flex w-full origin-left scale-x-25 transition-motion group-hover:scale-x-100 group-card-focus:scale-x-100"
+  >
+    {domains.map((domain) => <span data-domain={domain.accent} class="flex-1 border-t-2 border-accent"></span>)}
+  </span>
+  <p class="flex flex-wrap items-baseline gap-x-2">
+    <a
+      href={href(`/projects/${id}`)}
+      class="text-lead italic no-underline decoration-1 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none"
+    >
+      {title}
+    </a>
+    {organization && <span class="text-small text-fg-muted">[{organization}]</span>}
+  </p>
+  {summary && <p class="text-small text-fg-muted">{summary}</p>}
+  <ul class="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2" aria-label="Domains">
+    {
+      domains.map((domain) => (
+        <li class="flex">
+          <DomainTag domain={domain} />
+        </li>
+      ))
+    }
+  </ul>
+</li>

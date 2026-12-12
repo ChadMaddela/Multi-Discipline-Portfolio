@@ -80,3 +80,16 @@ log below. Committed on branch `phase-1-foundations`; not pushed, not merged.
 - **`npm run todos` also lists pending disclosure gates.** That's where
   Project ROSE's "whether it may be listed" lives.
 - **CI actions pinned to commit SHAs** (checkout v7.0.1, setup-node v7.2.0).
+- **Hub featured projects are a scroll-snap carousel (owner's phone review).**
+  Baseline is CSS only (`snap-track` in global.css); `carousel.ts` adds
+  previous/next and a "01–03 / 07" indicator for the cards wholly in view.
+  No autoplay. Card widths are in container units so the track can end with
+  a run-out: every resting position, including the last, starts on a card.
+  `aria-roledescription="carousel"` is set by the script only; slides stay
+  plain list items (the list already gives "n of 7").
+- **Theme control is one icon button in the header.** Default stays system
+  (nothing stored). A click pins the other mode and persists it; there is no
+  way back to "system" short of clearing storage, by the owner's choice.
+- **Footer follows the owner's previous site**: copyright (build year) left,
+  square back-to-top right, contact links between them from `md`.
+  `--spacing-touch` (44px) was added for icon-only controls.
