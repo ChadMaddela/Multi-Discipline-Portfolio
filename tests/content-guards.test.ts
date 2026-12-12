@@ -49,8 +49,8 @@ describe('content guards', () => {
     assert.equal(projects.find((p) => p.featuredOrder === 1)?.id, 'rcmed');
   });
 
-  it('keeps the phone number unpublished (D2)', () => {
-    for (const entry of profile) assert.equal(entry.phone.publish, false);
+  it('stores no phone number (D2)', () => {
+    for (const entry of profile) assert.ok(!('phone' in entry));
   });
 
   it('withholds the RCMED security tag pending evidence', () => {

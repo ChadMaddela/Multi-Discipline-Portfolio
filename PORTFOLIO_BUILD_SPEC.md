@@ -96,8 +96,8 @@ src/content/
   credential is the point; plain `Chad Maddela` elsewhere.
 - Email: `charlesmaddela@gmail.com` — the personal address, not the Accenture
   work address, which must never appear on this site
-- Phone: `[redacted]` — stored in `profile` with `publish: false`. Never
-  rendered in HTML, `security.txt`, or metadata (see Section 11, D2).
+- Phone: not stored in this repo and never rendered in HTML, `security.txt`, or
+  metadata (see Section 11, D2).
 - GitHub: `github.com/ChadMaddela`. GitLab is not linked on the site (owner,
   2026-12-13).
 - LinkedIn: `linkedin.com/in/chadmaddela`
@@ -472,10 +472,12 @@ site (2026-12-13): the stub is ready on the local branch
 `redirect-to-new-site` (commit `39ba3e4`) in the `Portfolio` repo, to be
 pushed in Phase 8 only after the new site is live.
 
-**D2 — Phone number (2026-12-12).** Not published. Kept in `profile` as
-`phone: { value, publish: false }`. Contact on the site goes through `mailto:`
-intents. A Phase 1 gate check greps `dist/` for the number and must find zero
-hits.
+**D2 — Phone number (2026-12-12).** Not published. Contact on the site goes
+through `mailto:` intents. A Phase 1 gate check searches `dist/` for the number
+and must find zero hits. Amended 2026-12-13, before the first push to the
+public repo: the number is not stored in the repo at all, nor in its history.
+`check-dist` matches it by SHA-256 fingerprint, and the strict profile schema
+rejects a `phone` field.
 
 **D3 — Hub copy: build sparse (2026-12-12).** The positioning line, the five
 domain one-liners and the visitor-intent labels stay `todo()`. The hub ships

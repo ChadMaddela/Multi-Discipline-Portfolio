@@ -114,11 +114,8 @@ describe('broken fixtures fail', () => {
     assertFails(Profile.safeParse({ ...seedProfile, email: 'someone@accenture.com' }), 'accenture');
   });
 
-  it('phone marked publishable (D2)', () => {
-    assertFails(
-      Profile.safeParse({ ...seedProfile, phone: { ...seedProfile.phone, publish: true } }),
-      'publish must be false',
-    );
+  it('any phone field (D2)', () => {
+    assertFails(Profile.safeParse({ ...seedProfile, phone: 'redacted' }), 'strict object has no phone');
   });
 
   it('non-https social URL', () => {

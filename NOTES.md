@@ -73,10 +73,12 @@ log below. Committed on branch `phase-1-foundations`; not pushed, not merged.
 - **Accenture security role has no `employmentType`.** Full-time isn't stated.
 - **Added `designation` to experience** for verbatim "Trainee / Team Member".
 - **Added `intents: maybe(...)` to profile** for the hub's intent row (todo).
-- **`phone.publish` is `z.literal(false)`**, so publishing it requires a schema change.
+- **No phone number in the repo (D2).** The strict profile schema rejects a
+  `phone` field; adding one is a schema change, i.e. a deliberate decision.
 - **Added `scripts/check-dist.mjs` to verify:** CSP present before any script,
   every inline script/style hashed, no unsafe-*, no `style=`, no
-  `accenture.com`/phone fragments in any text output.
+  `accenture.com` and no phone number in any text output. The number is
+  matched by SHA-256 fingerprint only, so the check doesn't reveal it.
 - **`npm run todos` also lists pending disclosure gates.** That's where
   Project ROSE's "whether it may be listed" lives.
 - **CI actions pinned to commit SHAs** (checkout v7.0.1, setup-node v7.2.0).

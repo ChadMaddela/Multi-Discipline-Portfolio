@@ -31,16 +31,6 @@ export const Profile = z
       .refine((value) => !FORBIDDEN_EMAIL.test(value), {
         message: 'Work (Accenture) address must never be published',
       }),
-    /**
-     * D2: the number is kept for reference only. `publish` is the literal
-     * `false`, so flipping it is a schema change, i.e. a deliberate decision.
-     */
-    phone: z
-      .object({
-        value: z.string().trim().min(1),
-        publish: z.literal(false),
-      })
-      .strict(),
     location: z.string().trim().min(1),
     socials: z
       .array(

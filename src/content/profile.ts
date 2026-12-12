@@ -10,8 +10,8 @@ export const profile = [
     ),
     intents: todo('visitor-intent labels for the hub row, one per domain'),
     email: 'charlesmaddela@gmail.com',
-    // D2: never rendered. Kept for reference only.
-    phone: { value: '[redacted]', publish: false },
+    // D2: no phone number. It is not stored in this repo, and the strict
+    // schema rejects a `phone` field.
     location: 'Philippines',
     socials: [
       {

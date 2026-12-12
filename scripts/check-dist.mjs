@@ -9,8 +9,10 @@
  *   - has no style="" attributes
  * Every text file (html/css/js/xml/txt/json/svg/webmanifest):
  *   - no "accenture.com" (work address must never appear)
- *   - no fragment of the phone number (D2): fragments, or the full
- *     number with any separators
+ *   - not the owner's phone number (D2), in any formatting. The number is not
+ *     stored in this repo: only its SHA-256 fingerprint (the 10 national
+ *     digits). Each file's digits are joined and every 10-digit window is
+ *     hashed and compared, so separators, +63 or a leading 0 don't hide it.
  */
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -21,10 +23,20 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const TEXT = /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/;
 
-const FORBIDDEN = [
-  { id: 'work-email-domain', test: /accenture\.com/i },
-  { id: 'phone-full', test: /[redacted]/ },
-];
+const FORBIDDEN = [{ id: 'work-email-domain', test: /accenture\.com/i }];
+
+const PHONE_SHA256 = '3fc9566bbdffe3cd58309467a723f40e255fca0b00cfc88ec37bd436b768e681';
+const PHONE_DIGITS = 10;
+
+/** True if the file's digits, joined, contain the fingerprinted number. */
+const containsPhone = (text) => {
+  const digits = text.replace(/\D/g, '');
+  for (let i = 0; i + PHONE_DIGITS <= digits.length; i += 1) {
+    const window = digits.slice(i, i + PHONE_DIGITS);
+    if (createHash('sha256').update(window).digest('hex') === PHONE_SHA256) return true;
+  }
+  return false;
+};
 
 async function* walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -52,6 +64,7 @@ for await (const file of walk(DIST)) {
       failures.push(`${rel}  [${rule.id}] …${text.slice(at, match.index + 40).replace(/\s+/g, ' ')}…`);
     }
   }
+  if (containsPhone(text)) failures.push(`${rel}  [phone] the owner's phone number appears (D2)`);
 
   if (!file.endsWith('.html')) continue;
   pages += 1;
