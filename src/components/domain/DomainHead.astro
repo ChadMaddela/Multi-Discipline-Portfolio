@@ -1,0 +1,30 @@
+---
+/**
+ * Head of a domain route: the hub's short accent rule and index number, the
+ * domain label as the page's one h1, and the one-line description once it
+ * exists (todo renders nothing and reserves no space).
+ *
+ * The rule and number repeat the domain's entry on the hub index, so the
+ * page reads as that entry opened up.
+ */
+import Maybe from '@/components/Maybe.astro';
+import { indexNumber } from '@/lib/featured';
+import type { DomainEntry } from '@/schemas/domains';
+
+interface Props {
+  domain: DomainEntry;
+}
+
+const { domain } = Astro.props;
+---
+
+<div class="flex flex-col gap-4 pt-12 pb-12 lg:pt-16">
+  <p aria-hidden="true" class="type-label flex items-center gap-3 text-accent-text">
+    <span class="w-8 border-t-2 border-accent"></span>
+    {indexNumber(domain.order)}
+  </p>
+  <h1 class="text-h1 font-medium">{domain.label}</h1>
+  <Maybe value={domain.description}>
+    {(text: string) => <p class="max-w-measure-narrow text-lead text-fg-muted">{text}</p>}
+  </Maybe>
+</div>

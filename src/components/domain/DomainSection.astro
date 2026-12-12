@@ -1,0 +1,23 @@
+---
+/**
+ * One section of a domain route: a hairline, the section label (h2, set as a
+ * mono label like the hub's "Featured projects"), then the content. From
+ * `lg` the label takes a narrow left column and the content the rest, so a
+ * long page scans down one edge.
+ */
+interface Props {
+  /** Unique on the page; used for the heading id. */
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} aria-labelledby={headingId} class="grid gap-6 border-t border-rule pt-4 pb-12 lg:grid-cols-12 lg:pb-16">
+  <h2 id={headingId} class="type-label text-fg-muted lg:col-span-3">{label}</h2>
+  <div class="min-w-0 lg:col-span-9">
+    <slot />
+  </div>
+</section>

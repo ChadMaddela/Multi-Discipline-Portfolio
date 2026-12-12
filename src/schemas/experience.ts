@@ -23,6 +23,19 @@ export const DateSource = z
   })
   .strict();
 
+/**
+ * A row of a role's at-a-glance index (e.g. "Tools: JADX, Frida"). Every term
+ * must appear verbatim (case aside) in the bullet it cites, so the index can only restate
+ * what a bullet already says, never add to it. `bullet` is 1-based.
+ */
+export const Facet = z
+  .object({
+    label: z.string().trim().min(1).max(24),
+    bullet: z.number().int().min(1),
+    terms: z.array(z.string().trim().min(1)).min(1),
+  })
+  .strict();
+
 export const Experience = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -45,8 +58,36 @@ export const Experience = z
     bullets: maybe(z.array(z.string().trim().min(1)).min(1)),
     /** Sites or developments worked on, verbatim from the CV's "Project/s" line. */
     projects: z.array(z.string().trim().min(1)).min(1).optional(),
+    /** At-a-glance index derived from the bullets (see Facet). */
+    facets: z.array(Facet).min(1).optional(),
+    /** How the work runs, step by step, in the owner's words. */
+    method: maybe(z.array(z.string().trim().min(1)).min(1)).optional(),
+    /** What cannot be shown from this role and why, in the owner's words. */
+    confidentiality: maybe(z.string().trim().min(1)).optional(),
   })
   .strict()
+  .superRefine((entry, ctx) => {
+    entry.facets?.forEach((facet, index) => {
+      const source = isTodo(entry.bullets) ? undefined : entry.bullets[facet.bullet - 1];
+      if (source === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['facets', index, 'bullet'],
+          message: `Facet "${facet.label}" cites bullet ${facet.bullet}, which does not exist`,
+        });
+        return;
+      }
+      facet.terms.forEach((term, termIndex) => {
+        if (!source.toLowerCase().includes(term.toLowerCase())) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['facets', index, 'terms', termIndex],
+            message: `"${term}" does not appear in bullet ${facet.bullet}`,
+          });
+        }
+      });
+    });
+  })
   .superRefine((entry, ctx) => {
     const everyDateUnknown = entry.periods.every(
       (period) => isTodo(period.start) && isTodo(period.end),
@@ -68,3 +109,4 @@ export const ExperienceCollection = z
 
 export type ExperienceInput = z.input<typeof Experience>;
 export type ExperienceEntry = z.output<typeof Experience>;
+export type FacetEntry = z.output<typeof Facet>;

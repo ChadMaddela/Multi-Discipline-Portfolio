@@ -34,6 +34,29 @@ log below. Committed on branch `phase-1-foundations`; not pushed, not merged.
 **Start here:** answer the three questions above, then go to runbook Step 3.
 `npm run todos` lists the 72 content TODOs and 3 disclosure gates.
 
+## Phase 3: /security (2026-12-13)
+
+Built from the content layer only. The page shows the Accenture security role's
+bullets verbatim, an index of terms taken from those bullets, the resolved
+security credentials, and the cleared projects tagged security (this portfolio).
+
+- **The index (`facets` on experience) can't add content.** The schema rejects
+  any term that isn't in the bullet it cites (case aside). The labels
+  (Scope, Methods, Tools, Scripting) are structural.
+- **CEH isn't shown at all while `unresolved`.** Without a type label, the title
+  "Certified Ethical Hacker v13 (CEH v13)" would still claim the full
+  certification. To publish it, resolve `credentialType` and drop `unresolved`.
+- **No credential type or issuer is rendered yet.** All three are todo.
+- **Drafts are stored as todo notes.** The domain description,
+  `method` and `confidentiality` on the role hold the proposed wording and
+  render nothing until approved (`npm run todos`).
+- **No Security link in the header.** The header deliberately leaves domains
+  to the hub index, and a link for one domain would rank it above the other
+  four. The hub's Cybersecurity entry already links to `/security/`.
+- `tests/security-page.test.ts` checks the built page: the bullets are
+  verbatim, no todo note is rendered, CEH is absent while unresolved, and there
+  is no type label without data and no images.
+
 ## Decisions log (judgment calls not in the spec)
 
 - **TypeScript 6.0.3, not 7.0.2.** `@astrojs/check` 0.9.12 peers on `^5 || ^6`.

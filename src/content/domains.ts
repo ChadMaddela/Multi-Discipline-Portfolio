@@ -36,7 +36,10 @@ export const domains = [
     shortLabel: 'Security',
     order: 4,
     accent: 'security',
-    description: todo('one-line description of the security domain, max 120 chars'),
+    description: todo(
+      'one-line description of the security domain, max 120 chars. Also the subtitle on /security. ' +
+        'DRAFT for approval (from the Accenture bullets): "Android application security: reverse engineering, deobfuscation and malicious SDK analysis."',
+    ),
     audience: 'Security leads, recruiters',
   },
   {

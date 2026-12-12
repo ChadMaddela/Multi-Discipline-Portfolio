@@ -158,4 +158,23 @@ describe('broken fixtures fail', () => {
   it('unknown key (typo) on a strict object', () => {
     assertFails(Experience.safeParse({ ...seedExperience, orgg: 'x' }), 'strict object');
   });
+
+  // The facet index may only restate its bullet (the /security toolchain index).
+  it('a facet term that is not in the cited bullet', () => {
+    const facets = [{ label: 'Tools', bullet: 6, terms: ['JADX', 'Ghidra'] }];
+    assertFails(Experience.safeParse({ ...seedExperience, facets }), 'Ghidra is not in bullet 6');
+  });
+
+  it('a facet that cites a bullet that does not exist', () => {
+    const facets = [{ label: 'Tools', bullet: 7, terms: ['JADX'] }];
+    assertFails(Experience.safeParse({ ...seedExperience, facets }), 'only six bullets');
+  });
+
+  it('a facet on an entry whose bullets are still todo', () => {
+    const facets = [{ label: 'Tools', bullet: 1, terms: ['JADX'] }];
+    assertFails(
+      Experience.safeParse({ ...seedExperience, bullets: todo('bullets unknown'), facets }),
+      'nothing to cite',
+    );
+  });
 });

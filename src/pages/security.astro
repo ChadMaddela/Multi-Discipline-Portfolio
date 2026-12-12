@@ -1,0 +1,78 @@
+---
+/**
+ * /security (Phase 3, spec Section 2: "terse and technical").
+ *
+ * Almost none of the underlying work can be shown (no client names, samples,
+ * screenshots or findings), so the page is built from what the content
+ * layer holds and nothing else: the security role's bullets verbatim, an
+ * index whose every term is copied from one of those bullets, the security
+ * credentials that are resolved, and cleared projects tagged security.
+ *
+ * Copy that does not exist yet (domain description, method, confidentiality
+ * note) is todo() and renders nothing. A section with no entries is left
+ * out, heading and all.
+ */
+import CredentialList from '@/components/domain/CredentialList.astro';
+import DomainHead from '@/components/domain/DomainHead.astro';
+import DomainSection from '@/components/domain/DomainSection.astro';
+import ProjectList from '@/components/domain/ProjectList.astro';
+import RoleEntry from '@/components/domain/RoleEntry.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getDomain,
+  getDomainCredentials,
+  getDomainExperience,
+  getDomainProjects,
+  getDomains,
+  getProfile,
+} from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { resolved } from '@/lib/todo';
+
+const SLUG = 'security';
+
+const [profile, domain, domains, roles, credentials, projects] = await Promise.all([
+  getProfile(),
+  getDomain(SLUG),
+  getDomains(),
+  getDomainExperience(SLUG),
+  getDomainCredentials(SLUG),
+  getDomainProjects(SLUG),
+]);
+
+const title = `${domain.label} · ${displayName(profile.name, { formal: false })}`;
+---
+
+<BaseLayout title={title} description={resolved(domain.description)} domain={SLUG}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <DomainHead domain={domain} />
+
+    {
+      roles.length > 0 && (
+        <DomainSection id="experience" label="Experience">
+          <div class="flex flex-col gap-16">
+            {roles.map((role) => (
+              <RoleEntry role={role} />
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      credentials.length > 0 && (
+        <DomainSection id="credentials" label="Credentials">
+          <CredentialList credentials={credentials} />
+        </DomainSection>
+      )
+    }
+
+    {
+      projects.length > 0 && (
+        <DomainSection id="projects" label={projects.length === 1 ? 'Project' : 'Projects'}>
+          <ProjectList projects={projects} domains={domains} />
+        </DomainSection>
+      )
+    }
+  </div>
+</BaseLayout>

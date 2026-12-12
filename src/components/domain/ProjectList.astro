@@ -1,0 +1,74 @@
+---
+/**
+ * Cleared projects on a domain route. Same order of lines as the hub's
+ * featured cards (title [+ organization], summary, domain tags), plus the
+ * stack in mono and any cleared links. No stretched link here: a row can
+ * hold more than one link.
+ */
+import DomainTag from '@/components/DomainTag.astro';
+import { isCleared } from '@/lib/publish';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+import type { DomainEntry } from '@/schemas/domains';
+import type { ProjectEntry } from '@/schemas/projects';
+
+interface Props {
+  projects: readonly ProjectEntry[];
+  domains: readonly DomainEntry[];
+}
+
+const { projects, domains } = Astro.props;
+const domainById = new Map(domains.map((domain) => [domain.id, domain]));
+
+const rows = projects.map((project) => ({
+  project,
+  tags: project.domains.flatMap((slug) => domainById.get(slug) ?? []),
+  links: (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance)),
+}));
+---
+
+<ul>
+  {
+    rows.map(({ project, tags, links }) => (
+      <li class="flex flex-col gap-3 border-t border-rule py-4 first:border-t-0 first:pt-0">
+        <p class="flex flex-wrap items-baseline gap-x-2">
+          <a
+            href={href(`/projects/${project.id}`)}
+            class="text-lead italic no-underline decoration-accent decoration-1 hover:underline"
+          >
+            {project.shortTitle}
+          </a>
+          {project.organization && <span class="text-small text-fg-muted">[{project.organization}]</span>}
+        </p>
+        {project.summary && <p class="max-w-measure text-small text-fg-muted">{project.summary}</p>}
+        {project.stack && (
+          <ul class="flex flex-wrap gap-x-4 gap-y-1 font-ui text-meta" aria-label="Stack">
+            {project.stack.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-1">
+          <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
+            {tags.map((domain) => (
+              <li class="flex">
+                <DomainTag domain={domain} />
+              </li>
+            ))}
+          </ul>
+          {links.length > 0 && (
+            <ul class="flex flex-wrap gap-x-6 gap-y-1 font-ui text-meta">
+              {links.map((link) => (
+                <li>
+                  <a href={link.url} rel="noopener" class="underline decoration-accent hover:text-accent-text">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>

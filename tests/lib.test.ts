@@ -5,6 +5,7 @@ import { formatPartialDate, formatPeriods, sortKey, toDatetimeAttr } from '../sr
 import { displayName, splitName } from '../src/lib/display-name.ts';
 import { indexNumber, selectFeatured } from '../src/lib/featured.ts';
 import { isPublishable } from '../src/lib/publish.ts';
+import { selectCredentials, selectExperience, selectProjects } from '../src/lib/select.ts';
 import { isTodo, resolved, todo } from '../src/lib/todo.ts';
 import { href } from '../src/lib/url.ts';
 
@@ -120,5 +121,50 @@ describe('hub helpers', () => {
       { id: 'unfeatured', clearance: cleared },
     ]);
     assert.deepEqual(picked.map((p) => p.id), ['a', 'c']);
+  });
+});
+
+describe('domain route selection', () => {
+  const cleared = { status: 'cleared', clearedBy: 'x', clearedOn: '2026-12-12' } as const;
+  const pending = { status: 'pending' } as const;
+
+  it('lists a domain’s roles newest first, skipping unknown ones', () => {
+    const roles = selectExperience(
+      [
+        { id: 'old', domains: ['security'], title: 'A', bullets: ['x'], periods: [{ start: '2020', end: '2021' }] },
+        { id: 'now', domains: ['security'], title: 'B', bullets: ['x'], periods: [{ start: '2026-03', end: 'present' }] },
+        { id: 'other', domains: ['teaching'], title: 'C', bullets: ['x'], periods: [{ start: '2026', end: 'present' }] },
+        { id: 'untitled', domains: ['security'], title: todo('title'), bullets: ['x'], periods: [{ start: '2022', end: '2023' }] },
+        { id: 'undated', domains: ['security'], title: 'D', bullets: ['x'], periods: [{ start: todo('s'), end: todo('e') }], sortAnchor: todo('a') },
+      ] as const,
+      'security',
+    );
+    assert.deepEqual(roles.map((r) => r.id), ['now', 'old']);
+  });
+
+  it('leaves unresolved credentials out entirely', () => {
+    const picked = selectCredentials(
+      [
+        { id: 'ceh', group: 'security', unresolved: true },
+        { id: 'owasp', group: 'security', unresolved: false },
+        { id: 'prc', group: 'engineering', unresolved: false },
+      ] as const,
+      'security',
+    );
+    assert.deepEqual(picked.map((c) => c.id), ['owasp']);
+  });
+
+  it('lists cleared projects in the domain, featured first', () => {
+    const picked = selectProjects(
+      [
+        { id: 'plain', domains: ['security'], clearance: cleared },
+        { id: 'late', domains: ['security', 'development'], clearance: cleared, featuredOrder: 7 },
+        { id: 'early', domains: ['security'], clearance: cleared, featuredOrder: 2 },
+        { id: 'gated', domains: ['security'], clearance: pending, featuredOrder: 1 },
+        { id: 'elsewhere', domains: ['research'], clearance: cleared, featuredOrder: 3 },
+      ] as const,
+      'security',
+    );
+    assert.deepEqual(picked.map((p) => p.id), ['early', 'late', 'plain']);
   });
 });

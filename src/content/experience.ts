@@ -20,6 +20,28 @@ export const experience = [
       'Develop custom scripts in Python and Apps Script to automate repetitive analysis workflows, reducing triage time and accelerating incident containment.',
       'Apply SAST and DAST methodologies using JADX, Frida, and HTTP Toolkit to assess mobile application risk against security best practices and compliance requirements.',
     ],
+    // /security index. Terms are copied from the cited bullet (1-based; case may differ) and the
+    // schema rejects any term that is not in it: nothing here is new content.
+    // Labels are structural.
+    facets: [
+      { label: 'Scope', bullet: 1, terms: ['Android applications', 'Third-party SDKs'] },
+      { label: 'Methods', bullet: 6, terms: ['SAST', 'DAST'] },
+      { label: 'Tools', bullet: 6, terms: ['JADX', 'Frida', 'HTTP Toolkit'] },
+      { label: 'Scripting', bullet: 5, terms: ['Python', 'Apps Script'] },
+    ],
+    method: todo(
+      'assessment method, step by step, in Chad’s words. DRAFT for approval, five steps: ' +
+        '(1) "Static pass: decompile the APK in JADX; map manifest permissions, exported components and bundled SDKs." ' +
+        '(2) "Deobfuscate the code paths that matter: renamed classes, encrypted strings, reflection, dynamically loaded code." ' +
+        '(3) "Dynamic pass: hook suspect calls at runtime with Frida; capture and decrypt traffic with HTTP Toolkit." ' +
+        '(4) "Classify each component by behaviour and intent: benign, unauthorized, or malicious; spyware and exfiltration paths noted." ' +
+        '(5) "Escalate with impact and root cause to support triage and containment." ' +
+        'Steps 1–3 name specific techniques that are NOT in the bullets; keep only what Chad confirms he does.',
+    ),
+    confidentiality: todo(
+      'why no findings are shown. DRAFT for approval: "Assessments are client work under confidentiality: ' +
+        'no client names, samples or findings are published here." Confirm the wording matches the actual obligation.',
+    ),
   },
   {
     id: 'accenture-atas',

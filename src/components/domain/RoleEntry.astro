@@ -1,0 +1,96 @@
+---
+/**
+ * One role on a domain route, set as a terse spec sheet:
+ *   title, then org and dates in mono;
+ *   the facet index (each term copied from a bullet, see schemas/experience);
+ *   the bullets verbatim, numbered, between hairlines;
+ *   method and confidentiality note, once the owner supplies them.
+ *
+ * Bullets are rendered exactly as stored; `data-bullet` lets the content
+ * guards check that against the source.
+ */
+import Maybe from '@/components/Maybe.astro';
+import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
+import { indexNumber } from '@/lib/featured';
+import { resolved } from '@/lib/todo';
+import type { ExperienceEntry } from '@/schemas/experience';
+
+interface Props {
+  role: ExperienceEntry;
+}
+
+const { role } = Astro.props;
+const title = resolved(role.title);
+const bullets = resolved(role.bullets) ?? [];
+const period = formatPeriods(role);
+const start = role.periods.map((p) => resolved(p.start)).find((value) => value !== undefined);
+const headingId = `role-${role.id}`;
+const org = [role.org, role.unit].filter(Boolean).join(', ');
+---
+
+<article aria-labelledby={headingId} class="flex flex-col gap-8">
+  <div class="flex flex-col gap-2">
+    <h3 id={headingId} class="text-h3 font-medium">{title}</h3>
+    <p class="flex flex-wrap gap-x-2 font-ui text-meta text-fg-muted">
+      <span>{org}</span>
+      {role.designation && <span aria-hidden="true">·</span>}
+      {role.designation && <span>{role.designation}</span>}
+      {period && <span aria-hidden="true">·</span>}
+      {period && <time datetime={start && toDatetimeAttr(start)}>{period}</time>}
+    </p>
+  </div>
+
+  {
+    role.facets && (
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+        {role.facets.map((facet) => (
+          <div class="flex flex-col gap-2 border-t border-accent pt-2">
+            <dt class="type-label text-fg-muted">{facet.label}</dt>
+            <dd>
+              <ul class="flex flex-col font-ui text-meta">
+                {facet.terms.map((term) => (
+                  <li>{term}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  <ol>
+    {
+      bullets.map((bullet, index) => (
+        <li class="flex items-baseline gap-4 border-t border-rule py-4 sm:gap-6">
+          <span aria-hidden="true" class="w-6 shrink-0 font-ui text-meta tabular-nums text-fg-muted">
+            {indexNumber(index + 1)}
+          </span>
+          <p data-bullet class="max-w-measure">{bullet}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <Maybe value={role.method}>
+    {(steps: string[]) => (
+      <div class="flex flex-col gap-4">
+        <h4 class="type-label text-fg-muted">Method</h4>
+        <ol class="flex flex-col gap-3">
+          {steps.map((step, index) => (
+            <li class="flex items-baseline gap-4 sm:gap-6">
+              <span aria-hidden="true" class="w-6 shrink-0 font-ui text-meta tabular-nums text-accent-text">
+                {indexNumber(index + 1)}
+              </span>
+              <p class="max-w-measure">{step}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+  </Maybe>
+
+  <Maybe value={role.confidentiality}>
+    {(note: string) => <p class="max-w-measure font-ui text-meta text-fg-muted">{note}</p>}
+  </Maybe>
+</article>
