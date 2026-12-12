@@ -144,6 +144,33 @@
   }
 }
 
+/*
+ * A <details> that is a disclosure on phones and a plain list from `md`
+ * (credential series). It starts closed (CSS cannot set `open`); from `md`
+ * the summary is removed and the content shown through ::details-content.
+ * Browsers without ::details-content keep the working disclosure at every
+ * width rather than hiding the content behind a removed toggle.
+ * The summary's own marker is replaced by the component's chevron.
+ */
+@utility disclosure-until-md {
+  & > summary {
+    list-style: none;
+  }
+  & > summary::-webkit-details-marker {
+    display: none;
+  }
+  @supports selector(::details-content) {
+    @variant md {
+      & > summary {
+        display: none;
+      }
+      &::details-content {
+        content-visibility: visible;
+      }
+    }
+  }
+}
+
 /* UI labels: mono, caps, tracked. */
 @utility type-label {
   font-family: var(--font-ui);

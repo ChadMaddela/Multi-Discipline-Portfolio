@@ -115,6 +115,13 @@ security credentials, and the cleared projects tagged security (this portfolio).
 - **Theme control is one icon button in the header.** Default stays system
   (nothing stored). A click pins the other mode and persists it; there is no
   way back to "system" short of clearing storage, by the owner's choice.
+- **Credential titles are the links; series collapse on phones (owner's
+  request).** "Verify" is gone: each title links to its badge page, with the
+  full title ("CEH v13: Cryptography") as the accessible name. Below `md` a
+  course series is a native `<details>` ("4 courses"), closed by default; from
+  `md` the summary is hidden and the list shown via `::details-content`
+  (`disclosure-until-md`), so desktop keeps the full A01–A10 list. Browsers
+  without `::details-content` keep the disclosure at every width. No JS.
 - **Footer follows the owner's previous site**: copyright (build year) left,
   square back-to-top right, contact links between them from `md`.
   `--spacing-touch` (44px) was added for icon-only controls.
