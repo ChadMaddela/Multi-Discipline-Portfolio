@@ -1,0 +1,13 @@
+---
+/** The five domains as a numbered index, in `order` (direction A, D4). */
+import { getDomains } from '@/lib/collections';
+import DomainCard from './DomainCard.astro';
+
+const domains = await getDomains();
+---
+
+<nav aria-label="Domains">
+  <ol class="border-b border-rule lg:grid lg:grid-cols-5 lg:border-b-0">
+    {domains.map((domain, index) => <DomainCard domain={domain} first={index === 0} />)}
+  </ol>
+</nav>

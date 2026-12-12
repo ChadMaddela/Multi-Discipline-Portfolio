@@ -1,36 +1,47 @@
 ---
+/**
+ * Contact links from `profile` (email + socials; the phone is never rendered,
+ * D2) and the theme toggle. The toggle lives here rather than in the header so
+ * the header stays as quiet as direction A draws it.
+ */
 import { getProfile } from '@/lib/collections';
-import { displayName } from '@/lib/display-name';
+import ThemeToggle from './ThemeToggle.astro';
 
 const profile = await getProfile();
-const buildYear = new Date().getFullYear();
 
 const PLATFORM_LABELS = {
   github: 'GitHub',
   gitlab: 'GitLab',
   linkedin: 'LinkedIn',
 } as const satisfies Record<(typeof profile.socials)[number]['platform'], string>;
+
+const links = [
+  { label: 'Email', detail: profile.email, url: `mailto:${profile.email}`, rel: undefined },
+  ...profile.socials.map((social) => ({
+    label: PLATFORM_LABELS[social.platform],
+    detail: social.handle,
+    url: social.url,
+    rel: 'me noopener',
+  })),
+];
 ---
 
-<footer class="mt-section border-t border-rule">
+<footer class="mx-auto w-full max-w-page px-gutter">
   <div
-    class="mx-auto flex max-w-page flex-col gap-6 px-gutter py-12 sm:flex-row sm:items-baseline sm:justify-between"
+    class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-rule py-4"
   >
-    <ul class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Profiles elsewhere">
+    <ul class="type-label flex flex-wrap gap-x-6 gap-y-2" aria-label="Contact and profiles">
       {
-        profile.socials.map((social) => (
+        links.map((link) => (
           <li>
-            <a href={social.url} rel="me noopener" class="type-label">
-              {PLATFORM_LABELS[social.platform]}
-              <span class="sr-only">: {social.handle}</span>
+            <a href={link.url} rel={link.rel} class="text-fg-muted no-underline hover:text-fg">
+              {link.label}
+              <span class="sr-only">: {link.detail}</span>
             </a>
           </li>
         ))
       }
     </ul>
-    <p class="text-small text-fg-muted">
-      © {buildYear}
-      {displayName(profile.name, { formal: false })}
-    </p>
+    <ThemeToggle />
   </div>
 </footer>

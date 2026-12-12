@@ -1,0 +1,154 @@
+---
+/**
+ * Token specimen (moved from `/` in Phase 2). Internal: `noindex`, and not
+ * linked from the nav. Sample strings are the names of the tokens themselves
+ * or the person's name, never site copy.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDomains, getProfile } from '@/lib/collections';
+import { displayName, splitName } from '@/lib/display-name';
+
+const [profile, domains] = await Promise.all([getProfile(), getDomains()]);
+const name = displayName(profile.name, { formal: false });
+const { given, surname } = splitName(profile.name.plain);
+
+const typeSteps = [
+  { token: 'display', className: 'text-display font-medium' },
+  { token: 'h1', className: 'text-h1 font-medium' },
+  { token: 'h2', className: 'text-h2 font-medium' },
+  { token: 'h3', className: 'text-h3 font-semibold' },
+  { token: 'lead', className: 'text-lead' },
+  { token: 'body', className: 'text-body' },
+  { token: 'small', className: 'text-small' },
+  { token: 'meta', className: 'font-ui text-meta' },
+  { token: 'label', className: 'type-label' },
+] as const;
+
+const spacingSteps = [
+  { token: '1', className: 'w-1' },
+  { token: '2', className: 'w-2' },
+  { token: '3', className: 'w-3' },
+  { token: '4', className: 'w-4' },
+  { token: '6', className: 'w-6' },
+  { token: '8', className: 'w-8' },
+  { token: '12', className: 'w-12' },
+  { token: '16', className: 'w-16' },
+  { token: '24', className: 'w-24' },
+  { token: '32', className: 'w-32' },
+  { token: 'gutter', className: 'w-gutter' },
+  { token: 'section', className: 'w-section' },
+] as const;
+
+const colourSwatches = [
+  { token: 'bg', className: 'bg-bg' },
+  { token: 'surface', className: 'bg-surface' },
+  { token: 'fg', className: 'bg-fg' },
+  { token: 'fg-muted', className: 'bg-fg-muted' },
+  { token: 'rule', className: 'bg-rule' },
+  { token: 'rule-strong', className: 'bg-rule-strong' },
+  { token: 'focus', className: 'bg-focus' },
+] as const;
+
+const modes = [
+  { theme: 'light', label: 'Light' },
+  { theme: 'dark', label: 'Dark' },
+] as const;
+---
+
+<BaseLayout title={`Token specimen · ${name}`} noindex>
+  <div class="mx-auto w-full max-w-page px-gutter py-section">
+    <h1 class="text-h1 font-medium">Token specimen</h1>
+    <p class="mt-4 max-w-measure text-lead text-fg-muted">
+      Internal proof of the design tokens. Each panel below is pinned to one colour mode.
+    </p>
+
+    <div class="mt-16 grid gap-8 lg:grid-cols-2">
+      {
+        modes.map((mode) => (
+          <section
+            data-theme={mode.theme}
+            aria-labelledby={`mode-${mode.theme}`}
+            class="rounded-sm border border-rule p-6 sm:p-8"
+          >
+            <h2 id={`mode-${mode.theme}`} class="type-label text-fg-muted">
+              {mode.label} mode
+            </h2>
+
+            <h3 class="type-label mt-12 text-fg-muted">Display name · regular + display-italic</h3>
+            <p class="mt-4 text-display font-regular">
+              {given} <span class="font-display-italic italic">{surname}</span>
+            </p>
+
+            <h3 class="type-label mt-12 text-fg-muted">Type scale</h3>
+            <ol class="mt-4 space-y-6">
+              {typeSteps.map((step) => (
+                <li class="border-t border-rule pt-3">
+                  <p class="type-label text-fg-muted">{step.token}</p>
+                  <p class:list={['mt-2', step.className]}>{name}</p>
+                </li>
+              ))}
+            </ol>
+
+            <h3 class="type-label mt-12 text-fg-muted">Semantic colour</h3>
+            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {colourSwatches.map((swatch) => (
+                <li class="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    class:list={['size-8 shrink-0 rounded-sm border border-rule-strong', swatch.className]}
+                  />
+                  <span class="type-label">{swatch.token}</span>
+                </li>
+              ))}
+            </ul>
+
+            <h3 class="type-label mt-12 text-fg-muted">Domain accents</h3>
+            <ul class="mt-4 space-y-4">
+              {domains.map((domain) => (
+                <li data-domain={domain.accent} class="border-l-4 border-accent pl-4">
+                  <p class="type-label text-accent-text">{domain.shortLabel}</p>
+                  <p class="text-small text-fg-muted">{domain.label}</p>
+                </li>
+              ))}
+            </ul>
+
+            <h3 class="type-label mt-12 text-fg-muted">Focus</h3>
+            <p class="mt-4 text-small text-fg-muted">Tab to the control to see the focus ring.</p>
+            <button type="button" class="type-label mt-3 rounded-sm border border-rule-strong px-4 py-2">
+              Focus target
+            </button>
+          </section>
+        ))
+      }
+    </div>
+
+    <section aria-labelledby="spacing" class="mt-section">
+      <h2 id="spacing" class="text-h2 font-medium">Spacing ladder</h2>
+      <ol class="mt-8 space-y-3">
+        {
+          spacingSteps.map((step) => (
+            <li class="flex items-center gap-4">
+              <span class="type-label w-24 shrink-0 text-fg-muted">{step.token}</span>
+              <span aria-hidden="true" class:list={['block h-4 bg-fg', step.className]} />
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="measures" class="mt-section">
+      <h2 id="measures" class="text-h2 font-medium">Measures</h2>
+      <ol class="mt-8 space-y-4">
+        <li class="max-w-measure-narrow border-t-2 border-fg pt-2">
+          <span class="type-label text-fg-muted">measure-narrow · 58ch</span>
+        </li>
+        <li class="max-w-measure border-t-2 border-fg pt-2">
+          <span class="type-label text-fg-muted">measure · 68ch</span>
+        </li>
+        <li class="max-w-measure-wide border-t-2 border-fg pt-2">
+          <span class="type-label text-fg-muted">measure-wide · 75ch</span>
+        </li>
+      </ol>
+    </section>
+  </div>
+</BaseLayout>

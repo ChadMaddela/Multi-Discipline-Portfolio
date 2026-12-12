@@ -1,0 +1,65 @@
+---
+/**
+ * One entry of the hub's domain index. The whole entry is one link whose
+ * accessible name is the domain label; the audience is its description.
+ * Below `lg` it is a numbered row; at `lg` a column between hairline rules.
+ * Every card is built identically, so none outranks another (spec Section 2).
+ */
+import Maybe from '@/components/Maybe.astro';
+import { indexNumber } from '@/lib/featured';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+import type { DomainEntry } from '@/schemas/domains';
+
+interface Props {
+  domain: DomainEntry;
+  /** The first column sits flush with the page edge at `lg`. */
+  first: boolean;
+}
+
+const { domain, first } = Astro.props;
+const labelId = `domain-${domain.id}-label`;
+const audience = resolved(domain.audience);
+// "For firms, project owners": the audience is a lowercase-led phrase after "For".
+const audienceText = audience && `For ${audience.charAt(0).toLowerCase()}${audience.slice(1)}`;
+const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
+---
+
+<li data-domain={domain.accent} class="border-t border-rule lg:not-first:border-l">
+  <a
+    href={href(`/${domain.id}`)}
+    aria-labelledby={labelId}
+    aria-describedby={audienceId}
+    class:list={[
+      'group relative flex h-full items-baseline gap-4 pt-4 pb-6 no-underline',
+      'lg:flex-col lg:gap-3 lg:px-6 lg:pt-4 lg:pb-6',
+      first && 'lg:pl-0',
+    ]}
+  >
+    <span
+      aria-hidden="true"
+      class:list={['absolute -top-px left-0 w-8 border-t-2 border-accent', !first && 'lg:left-6']}
+    ></span>
+    <span aria-hidden="true" class="type-label w-12 shrink-0 text-accent-text lg:w-auto">
+      {indexNumber(domain.order)}
+    </span>
+    <span class="flex flex-col gap-1 lg:gap-3">
+      <span
+        id={labelId}
+        class="text-h3 decoration-accent decoration-1 group-hover:underline"
+      >
+        {domain.label}
+      </span>
+      {
+        audienceId && (
+          <span id={audienceId} class="font-ui text-meta text-fg-muted">
+            {audienceText}
+          </span>
+        )
+      }
+      <Maybe value={domain.description}>
+        {(text: string) => <span class="text-small text-fg-muted">{text}</span>}
+      </Maybe>
+    </span>
+  </a>
+</li>

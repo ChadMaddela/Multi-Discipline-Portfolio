@@ -26,7 +26,10 @@ export function isTodo(value: unknown): value is Todo {
   );
 }
 
-/** The value when known, otherwise `undefined`. */
-export function resolved<T>(value: Maybe<T>): T | undefined {
-  return isTodo(value) ? undefined : value;
+/**
+ * The value when known, otherwise `undefined`. Typed over any union so it
+ * also strips the schema's (structurally identical) todo output type.
+ */
+export function resolved<T>(value: T): Exclude<T, Todo> | undefined {
+  return isTodo(value) ? undefined : (value as Exclude<T, Todo>);
 }

@@ -1,0 +1,18 @@
+---
+/**
+ * Domain marker: accent square + mono short label, in the domain's accent.
+ * Inline element; the caller supplies the list semantics.
+ */
+import type { DomainEntry } from '@/schemas/domains';
+
+interface Props {
+  domain: Pick<DomainEntry, 'accent' | 'shortLabel'>;
+}
+
+const { domain } = Astro.props;
+---
+
+<span data-domain={domain.accent} class="type-label inline-flex items-center gap-2 text-accent-text">
+  <span aria-hidden="true" class="size-2 shrink-0 bg-accent"></span>
+  {domain.shortLabel}
+</span>

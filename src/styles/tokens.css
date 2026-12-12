@@ -1,5 +1,5 @@
 /*
- * Design tokens. Names are fixed; values are provisional until Phase 2.
+ * Design tokens. Names are fixed; values tuned to direction A (D4) in Phase 2.
  *
  * Two layers:
  *   1. Primitives (--ramp-*) in plain :root. Tailwind generates NO utilities
@@ -16,7 +16,7 @@
   --ramp-neutral-25: oklch(0.985 0.003 75);
   --ramp-neutral-50: oklch(0.968 0.004 75);
   --ramp-neutral-100: oklch(0.94 0.005 75);
-  --ramp-neutral-200: oklch(0.895 0.006 75);
+  --ramp-neutral-200: oklch(0.87 0.006 75);
   --ramp-neutral-300: oklch(0.83 0.007 75);
   --ramp-neutral-400: oklch(0.72 0.008 75);
   --ramp-neutral-500: oklch(0.6 0.009 75);
@@ -90,6 +90,14 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  /*
+   * D4: the hub name pairs roman `regular` with an italic surname. Newsreader's
+   * italic is narrower and higher-contrast at display sizes, so at the same
+   * weight it reads lighter. 440 against roman 400 gives equal stroke weight
+   * (rendered both at 144px; canvas ink per word matches at 440, and 460+
+   * already reads heavier than the roman, most of all light-on-dark).
+   */
+  --font-weight-display-italic: 440;
 
   /*
    * ---- Type scale ---------------------------------------------------
@@ -97,9 +105,9 @@
    *   size = min + (max - min) * (100vw - 22.5rem) / 57.5rem
    * The rem intercept keeps the scale responsive to browser zoom.
    */
-  --text-display: clamp(3.25rem, 1.7826rem + 6.5217vw, 7rem);
-  --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.03em;
+  --text-display: clamp(3.25rem, 1rem + 10vw, 9rem);
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.035em;
 
   --text-h1: clamp(2.5rem, 1.7174rem + 3.4783vw, 4.5rem);
   --text-h1--line-height: 1;
@@ -121,6 +129,11 @@
 
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
+
+  /* Mono metadata in sentence case (audiences, tags with lowercase). */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.6;
+  --text-meta--letter-spacing: 0.02em;
 
   /* Used with font-ui + uppercase via the `type-label` utility. */
   --text-label: 0.8125rem;

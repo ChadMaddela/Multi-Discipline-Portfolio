@@ -10,12 +10,14 @@ import type { DomainSlug } from '@/lib/domains';
 interface Props {
   title: string;
   /** Omit to keep the page out of search snippets until copy exists. */
-  description?: string;
+  description?: string | undefined;
   /** Scopes accent tokens for the whole page. */
   domain?: DomainSlug;
+  /** Keep internal pages (the styleguide) out of search indexes. */
+  noindex?: boolean;
 }
 
-const { title, description, domain } = Astro.props;
+const { title, description, domain, noindex = false } = Astro.props;
 
 /*
  * Pre-paint theme script. Inline and parser-blocking so it runs before first
@@ -37,11 +39,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
   </head>
-  <body class="bg-bg text-fg">
+  <body class="flex flex-col bg-bg text-fg">
     {/*
       First child of <body>, not in <head>: Astro injects the CSP <meta> at the
       end of <head>, and a meta CSP only governs what follows it. Here the
@@ -51,7 +54,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script is:inline set:html={themeInitScript} />
     <SkipLink />
     <SiteHeader />
-    <main id="main" tabindex="-1" class="focus:outline-none">
+    {/* flex-1 + flex-col: a page can centre itself between header and footer (the hub does). */}
+    <main id="main" tabindex="-1" class="flex flex-1 flex-col focus:outline-none">
       <slot />
     </main>
     <SiteFooter />

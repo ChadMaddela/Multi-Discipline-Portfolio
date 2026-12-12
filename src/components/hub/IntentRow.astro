@@ -1,0 +1,33 @@
+---
+/**
+ * Visitor-intent row: one link per intent, each to its domain route.
+ * D3: the labels are todo(), so this renders nothing (no wrapper, no reserved
+ * space) until `profile.intents` holds real wording.
+ */
+import { getDomains, getProfile } from '@/lib/collections';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+
+const [profile, domains] = await Promise.all([getProfile(), getDomains()]);
+const intents = resolved(profile.intents) ?? [];
+const accentBySlug = new Map(domains.map((domain) => [domain.id, domain.accent]));
+---
+
+{
+  intents.length > 0 && (
+    <nav aria-label="Start here">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {intents.map((intent) => (
+          <li data-domain={accentBySlug.get(intent.domain)}>
+            <a
+              href={href(`/${intent.domain}`)}
+              class="decoration-accent decoration-1 hover:text-accent-text"
+            >
+              {intent.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { formatPartialDate, formatPeriods, sortKey, toDatetimeAttr } from '../src/lib/dates.ts';
-import { displayName } from '../src/lib/display-name.ts';
+import { displayName, splitName } from '../src/lib/display-name.ts';
+import { indexNumber, selectFeatured } from '../src/lib/featured.ts';
 import { isPublishable } from '../src/lib/publish.ts';
 import { isTodo, resolved, todo } from '../src/lib/todo.ts';
 import { href } from '../src/lib/url.ts';
@@ -93,5 +94,31 @@ describe('display name and publishing', () => {
       isPublishable({ clearance: { status: 'cleared', clearedBy: 'Project lead', clearedOn: '2026-12' } }),
       true,
     );
+  });
+});
+
+describe('hub helpers', () => {
+  it('splits the plain name into given name and surname', () => {
+    assert.deepEqual(splitName('Chad Maddela'), { given: 'Chad', surname: 'Maddela' });
+    assert.deepEqual(splitName('  Ana  de la Cruz '), { given: 'Ana', surname: 'de la Cruz' });
+    assert.deepEqual(splitName('Prince'), { given: 'Prince', surname: '' });
+  });
+
+  it('zero-pads index numbers', () => {
+    assert.equal(indexNumber(1), '01');
+    assert.equal(indexNumber(5), '05');
+    assert.equal(indexNumber(12), '12');
+  });
+
+  it('features only cleared projects with a featuredOrder, in order', () => {
+    const cleared = { status: 'cleared', clearedBy: 'x', clearedOn: '2026-12-12' } as const;
+    const pending = { status: 'pending' } as const;
+    const picked = selectFeatured([
+      { id: 'c', featuredOrder: 3, clearance: cleared },
+      { id: 'hidden', featuredOrder: 1, clearance: pending },
+      { id: 'a', featuredOrder: 2, clearance: cleared },
+      { id: 'unfeatured', clearance: cleared },
+    ]);
+    assert.deepEqual(picked.map((p) => p.id), ['a', 'c']);
   });
 });

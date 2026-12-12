@@ -1,39 +1,47 @@
 ---
-import { getDomains, getProfile } from '@/lib/collections';
+/**
+ * Wordmark + primary nav (direction A). The hairline sits inside the page
+ * container, so it spans the content width, not the viewport.
+ * The domains are reached from the hub's index, not from here.
+ */
+import { getProfile } from '@/lib/collections';
 import { displayName } from '@/lib/display-name';
 import { href } from '@/lib/url';
-import ThemeToggle from './ThemeToggle.astro';
 
-const [profile, domains] = await Promise.all([getProfile(), getDomains()]);
+const profile = await getProfile();
 const currentPath = Astro.url.pathname;
+const home = href('/');
+
+const primary = [
+  { label: 'Projects', path: href('/projects') },
+  { label: 'About', path: href('/about') },
+  { label: 'Contact', path: href('/contact') },
+];
 ---
 
-<header class="border-b border-rule">
-  <div
-    class="mx-auto flex max-w-page flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-gutter py-4"
-  >
-    <a href={href('/')} class="text-h3 font-semibold no-underline">
+<header class="mx-auto w-full max-w-page px-gutter">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b border-rule py-4">
+    <a
+      href={home}
+      aria-current={currentPath === home ? 'page' : undefined}
+      class="type-label text-fg no-underline"
+    >
       {displayName(profile.name, { formal: false })}
     </a>
-    <ThemeToggle />
-    <nav aria-label="Domains" class="w-full">
-      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+    <nav aria-label="Primary">
+      <ul class="type-label flex flex-wrap gap-x-6 gap-y-2">
         {
-          domains.map((domain) => {
-            const target = href(`/${domain.id}`);
-            const current = currentPath === target;
-            return (
-              <li data-domain={domain.accent}>
-                <a
-                  href={target}
-                  aria-current={current ? 'page' : undefined}
-                  class="type-label border-b-2 border-transparent pb-1 no-underline hover:border-accent current-page:border-accent"
-                >
-                  {domain.shortLabel}
-                </a>
-              </li>
-            );
-          })
+          primary.map((item) => (
+            <li>
+              <a
+                href={item.path}
+                aria-current={currentPath === item.path ? 'page' : undefined}
+                class="text-fg-muted no-underline hover:text-fg current-page:text-fg"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
         }
       </ul>
     </nav>
