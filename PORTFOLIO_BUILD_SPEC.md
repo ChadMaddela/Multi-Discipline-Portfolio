@@ -472,3 +472,28 @@ for an A on securityheaders.com.
 `phone: { value, publish: false }`. Contact on the site goes through `mailto:`
 intents. A Phase 1 gate check greps `dist/` for the number and must find zero
 hits.
+
+**D3 — Hub copy: build sparse (2026-12-12).** The positioning line, the five
+domain one-liners and the visitor-intent labels stay `todo()`. The hub ships
+with what the content layer already holds: name, five domain labels (and their
+audiences), and links. The layout must read as finished at this density and
+accept the copy later without redesign — no empty slots, no reserved space for
+missing text.
+
+**D4 — Visual direction A, "Index" (2026-12-12).** Newsreader + JetBrains Mono,
+warm neutral base. The hub name is set large with the surname in italic; the
+italic is set at a heavier weight than the roman so the two halves carry equal
+visual weight. Domains render as five numbered columns (a list below `lg`),
+each marked by a short accent rule.
+
+**D5 — Several featured projects (2026-12-12).** Supersedes "one featured
+crossover project" in Sections 2 and 8. Projects carry an optional
+`featuredOrder`; the hub lists every project that has one, in order, RCMED
+first. Current list: RCMED, Flashcard System, Course Booking, this portfolio.
+Civil engineering projects join once their details are supplied.
+
+**D6 — RCMED is public (2026-12-12).** Chad confirmed the project is already
+public through IEEE papers he co-authored (as "Charles Darwin C. Maddela").
+The project and its research entry are `cleared`. Screenshots and data
+samples still need their own clearance; the code repository is private and is
+not linked.

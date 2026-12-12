@@ -37,7 +37,8 @@ export const Project = z
     id: Slug,
     title: z.string().trim().min(1),
     shortTitle: z.string().trim().min(1),
-    featured: z.boolean(),
+    /** Position on the hub's featured list (D5). Omit to keep a project off the hub. */
+    featuredOrder: z.number().int().min(1).optional(),
     domains: DomainList,
     /** Domain tags withheld pending evidence, recorded so they are not lost. */
     domainTodos: z.array(Todo).optional(),
@@ -55,8 +56,11 @@ export const Project = z
 export const ProjectCollection = z
   .array(Project)
   .superRefine(uniqueBy((project) => project.id, 'project id'))
-  .refine((projects) => projects.filter((p) => p.featured).length <= 1, {
-    message: 'At most one project may be featured',
+  .superRefine((projects, ctx) => {
+    const orders = projects.flatMap((p) => (p.featuredOrder === undefined ? [] : [p.featuredOrder]));
+    if (new Set(orders).size !== orders.length) {
+      ctx.addIssue({ code: 'custom', message: 'featuredOrder must be unique across projects' });
+    }
   });
 
 export type ProjectInput = z.input<typeof Project>;

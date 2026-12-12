@@ -130,10 +130,13 @@ describe('broken fixtures fail', () => {
     assertFails(Project.safeParse({ ...seedProject, id: 'security' }), 'id = domain slug');
   });
 
-  it('two featured projects', () => {
+  it('two projects sharing a featured position', () => {
     assertFails(
-      ProjectCollection.safeParse([seedProject, { ...seedProject, id: 'other' }]),
-      'at most one featured',
+      ProjectCollection.safeParse([
+        { ...seedProject, featuredOrder: 1 },
+        { ...seedProject, id: 'other', featuredOrder: 1 },
+      ]),
+      'unique featuredOrder',
     );
   });
 

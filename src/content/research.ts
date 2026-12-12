@@ -8,11 +8,12 @@ export const research = [
     // From the experience entry for the same project.
     role: 'Technical Assistant II',
     status: todo('RCMED research status (proposal | active | completed)'),
-    description: todo('RCMED research description: see projects; needs disclosure clearance'),
-    listable: { status: 'pending' },
+    description: todo('RCMED research description: see projects'),
+    // D6: public through its co-authored IEEE publications.
+    listable: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
     projectRef: 'rcmed',
     publications: todo(
-      'publications: titles, venues, years, DOIs if available. The RCMED entry references authored papers and conference manuscripts',
+      'RCMED publications: IEEE papers co-authored as "Charles Darwin C. Maddela". Not found in Crossref/OpenAlex on 2026-12-12; need titles, venues, years and DOIs',
     ),
   },
   {

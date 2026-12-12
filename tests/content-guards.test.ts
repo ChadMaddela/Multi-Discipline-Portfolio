@@ -34,8 +34,13 @@ describe('content guards', () => {
     for (const domain of domains) assert.equal(domain.accent, domain.id);
   });
 
-  it('features at most one project', () => {
-    assert.ok(projects.filter((p) => p.featured).length <= 1);
+  it('gives each featured project its own position', () => {
+    const orders = projects.flatMap((p) => (p.featuredOrder === undefined ? [] : [p.featuredOrder]));
+    assert.equal(new Set(orders).size, orders.length);
+  });
+
+  it('features RCMED first', () => {
+    assert.equal(projects.find((p) => p.featuredOrder === 1)?.id, 'rcmed');
   });
 
   it('keeps the phone number unpublished (D2)', () => {
@@ -49,11 +54,14 @@ describe('content guards', () => {
     assert.ok((rcmed.domainTodos ?? []).length > 0);
   });
 
-  it('keeps RCMED behind the disclosure gate', () => {
+  // D6: RCMED is public through its publications, but no screenshots, data
+  // samples or code links until those are cleared separately.
+  it('publishes RCMED without media or links', () => {
     const rcmed = projects.find((p) => p.id === 'rcmed');
     assert.ok(rcmed);
-    assert.equal(rcmed.clearance.status, 'pending');
+    assert.equal(rcmed.clearance.status, 'cleared');
     assert.equal(rcmed.media.length, 0);
+    assert.deepEqual(rcmed.links, []);
   });
 
   it('resolves cross-collection references', () => {

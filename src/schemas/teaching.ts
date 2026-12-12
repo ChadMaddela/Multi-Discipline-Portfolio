@@ -15,6 +15,7 @@ export const Teaching = z
     course: z.string().trim().min(1),
     institution: z.string().trim().min(1),
     unit: z.string().trim().min(1),
+    learners: z.string().trim().min(1),
     experienceRef: z.string().trim().min(1),
     materials: maybe(z.array(TeachingMaterial)),
     domains: DomainList,

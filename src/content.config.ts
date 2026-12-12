@@ -22,7 +22,7 @@ import { Teaching, TeachingCollection } from './schemas/teaching.ts';
 /**
  * Inline loaders. Astro validates every entry against `schema`; before that,
  * the loader validates collection-wide rules (unique ids, unique domain order,
- * at most one featured project) that a per-entry schema cannot see. Either
+ * unique featured positions) that a per-entry schema cannot see. Either
  * failure stops `astro build`.
  */
 function inline<T extends { id: string }>(
