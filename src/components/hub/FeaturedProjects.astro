@@ -1,13 +1,13 @@
 ---
 /**
- * Featured projects (D5): every cleared project with a `featuredOrder`, in
- * order. Each entry is two lines: one link (short title + full title, the
- * latter skipped when it only repeats the short title), then
- * the organization (when the work was done inside an employer's project) and
- * the domain tags. Problem/approach/stack belong on the case study, not here, so
- * entries read the same with `media: []`, `links: []` and no stack.
- * Compact by design: two columns at `lg` keep ~7 entries to four rows, so the
- * hub still fits roughly one desktop viewport alongside the domain index.
+ * Featured projects (D5, D9): every cleared project with a `featuredOrder`, in
+ * order. Every entry has the same three lines:
+ *   1. title (linked), followed by "[Organization]" for work done inside an
+ *      employer's project
+ *   2. one-line summary
+ *   3. domain tags
+ * Problem/approach/stack belong on the case study, not here, so entries read
+ * the same with `media: []`, `links: []` and no stack. Two columns at `lg`.
  */
 import DomainTag from '@/components/DomainTag.astro';
 import { getDomains, getFeaturedProjects } from '@/lib/collections';
@@ -27,32 +27,30 @@ const heading = projects.length === 1 ? 'Featured project' : 'Featured projects'
       <ol class="grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:gap-y-3">
         {projects.map((project) => (
           <li class="flex flex-col gap-1">
-            <a
-              href={href(`/projects/${project.id}`)}
-              class="group flex flex-wrap items-baseline gap-x-3 no-underline"
-            >
-              <span class="text-lead italic decoration-1 group-hover:underline">{project.shortTitle}</span>
-              {project.title.toLowerCase() !== project.shortTitle.toLowerCase() && (
-                <span class="text-small text-fg-muted group-hover:text-fg">{project.title}</span>
-              )}
-            </a>
-            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p class="flex flex-wrap items-baseline gap-x-2">
+              <a
+                href={href(`/projects/${project.id}`)}
+                class="text-lead italic no-underline decoration-1 hover:underline"
+              >
+                {project.shortTitle}
+              </a>
               {project.organization && (
-                <p class="type-label text-fg-muted">{project.organization}</p>
+                <span class="text-small text-fg-muted">[{project.organization}]</span>
               )}
-              <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
-                {project.domains.map((slug) => {
-                  const domain = domainById.get(slug);
-                  return (
-                    domain && (
-                      <li class="flex">
-                        <DomainTag domain={domain} />
-                      </li>
-                    )
-                  );
-                })}
-              </ul>
-            </div>
+            </p>
+            {project.summary && <p class="text-small text-fg-muted">{project.summary}</p>}
+            <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
+              {project.domains.map((slug) => {
+                const domain = domainById.get(slug);
+                return (
+                  domain && (
+                    <li class="flex">
+                      <DomainTag domain={domain} />
+                    </li>
+                  )
+                );
+              })}
+            </ul>
           </li>
         ))}
       </ol>

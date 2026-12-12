@@ -534,3 +534,13 @@ and add content; they override Section 3 where they differ.
   optional and added once IEEE Xplore indexes each paper.
 - RCMED-WebApp and this portfolio's repository are now public and linked.
   Course Booking links stay hidden until the committed credentials are removed.
+
+**D9 — Featured entry format (2026-12-13).** Every featured project renders
+the same three lines: title (followed by `[Organization]` for work inside an
+employer's project), a one-line `summary`, then domain tags. `summary` is
+required for featured projects. "Arillo" is set in sentence case. The
+portfolio's title is "Multi-Discipline Portfolio". Civil summaries are drawn
+from public coverage: Arillo (Ayala Land, Inquirer, Dec 2023), Maven @ Capitol
+Commons (Ortigas Land, CTBUH Skyscraper Center), Vine Residences (SMDC,
+Inquirer). The hub now runs to about 1000px at 1440 wide, slightly past one
+900px viewport, accepted in exchange for the descriptions.

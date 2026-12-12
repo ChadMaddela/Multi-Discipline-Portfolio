@@ -13,6 +13,8 @@ export const projects = [
     title: 'Road Condition Monitoring and Evaluation Dashboard',
     shortTitle: 'RCMED',
     featuredOrder: 1,
+    // From the TUP experience entry.
+    summary: 'Dashboard mapping AI-detected road damage across the national road network.',
     domains: ['research', 'development', 'engineering'],
     domainTodos: [
       todo('security tag: name the concrete security work before restoring'),
@@ -52,6 +54,8 @@ export const projects = [
     title: 'AI-Driven Adaptive Flash Learning System',
     shortTitle: 'Flashcard System',
     featuredOrder: 3,
+    // From the repository README.
+    summary: 'Adaptive flashcards generated from study materials, with student mastery tracking.',
     domains: ['development', 'research'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
     role: 'Sole developer',
@@ -92,8 +96,10 @@ export const projects = [
   {
     id: 'course-booking',
     title: 'Course Booking System',
-    shortTitle: 'Course Booking',
+    shortTitle: 'Course Booking System',
     featuredOrder: 5,
+    // From the previous portfolio's project card, plus the bootcamp context.
+    summary: 'Course enrollment with administrative tools, built for the Zuitt bootcamp.',
     domains: ['development'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
     // Chad (2026-12-13): "just say that it is a project for the bootcamp".
@@ -130,9 +136,11 @@ export const projects = [
   },
   {
     id: 'portfolio',
-    title: 'Multi-discipline portfolio',
-    shortTitle: 'This portfolio',
+    title: 'Multi-Discipline Portfolio',
+    shortTitle: 'Multi-Discipline Portfolio',
     featuredOrder: 7,
+    // From spec Sections 5 and 6.
+    summary: 'Static Astro site: validated content, no third-party requests, strict CSP.',
     domains: ['development', 'security'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
     // From spec Section 7.
@@ -180,11 +188,13 @@ function builtProjects(): ProjectInput[] {
     approach: string,
     relatedExperience: string,
     featuredOrder?: number,
+    summary?: string,
   ): ProjectInput => ({
     id,
     title,
     shortTitle: title,
     ...(featuredOrder === undefined ? {} : { featuredOrder }),
+    ...(summary === undefined ? {} : { summary }),
     domains: ['engineering'],
     clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-13' },
     organization,
@@ -200,17 +210,24 @@ function builtProjects(): ProjectInput[] {
   return [
     built(
       'arillo',
-      'ARILLO',
+      // Sentence case at Chad's request (2026-12-13); the CV sets it in capitals.
+      'Arillo',
       'Ayala Land Inc.',
       'Project Officer',
       'Project Officer on the developer’s side, in effect assistant project manager for the whole estate, managing its overall planning, development, and construction.',
       'ayala-land',
       2,
+      // Ayala Land and Inquirer coverage of the estate's launch (Dec 2023).
+      '62-hectare leisure and eco-tourism estate in Nasugbu, Batangas.',
     ),
-    built('maven-capitol-commons', 'Maven @ Capitol Commons', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', 4),
+    built('maven-capitol-commons', 'Maven @ Capitol Commons', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', 4,
+      // Ortigas Land and CTBUH Skyscraper Center listings.
+      '62-storey residential tower at Capitol Commons, Pasig City.'),
     built('the-empress', 'The Empress', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land'),
     // Chad: "Vine Residences I am QA Engineer".
-    built('vine-residences', 'Vine Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', 6),
+    built('vine-residences', 'Vine Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', 6,
+      // SMDC property page and Inquirer coverage.
+      'Five residential towers on a 3.1-hectare site in Novaliches, Quezon City.'),
     built('glam-residences', 'Glam Residences', 'SM Development Corporation', 'Project Engineer', smdcEngineerScope, 'smdc-project-engineer'),
     built('trees-residences', 'Trees Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
     built('shore-residences', 'Shore Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
