@@ -466,7 +466,10 @@ helper, so a later host change is configuration, not a rewrite. The old
 `ChadMaddela/Portfolio` pages are replaced with meta-refresh redirect stubs to
 the new root (same origin, so existing LinkedIn and CV links keep working).
 A Cloudflare proxy for response headers is deferred to Phase 7 and only needed
-for an A on securityheaders.com.
+for an A on securityheaders.com. Chad confirmed replacement, not a parallel
+site (2026-12-13): the stub is ready on the local branch
+`redirect-to-new-site` (commit `39ba3e4`) in the `Portfolio` repo, to be
+pushed in Phase 8 only after the new site is live.
 
 **D2 — Phone number (2026-12-12).** Not published. Kept in `profile` as
 `phone: { value, publish: false }`. Contact on the site goes through `mailto:`
@@ -542,5 +545,8 @@ required for featured projects. "Arillo" is set in sentence case. The
 portfolio's title is "Multi-Discipline Portfolio". Civil summaries are drawn
 from public coverage: Arillo (Ayala Land, Inquirer, Dec 2023), Maven @ Capitol
 Commons (Ortigas Land, CTBUH Skyscraper Center), Vine Residences (SMDC,
-Inquirer). The hub now runs to about 1000px at 1440 wide, slightly past one
-900px viewport, accepted in exchange for the descriptions.
+Inquirer). Featured projects now show as a horizontal carousel (scroll-snap,
+prev/next arrows, position indicator, no autoplay), so the hub fits one 900px
+viewport at 1440 wide again (commit `b7d483d`). The theme control is a single
+icon toggle at the top right (default System); the footer follows the old
+site's (copyright line, back-to-top button).
