@@ -26,7 +26,13 @@ export const experience = [
     facets: [
       { label: 'Scope', bullet: 1, terms: ['Android applications', 'Third-party SDKs'] },
       { label: 'Methods', bullet: 6, terms: ['SAST', 'DAST'] },
-      { label: 'Tools', bullet: 6, terms: ['JADX', 'Frida', 'HTTP Toolkit'] },
+      {
+        label: 'Tools',
+        bullet: 6,
+        terms: ['JADX', 'Frida', 'HTTP Toolkit'],
+        // Chad, 2026-12-13.
+        ownerTerms: ['VS Code', 'Android Studio'],
+      },
       { label: 'Scripting', bullet: 5, terms: ['Python', 'Apps Script'] },
     ],
     method: todo(

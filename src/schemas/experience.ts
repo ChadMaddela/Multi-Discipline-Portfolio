@@ -33,6 +33,11 @@ export const Facet = z
     label: z.string().trim().min(1).max(24),
     bullet: z.number().int().min(1),
     terms: z.array(z.string().trim().min(1)).min(1),
+    /**
+     * Terms the owner supplied directly, not found in the bullet. Kept apart
+     * from `terms` so the bullet check still holds; rendered after them.
+     */
+    ownerTerms: z.array(z.string().trim().min(1)).min(1).optional(),
   })
   .strict();
 

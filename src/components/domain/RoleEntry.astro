@@ -48,7 +48,7 @@ const org = [role.org, role.unit].filter(Boolean).join(', ');
             <dt class="type-label text-fg-muted">{facet.label}</dt>
             <dd>
               <ul class="flex flex-col font-ui text-meta">
-                {facet.terms.map((term) => (
+                {[...facet.terms, ...(facet.ownerTerms ?? [])].map((term) => (
                   <li>{term}</li>
                 ))}
               </ul>
