@@ -63,5 +63,6 @@ export const CREDENTIAL_TYPE_LABELS = {
   license: 'License',
   certification: 'Certification',
   module: 'Module',
+  course: 'Course',
   training: 'Training',
 } as const;

@@ -74,23 +74,35 @@ describe('/security page', { skip }, () => {
     assert.doesNotMatch(text, /\bDRAFT\b|\bTODO\b/);
   });
 
-  it('leaves CEH off the page while its scope is unresolved', async () => {
-    const ceh = credentials.find((c) => c.id === 'ceh-v13');
-    assert.ok(ceh);
-    if (!('unresolved' in ceh && ceh.unresolved)) return;
+  it('presents CEH v13 as Skillsoft courses, never as the certification', async () => {
+    const ceh = credentials.filter((c) => c.title.startsWith('CEH v13'));
+    assert.ok(ceh.length > 0);
+    for (const c of ceh) {
+      assert.equal(c.credentialType, 'course');
+      assert.equal(c.issuer, 'Skillsoft');
+    }
     const { main } = await load();
-    assert.doesNotMatch(decode(main), /CEH|Certified Ethical Hacker/);
+    assert.doesNotMatch(decode(main), /Certified Ethical Hacker|\bCertification\b|\bCertified\b/);
   });
 
   it('labels a credential type only where the content layer states one', async () => {
     const { main } = await load();
-    const labelled = [...main.matchAll(/data-credential-type="([^"]+)"/g)].map((m) => m[1]);
-    const stated = credentials
-      .filter((c) => c.group === 'security' && !('unresolved' in c && c.unresolved))
-      .flatMap((c) => (typeof c.credentialType === 'string' ? [c.credentialType] : []));
+    const labelled = new Set([...main.matchAll(/data-credential-type="([^"]+)"/g)].map((m) => m[1]));
+    const stated = new Set(
+      credentials
+        .filter((c) => c.group === 'security' && !('unresolved' in c && c.unresolved))
+        .flatMap((c) => (typeof c.credentialType === 'string' ? [c.credentialType] : [])),
+    );
     assert.deepEqual(labelled, stated);
-    // No bare type words outside those labels either (e.g. "Certification").
-    if (stated.length === 0) assert.doesNotMatch(decode(main), /\b(Certification|Module|Certified)\b/);
+  });
+
+  it('links every security badge to its public verification page', async () => {
+    const { main } = await load();
+    const badges = credentials.flatMap((c) =>
+      c.group === 'security' && 'verifyUrl' in c ? [{ id: c.id, url: c.verifyUrl }] : [],
+    );
+    assert.ok(badges.length > 0);
+    for (const b of badges) assert.ok(main.includes(`href="${b.url}"`), `no verify link for ${b.id}`);
   });
 
   it('shows no images, client material, work address or phone field', async () => {

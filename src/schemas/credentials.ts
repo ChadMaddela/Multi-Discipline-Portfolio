@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import {
   CredentialGroup,
+  HttpsUrl,
   PartialDate,
   Period,
   maybe,
@@ -11,6 +12,8 @@ export const CredentialType = z.enum([
   'license',
   'certification',
   'module',
+  /** A single course, e.g. a Skillsoft "Course Completion" badge. */
+  'course',
   'training',
 ]);
 
@@ -19,6 +22,13 @@ export const Credential = z
     id: z.string().regex(/^[a-z0-9-]+$/),
     /** One credential per entry. */
     title: z.string().trim().min(1),
+    /**
+     * The programme a course belongs to, when the title starts with it
+     * ("CEH v13: Malware Threats" → "CEH v13"). Lists group by it.
+     */
+    series: z.string().trim().min(1).optional(),
+    /** Public verification page for the badge (issuer-hosted). */
+    verifyUrl: HttpsUrl.optional(),
     credentialType: maybe(CredentialType),
     group: CredentialGroup,
     issuer: maybe(z.string().trim().min(1)),
@@ -33,6 +43,13 @@ export const Credential = z
   })
   .strict()
   .superRefine((entry, ctx) => {
+    if (entry.series !== undefined && !entry.title.startsWith(`${entry.series}: `)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['series'],
+        message: 'series must be the title prefix before ": "',
+      });
+    }
     if (entry.credentialType === 'license' && entry.licenseNo === undefined) {
       ctx.addIssue({
         code: 'custom',

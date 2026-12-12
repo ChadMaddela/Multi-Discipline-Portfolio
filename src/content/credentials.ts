@@ -10,6 +10,37 @@ const typeUnstated = (title: string) =>
   todo(`credential type for "${title}" (license | certification | module | training)`);
 const issuerUnstated = (title: string) => todo(`issuer for "${title}"`);
 
+/** A Skillsoft "Course Completion" badge; `badge` is its Accredible id. */
+const skillsoft = (
+  id: string,
+  title: string,
+  group: 'security' | 'professional',
+  issued: string,
+  badge: string,
+) => {
+  const series = /^(CEH v13|OWASP Top 10): /.exec(title)?.[1];
+  return {
+    id,
+    title,
+    series,
+    credentialType: 'course',
+    group,
+    issuer: 'Skillsoft',
+    issued,
+    verifyUrl: `https://skillsoft.digitalbadges.skillsoft.com/${badge}`,
+  } satisfies CredentialInput;
+};
+
+const primerli = (id: string, name: string, issued: string) =>
+  ({
+    id,
+    title: `Primerli - ${name}`,
+    credentialType: typeUnstated(`Primerli - ${name}`),
+    group: 'professional',
+    issuer: 'Primerli',
+    issued,
+  }) satisfies CredentialInput;
+
 export const credentials = [
   // Engineering
   {
@@ -52,34 +83,25 @@ export const credentials = [
     issued: '2012',
   },
 
-  // Security
-  {
-    id: 'ceh-v13',
-    title: 'Certified Ethical Hacker v13 (CEH v13)',
-    credentialType: todo(
-      'confirm CEH scope: LinkedIn lists "CEH v13: Malware Threats" (a single module); the Accenture CV lists the full certification',
-    ),
-    group: 'security',
-    issuer: issuerUnstated('Certified Ethical Hacker v13 (CEH v13)'),
-    issued: '2026',
-    unresolved: true,
-  },
-  {
-    id: 'malware-analysis-essentials',
-    title: 'Malware Analysis Essentials',
-    credentialType: typeUnstated('Malware Analysis Essentials'),
-    group: 'security',
-    issuer: issuerUnstated('Malware Analysis Essentials'),
-    issued: '2026',
-  },
-  {
-    id: 'owasp-top-10',
-    title: 'OWASP Top 10',
-    credentialType: typeUnstated('OWASP Top 10'),
-    group: 'security',
-    issuer: issuerUnstated('OWASP Top 10'),
-    issued: '2026',
-  },
+  // Security. Skillsoft "Course Completion" badges (Accredible), read from
+  // Chad's badge pages 2026-12-13. Titles and dates verbatim. CEH v13 is a set
+  // of Skillsoft prep courses, not the EC-Council certification.
+  skillsoft('ceh-v13-malware-threats', 'CEH v13: Malware Threats', 'security', '2026-04-16', 'a80ca4d6-5b4b-4d04-adf6-1cc792ebcf26'),
+  skillsoft('ceh-v13-hacking-mobile-platforms', 'CEH v13: Hacking Mobile Platforms', 'security', '2026-04-16', '6836e6c4-9ab4-42db-bde1-794b626f0060'),
+  skillsoft('ceh-v13-cryptography', 'CEH v13: Cryptography', 'security', '2026-04-16', 'ae1df460-8152-4e00-89cb-368f6d22824e'),
+  skillsoft('ceh-v13-dos', 'CEH v13: Denial of Service (DoS)', 'security', '2026-04-16', '3e580f90-d0e2-4dc2-8f9c-2be9fb0d53c6'),
+  skillsoft('sir-malware-analysis-essentials', 'Security Incident Response: Malware Analysis Essentials', 'security', '2026-04-16', '31a55e62-1430-4f48-85c2-f01d27eef226'),
+  skillsoft('owasp-securing-web-applications', 'OWASP Top 10: Securing Web Applications', 'security', '2026-04-16', 'a3fd43f8-5295-469d-b9bf-7af799579da1'),
+  skillsoft('owasp-a01-2021', 'OWASP Top 10: A01:2021-Broken Access Control', 'security', '2026-04-17', '6dbb2810-358b-4cd6-b5f6-032e3dad2008'),
+  skillsoft('owasp-a02-2021', 'OWASP Top 10: A02:2021-Cryptographic Failures', 'security', '2026-04-17', '0b681e9b-089b-4ca9-8b6c-536af0b7667e'),
+  skillsoft('owasp-a03-2021', 'OWASP Top 10: A03:2021-Injection', 'security', '2026-04-17', '9eeaa4e3-2320-473d-875a-09c33a11b6a7'),
+  skillsoft('owasp-a04-2021', 'OWASP Top 10: A04:2021-Insecure Design', 'security', '2026-04-17', 'd4147ab1-9599-4368-beae-38c01cf6ed47'),
+  skillsoft('owasp-a05-2021', 'OWASP Top 10: A05:2021-Security Misconfiguration', 'security', '2026-04-17', '04a70be1-4420-404e-b7e3-b98491490611'),
+  skillsoft('owasp-a06-2021', 'OWASP Top 10: A06:2021-Vulnerable & Outdated Components', 'security', '2026-04-17', '011316be-f586-49fa-b008-74be2628dbe0'),
+  skillsoft('owasp-a07-2021', 'OWASP Top 10: A07:2021-Identification & Authentication Failures', 'security', '2026-04-17', 'fd6f5ef2-4e3b-4f70-8140-ec59df63799f'),
+  skillsoft('owasp-a08-2021', 'OWASP Top 10: A08:2021-Software & Data Integrity Failures', 'security', '2026-04-17', 'bf34f6e3-8c89-4c88-b9a9-a73ebade5024'),
+  skillsoft('owasp-a09-2021', 'OWASP Top 10: A09:2021-Security Logging & Monitoring Failures', 'security', '2026-04-17', '6a470bea-a045-4c6d-aa78-084241fdb543'),
+  skillsoft('owasp-a10-2021', 'OWASP Top 10: A10:2021-Server-Side Request Forgery (SSRF)', 'security', '2026-04-17', '0b465026-17f8-418d-8de1-2b5b6f51db68'),
 
   // Development
   {
@@ -176,23 +198,17 @@ export const credentials = [
     issuer: issuerUnstated('Software Product Management: Foundational Concepts'),
     issued: todo('date for "Software Product Management: Foundational Concepts"'),
   },
-  {
-    id: 'ai-in-telecommunications',
-    title: 'AI in the Telecommunications Industry',
-    credentialType: typeUnstated('AI in the Telecommunications Industry'),
-    group: 'professional',
-    issuer: issuerUnstated('AI in the Telecommunications Industry'),
-    issued: todo('date for "AI in the Telecommunications Industry"'),
-  },
-  {
-    id: 'primerli-media-industry-foundations',
-    // Verbatim. Section 3 does not say whether "Primerli" is the issuer.
-    title: 'Primerli — Media Industry Foundations',
-    credentialType: typeUnstated('Primerli — Media Industry Foundations'),
-    group: 'professional',
-    issuer: todo('issuer for "Primerli — Media Industry Foundations": is Primerli the issuer or part of the title?'),
-    issued: todo('date for "Primerli — Media Industry Foundations"'),
-  },
+  skillsoft('ai-in-telecommunications', 'AI in the Telecommunications Industry', 'professional', '2026-03-26', '7c5d3f7f-3616-45ba-8b36-f17ced5d450e'),
+  skillsoft('ai-in-broadcasting-entertainment', 'AI in the Broadcasting and Entertainment Industry', 'professional', '2026-03-26', 'e30356d2-8e6e-4672-8e88-2629caf7e28b'),
+  skillsoft('sdn-fundamentals', 'Software-Defined Networking Fundamentals', 'professional', '2026-03-26', 'd392cc6b-63e9-4ab0-9917-996ffc15fde9'),
+  skillsoft('nfv-fundamentals', 'Network Function Virtualization Fundamentals', 'professional', '2026-03-26', 'a1dd8a9c-3f58-4b6c-aa69-11d5e8c9c10c'),
+  // Primerli: titles and dates from Chad's LinkedIn screenshots (2026-12-13).
+  // LinkedIn shows a "completed" badge but no credential type.
+  primerli('primerli-media-industry-foundations', 'Media Industry Foundations', '2026-03'),
+  primerli('primerli-film-tv-industry-foundations', 'Film and TV Industry Foundations', '2026-03'),
+  primerli('primerli-telecommunications-network-industry-foundations', 'Telecommunications Network Industry Foundations', '2026-03'),
+  primerli('primerli-video-gaming-industry-foundations', 'Video Gaming Industry Foundations', '2026-03'),
+  primerli('primerli-software-industry-foundations', 'Software Industry Foundations', '2025-01'),
   {
     id: 'strategy-and-analytics-games',
     title: 'Strategy and Analytics Games',

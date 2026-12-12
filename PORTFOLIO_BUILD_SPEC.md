@@ -553,3 +553,19 @@ prev/next arrows, position indicator, no autoplay), so the hub fits one 900px
 viewport at 1440 wide again (commit `b7d483d`). The theme control is a single
 icon toggle at the top right (default System); the footer follows the old
 site's (copyright line, back-to-top button).
+
+**D10 — Credentials from badge pages (2026-12-13).** Chad supplied his
+Skillsoft badge links (Accredible) and LinkedIn screenshots of his Primerli
+entries.
+- Every Skillsoft badge is a "Course Completion" that doesn't expire. CEH v13
+  is four Skillsoft prep courses (Malware Threats, Hacking Mobile Platforms,
+  Cryptography, Denial of Service), not the EC-Council certification. This
+  resolves the CEH scope question; "Certified Ethical Hacker" appears nowhere.
+- A `course` credential type is added, and Section 10's "CEH and OWASP
+  labelled as modules" is met by the label "Course", the badges' own word.
+- Security: 4 CEH v13 courses, 11 OWASP Top 10 courses (A01–A10:2021 plus
+  Securing Web Applications), and Security Incident Response: Malware
+  Analysis Essentials. Each links to its public verification page.
+- Professional: four more Skillsoft courses (AI in Telecommunications, AI in
+  Broadcasting and Entertainment, SDN Fundamentals, NFV Fundamentals) and five
+  Primerli Industry Foundations entries, whose type is still a TODO.
