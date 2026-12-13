@@ -17,6 +17,7 @@
  * role. Their `approach` is the scope of the role on that development; when
  * every project shares it, it is shown once beside the list instead of
  * repeated under each name. Each name links to the project's case study.
+ * The role's `mainProject` (the caller puts it first) is marked "Main project".
  *
  * Bullets are rendered exactly as stored; `data-bullet` lets the content
  * guards check that against the source.
@@ -43,8 +44,13 @@ const start = role.periods.map((p) => resolved(p.start)).find((value) => value !
 const headingId = `role-${role.id}`;
 const org = [role.org, role.unit].filter(Boolean).join(', ');
 
-const scopes = projects.map((project) => resolved(project.approach));
-const sharedScope = scopes.every((scope) => scope !== undefined && scope === scopes[0]) ? scopes[0] : undefined;
+// A project's `approach` is the scope of the role it belongs to, so it shows
+// only under that role (a main project listed under another role shows none).
+const ownScope = (project: ProjectEntry) =>
+  project.relatedExperience === role.id ? resolved(project.approach) : undefined;
+const scopes = projects.filter((project) => project.relatedExperience === role.id).map(ownScope);
+const sharedScope =
+  scopes.length > 0 && scopes.every((scope) => scope !== undefined && scope === scopes[0]) ? scopes[0] : undefined;
 ---
 
 <article aria-labelledby={headingId} class:list={['flex flex-col', rhythm === 'prose' ? 'gap-6' : 'gap-8']}>
@@ -68,6 +74,9 @@ const sharedScope = scopes.every((scope) => scope !== undefined && scope === sco
             <ul class="flex flex-col gap-3">
               {projects.map((project) => (
                 <li class="flex flex-col gap-1">
+                  {project.shortTitle === role.mainProject && (
+                    <span data-main-project class="type-label text-accent-text">Main project</span>
+                  )}
                   <a
                     href={href(`/projects/${project.id}`)}
                     class="w-fit text-lead italic underline decoration-rule-strong decoration-1 hover:decoration-current"
@@ -76,7 +85,7 @@ const sharedScope = scopes.every((scope) => scope !== undefined && scope === sco
                   </a>
                   {project.summary && <span class="text-small text-fg-muted">{project.summary}</span>}
                   {!sharedScope && (
-                    <Maybe value={project.approach}>
+                    <Maybe value={ownScope(project)}>
                       {(scope: string) => <span class="text-small">{scope}</span>}
                     </Maybe>
                   )}

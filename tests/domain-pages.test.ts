@@ -134,6 +134,18 @@ describe('/security', { skip }, () => {
 });
 
 describe('/engineering', { skip }, () => {
+  it('lists Vine Residences first, as "Main project", under both SMDC roles', async () => {
+    const { main } = await load('engineering');
+    for (const id of ['smdc-project-engineer', 'smdc-qa-engineer']) {
+      const start = main.indexOf(`id="role-${id}"`);
+      assert.ok(start > 0, `${id} missing`);
+      const block = main.slice(start, main.indexOf('</article>', start));
+      assert.equal([...block.matchAll(/data-main-project/g)].length, 1);
+      const firstProject = /href="\/projects\/([^/"]+)\/"/.exec(block)?.[1];
+      assert.equal(firstProject, 'vine-residences');
+    }
+  });
+
   it('sets the PRC license with the honorific and its number', async () => {
     const license = credentials.find((c) => c.id === 'prc-civil-engineer');
     assert.ok(license && 'licenseNo' in license);

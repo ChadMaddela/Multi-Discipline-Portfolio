@@ -47,6 +47,8 @@ export const Experience = z
     title: maybe(z.string().trim().min(1)),
     org: z.string().trim().min(1),
     unit: z.string().trim().min(1).optional(),
+    /** City of the role, for the CVs' right-hand column. Omitted until the owner supplies it. */
+    location: z.string().trim().min(1).optional(),
     /** Verbatim role wording that is not the title, e.g. "Trainee / Team Member". */
     designation: z.string().trim().min(1).optional(),
     employmentType: EmploymentType.optional(),
@@ -63,6 +65,8 @@ export const Experience = z
     bullets: maybe(z.array(z.string().trim().min(1)).min(1)),
     /** Sites or developments worked on, verbatim from the CV's "Project/s" line. */
     projects: z.array(z.string().trim().min(1)).min(1).optional(),
+    /** The owner's main development in this role; one of `projects`. Listed first, marked "Main project". */
+    mainProject: z.string().trim().min(1).optional(),
     /** At-a-glance index derived from the bullets (see Facet). */
     facets: z.array(Facet).min(1).optional(),
     /** How the work runs, step by step, in the owner's words. */
@@ -72,6 +76,13 @@ export const Experience = z
   })
   .strict()
   .superRefine((entry, ctx) => {
+    if (entry.mainProject !== undefined && !entry.projects?.includes(entry.mainProject)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['mainProject'],
+        message: `mainProject "${entry.mainProject}" is not one of this role's projects`,
+      });
+    }
     entry.facets?.forEach((facet, index) => {
       const source = isTodo(entry.bullets) ? undefined : entry.bullets[facet.bullet - 1];
       if (source === undefined) {

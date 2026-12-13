@@ -9,10 +9,13 @@ export const experience = [
     id: 'accenture-security-msa',
     title: 'Security Managed Services Associate',
     org: 'Accenture',
+    // Office city from Chad, 2026-12-13.
+    location: 'Mandaluyong City',
     periods: [{ start: '2026-03', end: 'present' }],
     domains: ['security'],
     bullets: [
-      'Conduct static and dynamic security assessments of Android applications, identifying vulnerabilities, hidden obfuscation methods, and unauthorized or malicious third-party SDKs.',
+      // Figure from Chad, 2026-12-13 (approved 2026-12-13).
+      'Conduct static and dynamic security assessments of Android applications, 13 apps per day, identifying vulnerabilities, hidden obfuscation methods, and unauthorized or malicious third-party SDKs.',
       'Reverse engineer Android APKs to investigate application logic, deobfuscate protected code, and determine the behavior and intent of suspicious components.',
       'Analyze potentially malicious applications for spyware behavior, hidden functionality, and data exfiltration risk, documenting findings to support threat identification and risk classification.',
       'Support incident triage and containment by assessing the impact of identified threats and escalating with root cause analysis.',
@@ -49,6 +52,8 @@ export const experience = [
     id: 'accenture-atas',
     title: 'Technology Analyst School (ATAS)',
     org: 'Accenture',
+    // Office city from Chad, 2026-12-13.
+    location: 'Mandaluyong City',
     designation: 'Trainee / Team Member',
     employmentType: 'trainee',
     periods: [{ start: '2026-02', end: '2026-03' }],
@@ -62,6 +67,8 @@ export const experience = [
     title: 'Part-Time Instructor',
     org: 'TUP Manila',
     unit: 'College of Science, Physics Department',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Manila',
     employmentType: 'part-time',
     periods: [
       { start: '2025-10', end: '2025-12' },
@@ -71,7 +78,8 @@ export const experience = [
     domains: ['teaching'],
     bullets: [
       // Updated 2026-12-13 at Chad's request to match the courses he taught.
-      'Delivered lectures and facilitated discussions for engineering and technical students in Statics of Rigid Bodies, Dynamics of Rigid Bodies, Mechanics of Deformable Bodies, University Physics, and Science, Technology, and Society (STS), in accordance with the approved syllabus and course outcomes.',
+      // Class size from Chad, 2026-12-13 (approved 2026-12-13).
+      'Delivered lectures and facilitated discussions for classes of about 55 engineering and technical students in Statics of Rigid Bodies, Dynamics of Rigid Bodies, Mechanics of Deformable Bodies, University Physics, and Science, Technology, and Society (STS), in accordance with the approved syllabus and course outcomes.',
       'Prepared lesson plans, instructional materials, quizzes, examinations, and other assessment tools.',
       'Evaluated student performance and provided timely feedback to support learning and academic development.',
       'Maintained accurate records of attendance, grades, and academic requirements while observing university policies and departmental guidelines.',
@@ -82,6 +90,8 @@ export const experience = [
     id: 'accenture-reinvention-bootcamp',
     title: 'Reinvention Full Stack Bootcamp',
     org: 'Accenture',
+    // Office city from Chad, 2026-12-13.
+    location: 'Mandaluyong City',
     designation: 'Trainee',
     employmentType: 'trainee',
     periods: [{ start: '2025-09', end: '2026-01' }],
@@ -96,6 +106,8 @@ export const experience = [
     title: 'Technical Assistant II',
     org: 'TUP Manila',
     unit: 'RCMED Project',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Manila',
     periods: [
       // Chad, 2026-12-13.
       { start: '2025-09', end: '2026-11' },
@@ -116,6 +128,8 @@ export const experience = [
     id: 'ayala-land',
     title: 'Project Officer',
     org: 'Ayala Land Inc.',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Makati City',
     // The CV (written while in the role) says "January 2025 - Present";
     // spec Section 3 gives the end as September 2025.
     periods: [{ start: '2025-01', end: '2025-09' }],
@@ -125,7 +139,8 @@ export const experience = [
       'Led end-to-end construction project lifecycle, from project planning and design review to procurement, bidding, awarding, execution, and turnover.',
       'Coordinated with contractors, consultants, and internal teams to ensure alignment with project scope, budget, and timelines.',
       'Managed cost monitoring and reconciliation processes, ensuring accuracy of billings and change orders prior to processing.',
-      'Facilitated contractor negotiations, contract preparation, and technical evaluations during procurement and bidding stages.',
+      // Figures from Chad, 2026-12-13 (approved 2026-12-13).
+      'Facilitated contractor negotiations, contract preparation, and technical evaluations during procurement and bidding stages, for deep-well, design, general, nature-trail and fencing contractors on contracts of up to PHP 30 million.',
       'Oversaw site progress, conducted regular inspections, and resolved on-ground issues through proactive coordination and reporting.',
       'Prepared technical reports, PowerPoint presentations, and construction documentation for internal stakeholders.',
       'Utilized AutoCAD, Civil 3D, SketchUp, and Microsoft Office (Word, Excel, PowerPoint) to support design evaluation, documentation, and project tracking.',
@@ -137,10 +152,14 @@ export const experience = [
     id: 'ortigas-land',
     title: 'Project Officer',
     org: 'Ortigas Land Corporation',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Pasig City',
     periods: [{ start: '2023-04', end: '2024-06' }],
     dateSources: [{ source: 'CV', value: 'April 2023-June 2024' }],
     domains: ['engineering'],
     bullets: [
+      // Team figures from Chad, 2026-12-13 (approved 2026-12-13).
+      'Worked in a three-person developer-side team (two project officers and the project manager) overseeing all floors, managing a 25-engineer construction management team that supervised the general contractors and subcontractors.',
       'Oversaw the comprehensive production schedules and monitored the progress of projects, providing weekly updates to the VP of Operations.',
       'Orchestrated and oversaw relationships with customers, vendors, and subcontractors.',
       'Collaborated with the design team on all design-related aspects of the product and addressed any sourcing issues.',
@@ -159,6 +178,8 @@ export const experience = [
     id: 'smdc-project-engineer',
     title: 'Project Engineer',
     org: 'SM Development Corporation',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Pasay City',
     // CV and PDS agree on September 2022; the CV gives the end.
     periods: [{ start: '2022-09', end: '2023-04' }],
     dateSources: [
@@ -171,14 +192,20 @@ export const experience = [
       'Played a role in overseeing the establishment and execution of quality assurance protocols, leading to a reduction in customer grievances.',
       'Accomplished tasks with self-initiative, consistently keeping superiors informed of progress.',
       'Conducted routine inspections of production facilities and meticulously recorded observations.',
+      // Scope from Chad, 2026-12-13 (approved 2026-12-13).
+      'Inspected two floors of units at Glam Residences.',
       'Collaborated closely with the project manager to promptly address any outstanding issues.',
     ],
     projects: ['Vine Residences', 'Glam Residences'],
+    // Chad, 2026-12-13: Vine is the main project of his SMDC experience.
+    mainProject: 'Vine Residences',
   },
   {
     id: 'smdc-qa-engineer',
     title: 'Quality Assurance Engineer',
     org: 'SM Development Corporation',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Pasay City',
     // Sources disagree on the months (start Jun vs Aug 2018, end Aug vs Sept
     // 2022) but all agree on the years, so the range is shown at year precision.
     periods: [{ start: '2018', end: '2022' }],
@@ -192,10 +219,13 @@ export const experience = [
       "Kept current records of all units by performing daily audits and making updates in the company's monitoring system.",
       'Oversaw the adherence to safety regulations by monitoring quality control procedures.',
       "Managed fit-out repairs conducted by a diverse team of contractors, ensuring that all work met the company's standards.",
-      'Conducted daily quality assurance inspections, pinpointing problems and inconsistencies.',
+      // Scope from Chad, 2026-12-13 (approved 2026-12-13).
+      'Conducted daily quality assurance inspections of all units, amenities, parking and equipment across the five towers of Vine Residences, Towers 4 and 5 of Grass Residences (Fern Residences) and, with five other engineers, Towers C and D of Shore 2 Residences, pinpointing problems and inconsistencies.',
       'Efficiently collaborated with the turnover team during the handover of approved units to unit owners, streamlining the process for maximum efficiency.',
     ],
     projects: ['Vine Residences', 'Trees Residences', 'Shore 2 Residences', 'Grass Residences'], // Shore 2 per Chad, 2026-12-13
+    // Chad, 2026-12-13: Vine is the main project of his SMDC experience.
+    mainProject: 'Vine Residences',
   },
   // Metrotech Steel (LinkedIn only) dropped at Chad's request, 2026-12-13.
 ] satisfies ExperienceInput[];

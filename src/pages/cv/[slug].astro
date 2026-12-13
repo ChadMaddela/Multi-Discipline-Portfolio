@@ -1,0 +1,59 @@
+---
+/**
+ * /cv/<slug>/: one of the four CVs (src/lib/cv.ts), rendered from the CV
+ * model (src/lib/cv-model.ts). scripts/build-cv.mjs prints this page to the
+ * PDF and writes the DOCX from the same model, so the three formats agree.
+ *
+ * The mobile number comes only from the CV_PHONE environment variable at
+ * build time (D2, amended 2026-12-13: published on the CVs, never stored in
+ * the repo). Unset, the CVs leave it out. No other page reads it.
+ */
+import CvBlock from '@/components/cv/CvBlock.astro';
+import CvSection from '@/components/cv/CvSection.astro';
+import CvLayout from '@/layouts/CvLayout.astro';
+import { getCvContent } from '@/lib/collections';
+import { CV_SLUGS, cvFileName, type CvSlug } from '@/lib/cv';
+import { buildCvModel } from '@/lib/cv-model';
+import { href } from '@/lib/url';
+
+export function getStaticPaths() {
+  return CV_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as CvSlug;
+const content = await getCvContent();
+const model = buildCvModel(slug, {
+  ...content,
+  siteUrl: new URL(import.meta.env.BASE_URL, Astro.site).href,
+  phone: process.env['CV_PHONE'],
+});
+const pdf = cvFileName(slug, content.profile.name.full, 'pdf');
+const docx = cvFileName(slug, content.profile.name.full, 'docx');
+---
+
+<CvLayout
+  title={model.title}
+  pdf={{ href: href(`/cv/${pdf}`), fileName: pdf }}
+  docx={{ href: href(`/cv/${docx}`), fileName: docx }}
+>
+  <article data-cv={slug} class:list={[model.compact && 'cv-compact']}>
+    <header class="cv-header">
+      <h1 class="cv-name">{model.name}</h1>
+      {model.headline && <p class="cv-headline">{model.headline}</p>}
+      <p class="cv-location" data-cv-location>{model.location}</p>
+      <ul class="cv-contact" aria-label="Contact" data-cv-contact>
+        {model.contact.map((item) => <li>{item.href ? <a href={item.href}>{item.text}</a> : item.text}</li>)}
+      </ul>
+    </header>
+
+    {
+      model.sections.map((section) => (
+        <CvSection id={section.id}>
+          {section.blocks.map((block) => (
+            <CvBlock block={block} />
+          ))}
+        </CvSection>
+      ))
+    }
+  </article>
+</CvLayout>

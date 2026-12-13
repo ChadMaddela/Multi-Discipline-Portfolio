@@ -29,8 +29,15 @@ jobs:
 
       - run: npm ci
 
-      # astro check, build, dist gate (CSP + forbidden strings), tests,
-      # token lint, contrast.
+      # astro check, build (site, then the CV PDFs printed by headless
+      # Chrome, preinstalled on the Ubuntu runner, and the CV DOCX), dist gate
+      # (CSP, forbidden strings, CV PDFs and DOCX), tests, token lint, contrast.
+      # CV_PHONE: the mobile number for the CVs only (D2), from a repository
+      # secret, never the repo. Empty on forks and pull requests from them,
+      # which build the CVs without it.
       - run: npm run verify
+        env:
+          CHROME_PATH: google-chrome
+          CV_PHONE: ${{ secrets.CV_PHONE }}
 
       - run: npm audit --audit-level=high

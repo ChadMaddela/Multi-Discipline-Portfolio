@@ -13,6 +13,10 @@ export const Teaching = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     course: z.string().trim().min(1),
+    /** The institution's course codes, when known ("ES4", "BES7"). */
+    codes: z.array(z.string().trim().min(1)).min(1).optional(),
+    /** Academic year(s) taught, as the owner states them ("AY 2025–2026"). */
+    academicYear: z.string().trim().min(1).optional(),
     institution: z.string().trim().min(1),
     unit: z.string().trim().min(1),
     learners: z.string().trim().min(1),

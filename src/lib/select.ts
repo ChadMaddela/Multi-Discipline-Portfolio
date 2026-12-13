@@ -38,6 +38,20 @@ export function selectExperience<T extends ExperienceLike>(entries: readonly T[]
     .map(({ entry }) => entry);
 }
 
+/**
+ * Every role that may be shown (see isShownRole), newest first, whatever its
+ * domains: the /about timeline.
+ */
+export function selectTimeline<T extends ExperienceLike>(entries: readonly T[]): T[] {
+  return entries
+    .flatMap((entry) => {
+      const key = sortKey(entry);
+      return isShownRole(entry) && key !== undefined ? [{ entry, key }] : [];
+    })
+    .sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0))
+    .map(({ entry }) => entry);
+}
+
 interface CredentialLike {
   readonly group: CredentialGroup;
   readonly unresolved: boolean;
@@ -109,6 +123,21 @@ export function groupProjectsByRole<P extends { readonly relatedExperience?: str
     else rest.push(project);
   }
   return { byRole, rest };
+}
+
+/**
+ * A role's projects with its `mainProject` first. The main project joins the
+ * list even when its `relatedExperience` is another role (Vine Residences is
+ * the main project of both SMDC roles, related to the QA role).
+ */
+export function withMainProject<P extends { readonly shortTitle: string }>(
+  role: { readonly mainProject?: string | undefined },
+  list: readonly P[],
+  all: readonly P[],
+): P[] {
+  const main = role.mainProject && all.find((project) => project.shortTitle === role.mainProject);
+  if (!main) return [...list];
+  return [main, ...list.filter((project) => project !== main)];
 }
 
 /** Display label for a resolved credential type. */

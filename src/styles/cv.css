@@ -1,0 +1,427 @@
+/*
+ * The CVs (/cv/<slug>/ and the PDFs printed from them). Its own stylesheet,
+ * not Tailwind utilities: a printed page is set in points and inches, which
+ * the site's rem tokens are not, and the CV must look the same on screen and
+ * on paper whatever the site's colour mode.
+ *
+ * One Harvard-style system (Mignone Center guidance): a common serif at
+ * 10pt, equal 0.6-inch margins, emphasis by bold, capitals and white space
+ * only; key facts (organisation, degree, title) on the left, location and
+ * dates on the right; no colour, boxes or shading. Newsreader is the site's
+ * self-hosted serif; the CV uses its fixed weights (below), embedded in the
+ * PDF as real fonts.
+ */
+
+/*
+ * Fixed-weight Newsreader (@fontsource/newsreader 5.3.1, OFL), only for the
+ * CVs. Chrome embeds a variable font in a PDF as glyph outlines, which some
+ * applicant tracking systems read poorly; static weights embed as ordinary
+ * fonts. Its own family name, so the website keeps the variable font.
+ * Weights used: 400 roman and italic, 600 (name), 700 (bold).
+ */
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url('../assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url('../assets/fonts/newsreader-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: italic;
+  font-display: block;
+  font-weight: 400;
+  src: url('../assets/fonts/newsreader-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: italic;
+  font-display: block;
+  font-weight: 400;
+  src: url('../assets/fonts/newsreader-latin-ext-400-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url('../assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url('../assets/fonts/newsreader-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: normal;
+  font-display: block;
+  font-weight: 700;
+  src: url('../assets/fonts/newsreader-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader CV';
+  font-style: normal;
+  font-display: block;
+  font-weight: 700;
+  src: url('../assets/fonts/newsreader-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+@page {
+  size: A4;
+  /* 0.6": within the usual 0.5–1" for a Harvard-style CV (Chad, 2026-12-13). */
+  margin: 0.6in;
+
+  @bottom-right {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    font-family: 'Newsreader CV', 'Times New Roman', serif;
+    font-size: 8pt;
+    color: #444;
+  }
+}
+
+:root {
+  color-scheme: light;
+  --cv-ink: #000;
+  --cv-muted: #444;
+  --cv-paper: #fff;
+  --cv-desk: #e8e8e4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--cv-desk);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--cv-ink);
+  font-family: 'Newsreader CV', 'Times New Roman', Times, serif;
+  font-size: 10pt;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  line-height: 1.25;
+  text-rendering: optimizeLegibility;
+}
+
+/* Compact CVs (IT): body text a touch smaller to fit two pages; the gaps stay (Chad, 2026-12-13). */
+.cv-compact {
+  font-size: 9.5pt;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.5pt;
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cv-ink);
+  outline-offset: 3px;
+}
+
+/* ---- Screen only: the sheet on a desk, and a toolbar above it --------- */
+
+.cv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+  font-size: 11pt;
+}
+
+.cv-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.cv-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5pt;
+  text-underline-offset: 0.2em;
+}
+
+.cv-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 1rem auto 3rem;
+  padding: 0.6in;
+  background: var(--cv-paper);
+}
+
+@media screen and (max-width: 220mm) {
+  .cv-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 1rem 0 0;
+    padding: 1.5rem 1rem 3rem;
+  }
+}
+
+@media print {
+  html {
+    background: none;
+  }
+
+  .cv-toolbar {
+    display: none;
+  }
+
+  .cv-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* ---- Header ------------------------------------------------------------ */
+
+.cv-header {
+  text-align: center;
+}
+
+.cv-name {
+  font-size: 18pt;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.cv-headline {
+  margin-top: 2pt;
+  font-size: 11pt;
+  font-style: italic;
+}
+
+/* Contact: line 1 the city, line 2 email · GitHub · LinkedIn · mobile · Portfolio. */
+.cv-location {
+  margin-top: 4pt;
+  font-size: 9.5pt;
+}
+
+.cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5em;
+  margin-top: 1pt;
+  padding: 0;
+  list-style: none;
+  font-size: 9.5pt;
+}
+
+.cv-contact li + li::before {
+  content: '·';
+  margin-right: 0.5em;
+}
+
+/* ---- Sections ---------------------------------------------------------- */
+
+.cv-section {
+  margin-top: 8pt;
+}
+
+.cv-section > h2 {
+  padding-bottom: 1.5pt;
+  border-bottom: 0.5pt solid var(--cv-ink);
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+
+/* ---- Entries: left = what and where, right = location and dates ------- */
+
+.cv-entry {
+  margin-top: 3.5pt;
+}
+
+/* A clear gap between one entry (a role, a degree, a project) and the next. */
+.cv-entry + .cv-entry {
+  margin-top: 9pt;
+}
+
+.cv-entry-head {
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+.cv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12pt;
+}
+
+.cv-row > .cv-right {
+  flex-shrink: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cv-strong {
+  font-weight: 700;
+}
+
+.cv-em {
+  font-style: italic;
+}
+
+.cv-text {
+  margin-top: 1.5pt;
+}
+
+.cv-bullets {
+  margin-top: 1.5pt;
+  padding-left: 13pt;
+  list-style: disc;
+}
+
+.cv-bullets > li {
+  margin-top: 0.5pt;
+  padding-left: 1pt;
+}
+
+.cv-list {
+  margin-top: 1.5pt;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-list > li {
+  margin-top: 2pt;
+  break-inside: avoid;
+}
+
+/* Training: a clear gap between rows, the full entry gap around a row of more than one line. */
+.cv-list-spaced > li + li {
+  margin-top: 4.5pt;
+}
+
+.cv-list-spaced > li:has(> ul, > p) + li,
+.cv-list-spaced > li + li:has(> ul, > p) {
+  margin-top: 9pt;
+}
+
+.cv-inline-list {
+  display: inline;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-inline-list > li {
+  display: inline;
+}
+
+.cv-inline-list > li + li::before {
+  content: '; ';
+}
+
+/* ---- Publications: title, then venue + status, then authors ------------ */
+
+.cv-refs {
+  margin-top: 1.5pt;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-refs > li {
+  margin-top: 3pt;
+  break-inside: avoid;
+}
+
+/* The same gap as between entries. */
+.cv-refs > li + li {
+  margin-top: 9pt;
+}
+
+.cv-ref-title,
+.cv-refs strong {
+  font-weight: 700;
+}
+
+/* ---- Skills: label, then terms ----------------------------------------- */
+
+.cv-skills > div {
+  display: grid;
+  grid-template-columns: 62pt 1fr;
+  gap: 0 8pt;
+  margin-top: 2pt;
+}
+
+.cv-skills dt {
+  font-weight: 700;
+}
+
+h3 {
+  font-size: inherit;
+}
+
+.cv-text.cv-inline-list {
+  display: block;
+}
+
+/* Languages and references share one line. */
+.cv-skills.cv-additional {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12pt;
+}

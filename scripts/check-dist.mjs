@@ -13,10 +13,27 @@
  *   - no "accenture.com" (work address must never appear)
  *   - no project link URL that is not cleared, on its own and through its
  *     project (Course Booking's repositories, while their gate is pending)
- *   - not the owner's phone number (D2), in any formatting. The number is not
- *     stored in this repo: only its SHA-256 fingerprint (the 10 national
- *     digits). Each file's digits are joined and every 10-digit window is
- *     hashed and compared, so separators, +63 or a leading 0 don't hide it.
+ *   - the phone rule below
+ * Every CV PDF (src/lib/cv.ts; printed by scripts/build-cv.mjs):
+ *   - exists, and is text: its fonts carry a ToUnicode map, the text reads
+ *     back with the owner's name in it, and no image is embedded
+ *   - the same string rules on its text and link targets: no work address,
+ *     no gated URL, the phone rule
+ * Every CV DOCX (written by scripts/build-cv.mjs from the CV model):
+ *   - exists, is a ZIP (PK header) with word/document.xml, whose text has the
+ *     owner's name
+ *   - the same string rules on all its parts (links live in the .rels part)
+ *
+ * The phone rule (D2). The number is never stored in this repo: only its
+ * SHA-256 fingerprint (the 10 national digits). A file's digits are joined
+ * and every 10-digit window is hashed and compared, so separators, +63 or a
+ * leading 0 don't hide it.
+ *   - Outside dist/cv/ (every other page, sitemap, txt...): never.
+ *   - Inside dist/cv/ (the CV pages, PDFs, DOCX): only when the build was
+ *     given it in CV_PHONE (a CI secret), i.e. CV_PHONE is the number. With
+ *     CV_PHONE unset it must not appear there either.
+ *   - When CV_PHONE is set (whatever the number): every CV page, PDF and DOCX
+ *     carries it, and it appears nowhere outside dist/cv/.
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -24,7 +41,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { profile } from '../src/content/profile.ts';
 import { projects } from '../src/content/projects.ts';
+import { CV_SLUGS, cvFileName } from '../src/lib/cv.ts';
+import { docxText } from './lib/docx.mjs';
+import { readPdf } from './lib/pdf.mjs';
+import { readZip } from './lib/zip.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -33,11 +55,12 @@ const TEXT = /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/;
 const BASE = `${(process.env['BASE_PATH'] ?? '/').replace(/\/+$/, '')}/`;
 
 /**
- * Routes the header already links to that a later phase builds (Phase 6:
- * about, contact). Reported, not failed, until they exist; once one is
- * built it must be removed from here (the check fails otherwise).
+ * Routes the header already links to that a later phase builds. Reported,
+ * not failed, until they exist; once one is built it must be removed from
+ * here (the check fails otherwise). Empty since Phase 6 built about and
+ * contact.
  */
-const PLANNED_PAGES = ['about/', 'contact/'];
+const PLANNED_PAGES = [];
 const plannedSeen = new Set();
 
 const cleared = (entry) => entry.clearance?.status === 'cleared';
@@ -76,6 +99,32 @@ const containsPhone = (text) => {
   return false;
 };
 
+/** The mobile number the build put on the CVs (scripts/build-cv.mjs), if any. */
+const CV_PHONE = process.env['CV_PHONE']?.trim() || undefined;
+/** The owner's number may appear on the CVs only when CV_PHONE is that number. */
+const CV_PHONE_IS_OWNERS = CV_PHONE !== undefined && containsPhone(CV_PHONE);
+/** CV_PHONE's national digits, in any common formatting (spaces, dashes, dots, brackets). */
+const CV_PHONE_PATTERN =
+  CV_PHONE === undefined
+    ? undefined
+    : new RegExp(CV_PHONE.replace(/\D/g, '').slice(-PHONE_DIGITS).split('').join('[\\s().-]{0,2}'));
+const hasCvPhone = (text) => CV_PHONE_PATTERN?.test(text) ?? false;
+
+const inCvDir = (rel) => rel.startsWith('dist/cv/');
+
+/** The phone rule (see the header) for one file's text. */
+const phoneFailures = (rel, text) => {
+  if (inCvDir(rel)) {
+    return containsPhone(text) && !CV_PHONE_IS_OWNERS
+      ? [`${rel}  [phone] the owner's phone number appears, but the build was not given it in CV_PHONE (D2)`]
+      : [];
+  }
+  return [
+    ...(containsPhone(text) ? [`${rel}  [phone] the owner's phone number appears outside the CVs (D2)`] : []),
+    ...(hasCvPhone(text) ? [`${rel}  [cv-phone-leak] the CV_PHONE number appears outside the CVs (D2)`] : []),
+  ];
+};
+
 async function* walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
@@ -102,7 +151,7 @@ for await (const file of walk(DIST)) {
       failures.push(`${rel}  [${rule.id}] …${text.slice(at, match.index + 40).replace(/\s+/g, ' ')}…`);
     }
   }
-  if (containsPhone(text)) failures.push(`${rel}  [phone] the owner's phone number appears (D2)`);
+  failures.push(...phoneFailures(rel, text));
   for (const url of GATED_URLS) {
     if (text.includes(url)) failures.push(`${rel}  [gated-link] link not cleared for publication: ${url}`);
   }
@@ -149,6 +198,91 @@ for await (const file of walk(DIST)) {
   }
 }
 
+const owner = profile[0];
+if (CV_PHONE !== undefined) {
+  for (const slug of CV_SLUGS) {
+    const rel = `dist/cv/${slug}/index.html`;
+    const file = join(ROOT, rel);
+    if (existsSync(file) && !hasCvPhone(await readFile(file, 'utf8'))) {
+      failures.push(`${rel}  [cv-phone-missing] CV_PHONE is set, but the page does not show it`);
+    }
+  }
+}
+let pdfs = 0;
+for (const slug of CV_SLUGS) {
+  if (owner === undefined) break;
+  const rel = `dist/cv/${cvFileName(slug, owner.name.full, 'pdf')}`;
+  const file = join(ROOT, rel);
+  if (!existsSync(file)) {
+    failures.push(`${rel}  [cv-pdf-missing] run \`npm run build\` (it prints the CVs)`);
+    continue;
+  }
+  pdfs += 1;
+  const pdf = readPdf(await readFile(file));
+  const text = pdf.text.replace(/\s+/g, ' ');
+  if (pdf.pages === 0) failures.push(`${rel}  [cv-pdf-pages] no pages`);
+  if (pdf.images) failures.push(`${rel}  [cv-pdf-image] embeds an image: the CV must be text`);
+  // Descendant CIDFonts carry no ToUnicode; their Type0 parent does.
+  const textFonts = pdf.fonts.filter((font) => !/^CIDFontType[02]$/.test(font.subtype ?? ''));
+  if (textFonts.length === 0 || textFonts.some((font) => !font.hasToUnicode)) {
+    failures.push(`${rel}  [cv-pdf-font] a font has no ToUnicode map, so its text cannot be extracted`);
+  }
+  if (pdf.fonts.some((font) => font.subtype === 'Type3')) {
+    failures.push(`${rel}  [cv-pdf-type3] a font is embedded as Type 3 outlines (variable font?); ATS parsers read these poorly`);
+  }
+  if (!text.includes(owner.name.full)) failures.push(`${rel}  [cv-pdf-text] no extractable text with the owner's name`);
+  const scanned = `${text}\n${pdf.uris.join('\n')}\n${pdf.raw}`;
+  for (const rule of FORBIDDEN) {
+    if (rule.test.test(scanned)) failures.push(`${rel}  [${rule.id}] found in the PDF`);
+  }
+  failures.push(...phoneFailures(rel, `${text}\n${pdf.uris.join(' ')}`));
+  if (CV_PHONE !== undefined && !text.replace(/\D/g, '').includes(CV_PHONE.replace(/\D/g, '').slice(-PHONE_DIGITS))) {
+    failures.push(`${rel}  [cv-phone-missing] CV_PHONE is set, but the PDF does not show it`);
+  }
+  for (const url of GATED_URLS) {
+    if (scanned.includes(url) || pdf.uris.some((uri) => uri.startsWith(url))) {
+      failures.push(`${rel}  [gated-link] link not cleared for publication: ${url}`);
+    }
+  }
+}
+
+let docxs = 0;
+for (const slug of CV_SLUGS) {
+  if (owner === undefined) break;
+  const rel = `dist/cv/${cvFileName(slug, owner.name.full, 'docx')}`;
+  const file = join(ROOT, rel);
+  if (!existsSync(file)) {
+    failures.push(`${rel}  [cv-docx-missing] run \`npm run build\` (it writes the CVs)`);
+    continue;
+  }
+  let parts;
+  try {
+    parts = readZip(await readFile(file));
+  } catch (error) {
+    failures.push(`${rel}  [cv-docx-zip] not a valid DOCX: ${error.message}`);
+    continue;
+  }
+  const documentXml = parts.get('word/document.xml')?.toString('utf8');
+  if (documentXml === undefined) {
+    failures.push(`${rel}  [cv-docx-zip] no word/document.xml`);
+    continue;
+  }
+  docxs += 1;
+  const text = docxText(documentXml);
+  const scanned = [...parts.values()].map((part) => part.toString('utf8')).join('\n');
+  if (!text.includes(owner.name.full)) failures.push(`${rel}  [cv-docx-text] no text with the owner's name`);
+  for (const rule of FORBIDDEN) {
+    if (rule.test.test(scanned)) failures.push(`${rel}  [${rule.id}] found in the DOCX`);
+  }
+  failures.push(...phoneFailures(rel, scanned));
+  if (CV_PHONE !== undefined && !hasCvPhone(text)) {
+    failures.push(`${rel}  [cv-phone-missing] CV_PHONE is set, but the DOCX does not show it`);
+  }
+  for (const url of GATED_URLS) {
+    if (scanned.includes(url)) failures.push(`${rel}  [gated-link] link not cleared for publication: ${url}`);
+  }
+}
+
 if (pages === 0) failures.push('dist/ has no HTML pages: run `npm run build` first');
 for (const page of PLANNED_PAGES) {
   if (existsSync(join(DIST, page, 'index.html'))) {
@@ -166,5 +300,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-dist: OK (${pages} pages, ${textFiles} text files; CSP hashed, internal links resolve, no forbidden strings or gated links)`,
+  `check-dist: OK (${pages} pages, ${textFiles} text files, ${pdfs} CV PDFs, ${docxs} CV DOCX; CSP hashed, internal links resolve, no forbidden strings or gated links; phone ${
+    CV_PHONE === undefined ? 'absent (CV_PHONE unset)' : 'on the CVs only (CV_PHONE set)'
+  })`,
 );
