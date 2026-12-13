@@ -114,13 +114,19 @@ for (const slug of DOMAIN_SLUGS) {
       assert.deepEqual(rendered, expected);
     });
 
-    it('leaves out roles that have no dates (RCMED Technical Assistant II, Metrotech)', async () => {
+    it('leaves out roles that have no dates (Metrotech)', async () => {
       const { text } = await load(slug);
       assert.ok(!text.includes('Metrotech'));
+    });
+
+    it('shows every dated role tagged with this domain', async () => {
+      const { text } = await load(slug);
       const rcmedRole = experience.find((e) => e.id === 'tup-rcmed-technical-assistant');
-      const firstBullet = rcmedRole && Array.isArray(rcmedRole.bullets) ? rcmedRole.bullets[0] : undefined;
+      assert.ok(rcmedRole);
+      if (!(rcmedRole.domains as readonly string[]).includes(slug)) return;
+      const firstBullet = Array.isArray(rcmedRole.bullets) ? rcmedRole.bullets[0] : undefined;
       assert.ok(firstBullet);
-      assert.ok(!text.includes(firstBullet));
+      assert.ok(text.includes(firstBullet), 'RCMED Technical Assistant II role missing');
     });
 
     it('labels a credential type only where the content layer states one', async () => {

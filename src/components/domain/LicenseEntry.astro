@@ -7,8 +7,8 @@
  * /security's facets. A fact that is not stored renders nothing.
  *
  * `issued` on the PRC license is the board-exam year (content/credentials.ts),
- * and `place` and `rating` are that exam's (spec Section 3: "Board passed
- * 2018, rating 83.12, Manila"), so they are labelled as the board exam.
+ * and `place` is that exam's (spec Section 3), so they are labelled as the
+ * board exam. The rating is not rendered, at the owner's request.
  */
 import { formatPartialDate, toDatetimeAttr } from '@/lib/dates';
 import { CREDENTIAL_TYPE_LABELS } from '@/lib/select';
@@ -31,7 +31,7 @@ const headingId = `credential-${credential.id}`;
 const facts: { label: string; value: string | undefined; datetime?: string | undefined }[] = [
   { label: 'License no.', value: credential.licenseNo },
   { label: 'Board exam', value: [examYear, credential.place].filter(Boolean).join(', ') || undefined },
-  { label: 'Rating', value: credential.rating === undefined ? undefined : String(credential.rating) },
+  // The board rating stays in the data but is not shown (Chad, 2026-12-13).
   {
     label: 'Valid until',
     value: credential.validUntil && formatPartialDate(credential.validUntil),

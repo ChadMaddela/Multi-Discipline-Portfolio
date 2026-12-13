@@ -98,14 +98,9 @@ export const experience = [
     org: 'TUP Manila',
     unit: 'RCMED Project',
     periods: [
-      {
-        start: todo('RCMED Technical Assistant II start date'),
-        end: todo('RCMED Technical Assistant II end date, or present'),
-      },
+      // Chad, 2026-12-13.
+      { start: '2025-09', end: '2026-11' },
     ],
-    // No date is derivable from any source, so the anchor is unknown too.
-    // Until resolved this entry has no sort key and stays out of timelines.
-    sortAnchor: todo('RCMED dates unknown: needed to place this role in the timeline'),
     domains: ['research', 'development', 'engineering'],
     bullets: [
       'Developed the Road Condition Monitoring and Evaluation Dashboard (RCMED) for the Department of Public Works and Highways, a full-stack web application that maps AI-detected road damage across the national road network to support maintenance prioritization.',
