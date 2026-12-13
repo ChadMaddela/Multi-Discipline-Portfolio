@@ -1,0 +1,212 @@
+/**
+ * Guards on the four CVs (src/lib/cv.ts): the built pages dist/cv/<slug>/,
+ * their PDFs, and the hub cards that offer them. Like the domain-page
+ * guards, the CVs may only restate the content layer.
+ */
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { describe, it } from 'node:test';
+
+import { credentials } from '../src/content/credentials.ts';
+import { education } from '../src/content/education.ts';
+import { experience } from '../src/content/experience.ts';
+import { profile } from '../src/content/profile.ts';
+import { projects } from '../src/content/projects.ts';
+import { research } from '../src/content/research.ts';
+import { teaching } from '../src/content/teaching.ts';
+import { CV_FOR_DOMAIN, CV_SLUGS, CV_SPECS, cvFileName, selectCvRoles, type CvSlug } from '../src/lib/cv.ts';
+import { DOMAIN_SLUGS, type DomainSlug } from '../src/lib/domains.ts';
+import { readPdf } from '../scripts/lib/pdf.mjs';
+import { assertSharedGuards, decode, dist, h1s, loadPage, skip } from './dist-helpers.ts';
+
+const owner = profile[0];
+assert.ok(owner);
+const route = (slug: CvSlug) => `cv/${slug}`;
+const pdfName = (slug: CvSlug) => cvFileName(slug, owner.name.plain);
+const intentLabel = (domain: DomainSlug) =>
+  Array.isArray(owner.intents) ? owner.intents.find((intent) => intent.domain === domain)?.label : undefined;
+const gatedUrls = projects.flatMap((p) =>
+  Array.isArray(p.links) ? p.links.filter((l) => l.clearance?.status !== 'cleared').map((l) => l.url) : [],
+);
+const bulletsOf = (domains: readonly DomainSlug[], exclude: readonly string[] = []) =>
+  selectCvRoles(experience, domains, exclude).flatMap((role) => (Array.isArray(role.bullets) ? role.bullets : []));
+const flat = (text: string) => text.replace(/\s+/g, ' ');
+
+describe('CV content inputs', () => {
+  it('lists IT skills only from cleared project stacks and the security facets', () => {
+    const known = new Set([
+      ...projects.flatMap((p) => (p.clearance?.status === 'cleared' ? (p.stack ?? []) : [])),
+      ...experience.flatMap((e) => (e.facets ?? []).flatMap((f) => [...f.terms, ...(f.ownerTerms ?? [])])),
+    ]);
+    const itLines = (owner.skills ?? []).filter((line) => (line.cvs as readonly string[]).includes('it'));
+    assert.ok(itLines.length > 0);
+    for (const item of itLines.flatMap((line) => line.items)) assert.ok(known.has(item), `IT skill not in the content layer: ${item}`);
+  });
+
+  it('maps every domain to a CV, security and development to the IT CV', () => {
+    assert.deepEqual(Object.keys(CV_FOR_DOMAIN).sort(), [...DOMAIN_SLUGS].sort());
+    assert.equal(CV_FOR_DOMAIN.security, 'it');
+    assert.equal(CV_FOR_DOMAIN.development, 'it');
+    assert.equal(pdfName('it'), 'chad-maddela-it-cv.pdf');
+  });
+
+  it('stores no high school', () => {
+    for (const entry of education) assert.doesNotMatch(`${entry.degree} ${entry.institution}`, /high school/i);
+  });
+});
+
+for (const slug of CV_SLUGS) {
+  const spec = CV_SPECS[slug];
+
+  describe(`/cv/${slug}/`, { skip }, () => {
+    it('is the CV page: noindex, the name (Engr. only on engineering and teaching), the hub title line', async () => {
+      const { html, main } = await loadPage(route(slug));
+      assert.match(html, /<meta name="robots" content="noindex, follow"/);
+      assert.equal([...html.matchAll(/<header\b/g)].length, 1, 'only the CV header, no site header');
+      assert.match(html, /<header class="cv-header"/);
+      const name = `${spec.formal ? `${owner.name.honorific} ` : ''}${owner.name.plain}`;
+      assert.deepEqual(h1s(html), [name]);
+      const headline = spec.domains.map(intentLabel).join(' · ');
+      assert.ok(decode(main).includes(headline), `title line "${headline}"`);
+    });
+
+    it('has its sections in order', async () => {
+      const { main } = await loadPage(route(slug));
+      const ids = [...main.matchAll(/data-cv-section="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(ids, [...spec.sections]);
+    });
+
+    it('passes the shared guards: no todo, no work address, no phone link, no gated link, no images', async () => {
+      const { html, main } = await loadPage(route(slug));
+      assertSharedGuards(html);
+      for (const url of gatedUrls) assert.ok(!html.includes(url), `gated link: ${url}`);
+      assert.doesNotMatch(main, /<img\b|<picture\b|<video\b/);
+    });
+
+    it('shows the email, GitHub, LinkedIn and site, and links the PDF', async () => {
+      const { html, text } = await loadPage(route(slug));
+      assert.ok(text.includes(owner.email));
+      for (const social of owner.socials) assert.match(html, new RegExp(`href="${social.url}"`));
+      assert.match(html, new RegExp(`href="/cv/${pdfName(slug)}"[^>]*download`));
+    });
+
+    it('hides the PRC board rating and the license validity, and shows the license number', async () => {
+      const { text } = await loadPage(route(slug));
+      const prc = credentials.find((c) => c.id === 'prc-civil-engineer');
+      assert.ok(prc && 'rating' in prc);
+      assert.ok(!text.includes(String(prc.rating)));
+      assert.doesNotMatch(text, /Oct 2027|2027-10-24|valid until/i);
+      if (spec.sections.includes('licensure')) assert.ok(text.includes(`PRC License No. ${prc.licenseNo}`));
+    });
+
+    it('renders only the bullets of its full roles, verbatim and in order', async () => {
+      const { main } = await loadPage(route(slug));
+      const rendered = [...main.matchAll(/<li data-bullet[^>]*>([\s\S]*?)<\/li>/g)].map((m) => decode(m[1] ?? ''));
+      const expected = {
+        engineering: bulletsOf(['engineering']),
+        teaching: bulletsOf(['teaching']),
+        research: bulletsOf(['research']),
+        it: [
+          ...bulletsOf(['security']),
+          ...bulletsOf(['development'], selectCvRoles(experience, ['security']).map((role) => role.id)),
+        ],
+      }[slug];
+      assert.deepEqual(rendered, expected);
+    });
+
+    it('shows the location of every role and school it lists in full', async () => {
+      const { main } = await loadPage(route(slug));
+      const text = decode(main);
+      for (const entry of education) if (entry.location) assert.ok(text.includes(entry.location));
+      const full = selectCvRoles(experience, spec.domains);
+      assert.ok(full.length > 0);
+      for (const role of full) if (role.location) assert.ok(text.includes(role.location), `${role.id} location`);
+      assert.doesNotMatch(text, /high school/i);
+    });
+
+    it('sets the owner’s author name in bold exactly once per publication', async () => {
+      const { main } = await loadPage(route(slug));
+      const items = [...main.matchAll(/<li data-publication[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1] ?? '');
+      const expected = spec.sections.includes('publications')
+        ? research.flatMap((r) => (r.listable.status === 'cleared' && Array.isArray(r.publications) ? r.publications : []))
+        : [];
+      assert.equal(items.length, expected.length);
+      for (const item of items) {
+        const bold = [...item.matchAll(/<strong>([\s\S]*?)<\/strong>/g)].map((m) => decode(m[1] ?? ''));
+        assert.deepEqual(bold, [owner.authorName]);
+      }
+    });
+
+    it('never calls a Skillsoft course a certification', async () => {
+      const { main } = await loadPage(route(slug));
+      const rows = [...main.matchAll(/<li data-issuer="Skillsoft"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => decode(m[1] ?? ''));
+      if (slug === 'it') {
+        assert.ok(rows.length > 0, 'no Skillsoft rows on the IT CV');
+        assert.doesNotMatch(decode(main), /Certified|Certification/);
+      }
+      for (const row of rows) assert.doesNotMatch(row, /Certified|Certification/);
+    });
+
+    it('lists only cleared projects and cleared links (IT)', async () => {
+      if (slug !== 'it') return;
+      const { main } = await loadPage(route(slug));
+      const text = decode(main);
+      for (const project of projects.filter((p) => p.domains.includes('development'))) {
+        const shown = text.includes(project.shortTitle);
+        assert.equal(shown, project.clearance?.status === 'cleared', project.id);
+      }
+      const external = [...main.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
+      for (const url of external) assert.ok(!gatedUrls.includes(url ?? ''), `gated: ${url}`);
+    });
+
+    it('lists the courses with their codes (teaching)', async () => {
+      if (slug !== 'teaching') return;
+      const { main } = await loadPage(route(slug));
+      const rendered = [...main.matchAll(/<li data-course[^>]*>([\s\S]*?)<\/li>/g)].map((m) => decode(m[1] ?? ''));
+      assert.deepEqual(
+        rendered,
+        teaching.map((course) => ('codes' in course ? `${course.codes.join(' / ')}: ${course.course}` : course.course)),
+      );
+      assert.ok(decode(main).includes('AY 2025–2026'));
+      assert.doesNotMatch(decode(main), /PHYSENG/);
+    });
+
+    it('ends with languages and references', async () => {
+      const { main } = await loadPage(route(slug));
+      const text = flat(decode(main));
+      assert.ok(owner.languages && text.includes(owner.languages.join(', ')));
+      assert.ok(owner.references && text.includes(owner.references));
+      assert.equal(spec.sections.at(-1), 'additional');
+    });
+
+    it('has a text PDF of at most two pages', async () => {
+      const file = new URL(`cv/${pdfName(slug)}`, dist);
+      assert.ok(existsSync(file), `missing ${pdfName(slug)}`);
+      const pdf = readPdf(await readFile(file));
+      assert.ok(pdf.pages >= 1 && pdf.pages <= 2, `${pdf.pages} pages`);
+      assert.equal(pdf.images, false);
+      const text = flat(pdf.text);
+      assert.ok(text.includes(owner.name.plain));
+      assert.ok(text.includes(owner.email));
+      for (const url of gatedUrls) assert.ok(!pdf.uris.includes(url), `gated link in PDF: ${url}`);
+    });
+  });
+}
+
+describe('hub CV links', { skip }, () => {
+  it('gives each domain card Preview and PDF links to its CV, outside the card link', async () => {
+    const html = await readFile(new URL('index.html', dist), 'utf8');
+    for (const domain of DOMAIN_SLUGS) {
+      const card = new RegExp(`<li[^>]*data-domain-card="${domain}"[\\s\\S]*?</li>`).exec(html)?.[0];
+      assert.ok(card, `no card for ${domain}`);
+      const cv = CV_FOR_DOMAIN[domain];
+      const links = [...card.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(links, [`/${domain}/`, `/cv/${cv}/`, `/cv/${pdfName(cv)}`]);
+      // No link nested in another: each <a> closes before the next opens.
+      assert.doesNotMatch(card, /<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
+      assert.match(card, new RegExp(`download="${pdfName(cv)}"`));
+      assert.ok(decode(card).includes(CV_SPECS[cv].label));
+    }
+  });
+});

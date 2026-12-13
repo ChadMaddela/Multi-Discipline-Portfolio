@@ -213,6 +213,22 @@ export const credentials = [
     issued: '2024-12',
     hours: 16,
   },
+  // Two seminars on Chad's CV ("Seminars and Trainings"), titles verbatim,
+  // added 2026-12-13. No issuer on the CV.
+  {
+    id: 'excel-excellence',
+    title: 'Excel Excellence - Microsoft Essentials',
+    credentialType: 'training',
+    group: 'professional',
+    issued: '2024-06',
+  },
+  {
+    id: 'word-for-work',
+    title: 'Word for Work - Microsoft Essentials',
+    credentialType: 'training',
+    group: 'professional',
+    issued: '2024-06',
+  },
   {
     id: 'dealing-with-clients',
     title: 'Dealing with Clients',

@@ -29,8 +29,11 @@ jobs:
 
       - run: npm ci
 
-      # astro check, build, dist gate (CSP + forbidden strings), tests,
-      # token lint, contrast.
+      # astro check, build (site, then the CV PDFs printed by headless
+      # Chrome, preinstalled on the Ubuntu runner), dist gate (CSP, forbidden
+      # strings, CV PDFs), tests, token lint, contrast.
       - run: npm run verify
+        env:
+          CHROME_PATH: google-chrome
 
       - run: npm audit --audit-level=high

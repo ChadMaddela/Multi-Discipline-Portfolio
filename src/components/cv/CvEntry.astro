@@ -1,0 +1,35 @@
+---
+/**
+ * A Harvard entry: what and where on the left, location and dates on the
+ * right.
+ *   heading      bold (organisation, institution, project)   location
+ *   subheading   italic (title, degree, role)                dates
+ * Anything not stored is omitted; the body (bullets, a line of text) follows.
+ */
+interface Props {
+  heading: string;
+  headingRight?: string | undefined;
+  subheading?: string | undefined;
+  subheadingRight?: string | undefined;
+}
+
+const { heading, headingRight, subheading, subheadingRight } = Astro.props;
+---
+
+<div class="cv-entry">
+  <div class="cv-entry-head">
+    <div class="cv-row">
+      <h3 class="cv-strong">{heading}</h3>
+      {headingRight && <span class="cv-right">{headingRight}</span>}
+    </div>
+    {
+      (subheading || subheadingRight) && (
+        <div class="cv-row">
+          <p class="cv-em">{subheading}</p>
+          {subheadingRight && <span class="cv-right">{subheadingRight}</span>}
+        </div>
+      )
+    }
+  </div>
+  <slot />
+</div>

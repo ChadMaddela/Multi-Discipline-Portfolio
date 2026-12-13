@@ -2,18 +2,33 @@
 /**
  * The five domains as a numbered index, in `order` (direction A, D4).
  * Descriptions show only once every domain has one, so no card outranks
- * another (spec Section 2).
+ * another (spec Section 2). Each card offers its CV (src/lib/cv.ts):
+ * security and development share the IT CV.
  */
-import { getDomains } from '@/lib/collections';
+import { getDomains, getProfile } from '@/lib/collections';
+import { CV_FOR_DOMAIN, CV_SPECS, cvFileName } from '@/lib/cv';
 import { isTodo } from '@/lib/todo';
+import { href } from '@/lib/url';
 import DomainCard from './DomainCard.astro';
 
-const domains = await getDomains();
+const [domains, profile] = await Promise.all([getDomains(), getProfile()]);
 const showDescriptions = domains.every((domain) => !isTodo(domain.description));
+const cvFor = (domain: (typeof domains)[number]) => {
+  const spec = CV_SPECS[CV_FOR_DOMAIN[domain.id]];
+  const fileName = cvFileName(spec.slug, profile.name.plain);
+  return {
+    label: spec.label,
+    preview: href(`/cv/${spec.slug}`),
+    pdf: href(`/cv/${fileName}`),
+    fileName,
+  };
+};
 ---
 
 <nav aria-label="Domains">
   <ol class="border-b border-rule lg:grid lg:grid-cols-5 lg:border-b-0">
-    {domains.map((domain, index) => <DomainCard domain={domain} first={index === 0} showDescription={showDescriptions} />)}
+    {domains.map((domain, index) => (
+      <DomainCard domain={domain} first={index === 0} showDescription={showDescriptions} cv={cvFor(domain)} />
+    ))}
   </ol>
 </nav>

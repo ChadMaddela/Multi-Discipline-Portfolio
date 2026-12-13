@@ -9,6 +9,8 @@ export const experience = [
     id: 'accenture-security-msa',
     title: 'Security Managed Services Associate',
     org: 'Accenture',
+    // Office city from Chad, 2026-12-13.
+    location: 'Mandaluyong City',
     periods: [{ start: '2026-03', end: 'present' }],
     domains: ['security'],
     bullets: [
@@ -49,6 +51,8 @@ export const experience = [
     id: 'accenture-atas',
     title: 'Technology Analyst School (ATAS)',
     org: 'Accenture',
+    // Office city from Chad, 2026-12-13.
+    location: 'Mandaluyong City',
     designation: 'Trainee / Team Member',
     employmentType: 'trainee',
     periods: [{ start: '2026-02', end: '2026-03' }],
@@ -62,6 +66,8 @@ export const experience = [
     title: 'Part-Time Instructor',
     org: 'TUP Manila',
     unit: 'College of Science, Physics Department',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Manila',
     employmentType: 'part-time',
     periods: [
       { start: '2025-10', end: '2025-12' },
@@ -82,6 +88,8 @@ export const experience = [
     id: 'accenture-reinvention-bootcamp',
     title: 'Reinvention Full Stack Bootcamp',
     org: 'Accenture',
+    // Office city from Chad, 2026-12-13.
+    location: 'Mandaluyong City',
     designation: 'Trainee',
     employmentType: 'trainee',
     periods: [{ start: '2025-09', end: '2026-01' }],
@@ -96,6 +104,8 @@ export const experience = [
     title: 'Technical Assistant II',
     org: 'TUP Manila',
     unit: 'RCMED Project',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Manila',
     periods: [
       // Chad, 2026-12-13.
       { start: '2025-09', end: '2026-11' },
@@ -116,6 +126,8 @@ export const experience = [
     id: 'ayala-land',
     title: 'Project Officer',
     org: 'Ayala Land Inc.',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Makati City',
     // The CV (written while in the role) says "January 2025 - Present";
     // spec Section 3 gives the end as September 2025.
     periods: [{ start: '2025-01', end: '2025-09' }],
@@ -137,6 +149,8 @@ export const experience = [
     id: 'ortigas-land',
     title: 'Project Officer',
     org: 'Ortigas Land Corporation',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Pasig City',
     periods: [{ start: '2023-04', end: '2024-06' }],
     dateSources: [{ source: 'CV', value: 'April 2023-June 2024' }],
     domains: ['engineering'],
@@ -159,6 +173,8 @@ export const experience = [
     id: 'smdc-project-engineer',
     title: 'Project Engineer',
     org: 'SM Development Corporation',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Pasay City',
     // CV and PDS agree on September 2022; the CV gives the end.
     periods: [{ start: '2022-09', end: '2023-04' }],
     dateSources: [
@@ -179,6 +195,8 @@ export const experience = [
     id: 'smdc-qa-engineer',
     title: 'Quality Assurance Engineer',
     org: 'SM Development Corporation',
+    // City from Chad, 2026-12-13 (CV right-hand column).
+    location: 'Pasay City',
     // Sources disagree on the months (start Jun vs Aug 2018, end Aug vs Sept
     // 2022) but all agree on the years, so the range is shown at year precision.
     periods: [{ start: '2018', end: '2022' }],

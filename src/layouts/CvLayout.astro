@@ -1,0 +1,48 @@
+---
+/**
+ * A CV page (/cv/<slug>/): no site header, footer or theme script, just the
+ * sheet. On screen a toolbar above the sheet offers the PDF and the way back
+ * to the site; print hides it, and scripts/build-cv.mjs prints this page to
+ * the PDF. noindex: the CVs restate the domain pages.
+ *
+ * The stylesheet is external (CSP: no inline styles). The two Newsreader
+ * faces the sheet uses are preloaded so the print waits for no font swap.
+ */
+import '@/styles/cv.css';
+import newsreaderItalic from '@/assets/fonts/newsreader-latin-standard-italic.woff2?url';
+import newsreaderRoman from '@/assets/fonts/newsreader-latin-standard-normal.woff2?url';
+import { href } from '@/lib/url';
+
+interface Props {
+  title: string;
+  /** Base-aware path of this CV's PDF. */
+  pdfHref: string;
+  pdfFileName: string;
+}
+
+const { title, pdfHref, pdfFileName } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="preload" href={newsreaderRoman} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={newsreaderItalic} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <nav class="cv-toolbar" aria-label="CV">
+      <a href={href('/')}>Back to the site</a>
+      <a href={pdfHref} download={pdfFileName} type="application/pdf">Download PDF</a>
+    </nav>
+    <main class="cv-sheet">
+      <slot />
+    </main>
+  </body>
+</html>

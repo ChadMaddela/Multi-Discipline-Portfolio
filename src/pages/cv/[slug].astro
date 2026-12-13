@@ -1,0 +1,415 @@
+---
+/**
+ * /cv/<slug>/: one of the four CVs (src/lib/cv.ts), printed to a PDF of the
+ * same content by scripts/build-cv.mjs. One Harvard layout; the CV's spec
+ * sets only the section order and which roles are given in full.
+ *
+ * Everything comes from the content layer through the same gates as the
+ * site: todo() values render nothing, only cleared projects, links and
+ * research appear, the PRC rating and validity are not shown, and there is
+ * no phone number or work address. A section with nothing to show is left
+ * out, heading and all. No summary line (owner, 2026-12-13).
+ */
+import CvEntry from '@/components/cv/CvEntry.astro';
+import CvPublications from '@/components/cv/CvPublications.astro';
+import CvRole from '@/components/cv/CvRole.astro';
+import CvSection from '@/components/cv/CvSection.astro';
+import CvLayout from '@/layouts/CvLayout.astro';
+import {
+  getAllExperience,
+  getCredentialGroup,
+  getDomainCourses,
+  getDomainProjects,
+  getEducation,
+  getListedResearch,
+  getProfile,
+  getProjectsInContentOrder,
+} from '@/lib/collections';
+import { CV_SLUGS, CV_SPECS, cvFileName, selectCvRoles, toMonth, type CvSectionId, type CvSlug } from '@/lib/cv';
+import { formatPartialDate, formatPeriods } from '@/lib/dates';
+import { displayName } from '@/lib/display-name';
+import { isCleared, isPublishable } from '@/lib/publish';
+import { CREDENTIAL_TYPE_LABELS } from '@/lib/select';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+import type { CredentialEntry } from '@/schemas/credentials';
+import type { ExperienceEntry } from '@/schemas/experience';
+
+export function getStaticPaths() {
+  return CV_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as CvSlug;
+const spec = CV_SPECS[slug];
+
+const [profile, roles, allProjects, research, education, engineering, security, development, professional, courses, devProjects] =
+  await Promise.all([
+    getProfile(),
+    getAllExperience(),
+    getProjectsInContentOrder(),
+    getListedResearch(),
+    getEducation(),
+    getCredentialGroup('engineering'),
+    getCredentialGroup('security'),
+    getCredentialGroup('development'),
+    getCredentialGroup('professional'),
+    getDomainCourses('teaching'),
+    getDomainProjects('development'),
+  ]);
+
+/* ---- Header -------------------------------------------------------------- */
+
+const name = displayName(profile.name, { formal: spec.formal });
+const intents = resolved(profile.intents) ?? [];
+const headline = spec.domains
+  .map((domain) => intents.find((intent) => intent.domain === domain)?.label)
+  .filter(Boolean)
+  .join(' · ');
+const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site);
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const contact = [
+  { text: profile.location },
+  { text: profile.email, href: `mailto:${profile.email}` },
+  ...profile.socials.map((social) => ({ text: bare(social.url), href: social.url })),
+  { text: bare(siteUrl.href), href: siteUrl.href },
+];
+
+/* ---- Shared helpers ------------------------------------------------------ */
+
+const month = (value: string) => formatPartialDate(toMonth(value));
+const issuedText = (credential: CredentialEntry) => {
+  const issued = resolved(credential.issued);
+  if (issued === undefined) return undefined;
+  if (typeof issued === 'string') return month(issued);
+  const start = resolved(issued.start);
+  const end = resolved(issued.end);
+  return start && end ? `${month(start)} – ${month(end)}` : undefined;
+};
+const credentialLine = (credential: CredentialEntry) =>
+  [
+    credential.title,
+    resolved(credential.issuer),
+    credential.hours === undefined ? undefined : `${credential.hours} hours`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+const projectsOf = (role: ExperienceEntry) =>
+  allProjects
+    .filter((project) => project.relatedExperience === role.id && isPublishable(project))
+    .map((project) => project.shortTitle);
+
+/* ---- Section data ---------------------------------------------------------- */
+
+const licenses = engineering.filter((credential) => resolved(credential.credentialType) === 'license');
+const licenseRows = licenses.map((credential) => {
+  const type = resolved(credential.credentialType);
+  const issued = resolved(credential.issued);
+  return {
+    title: credential.title,
+    // "PRC License No. 0161021", as on /engineering. Rating and validity stay hidden.
+    line: [resolved(credential.issuer), type && `${CREDENTIAL_TYPE_LABELS[type]} No. ${credential.licenseNo}`]
+      .filter(Boolean)
+      .join(' '),
+    year: typeof issued === 'string' ? formatPartialDate(issued.slice(0, 4)) : undefined,
+  };
+});
+
+const isFull = (domain: 'teaching' | 'research') => spec.domains.includes(domain);
+const teachingRoles = selectCvRoles(roles, ['teaching']);
+const researchRoles = selectCvRoles(roles, ['research']);
+const engineeringRoles = selectCvRoles(roles, ['engineering']);
+const securityRoles = selectCvRoles(roles, ['security']);
+const developmentRoles = selectCvRoles(roles, ['development'], securityRoles.map((role) => role.id));
+
+/** Roles given a line of their own elsewhere on this CV; "Other experience" lists the rest. */
+const shownElsewhere = [
+  ...(spec.sections.includes('teaching-experience') ? teachingRoles : []),
+  ...(spec.sections.includes('research-experience') ? researchRoles : []),
+].map((role) => role.id);
+const otherRoles = selectCvRoles(roles, 'all', shownElsewhere);
+
+const courseGroups = [...new Set(courses.map((course) => `${course.institution}, ${course.unit}`))].map((place) => {
+  const inGroup = courses.filter((course) => `${course.institution}, ${course.unit}` === place);
+  const years = [...new Set(inGroup.flatMap((course) => course.academicYear ?? []))];
+  return { place, years: years.join('; '), courses: inGroup };
+});
+const courseNames = courses.map((course) => course.course);
+
+const publications = research.flatMap((entry) => resolved(entry.publications) ?? []);
+const STATUS_LABELS = { proposal: 'Proposal', active: 'Active', completed: 'Completed' } as const;
+
+const skills = (profile.skills ?? []).filter((line) => line.cvs.includes(slug));
+
+/** Security courses, grouped by series ("CEH v13") in content order; a course outside a series stands alone. */
+const securityGroups = security.reduce<{ series: string | undefined; items: CredentialEntry[] }[]>((groups, credential) => {
+  const group = credential.series === undefined ? undefined : groups.find((g) => g.series === credential.series);
+  if (group) group.items.push(credential);
+  else groups.push({ series: credential.series, items: [credential] });
+  return groups;
+}, []);
+const groupDates = (items: readonly CredentialEntry[]) => {
+  const months = [
+    ...new Set(
+      items.flatMap((item) => {
+        const issued = resolved(item.issued);
+        return typeof issued === 'string' ? [toMonth(issued)] : [];
+      }),
+    ),
+  ].sort();
+  const first = months[0];
+  const last = months.at(-1);
+  if (first === undefined || last === undefined) return undefined;
+  return first === last ? formatPartialDate(first) : `${formatPartialDate(first)} – ${formatPartialDate(last)}`;
+};
+/** Development training, minus programmes already listed as roles (Accenture's trainee roles). */
+const traineeOrgs = roles.filter((role) => role.employmentType === 'trainee').map((role) => role.org);
+const developmentTraining = development.filter((credential) => {
+  const issuer = resolved(credential.issuer);
+  return issuer === undefined || !traineeOrgs.includes(issuer);
+});
+
+const certifications = engineering.filter((credential) => resolved(credential.credentialType) !== 'license');
+const seminars = professional.filter((credential) => resolved(credential.credentialType) === 'training');
+
+const projectRows = devProjects.map((project) => ({
+  project,
+  links: (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance)),
+}));
+
+const additional = [
+  { label: 'Languages', value: profile.languages?.join(', ') },
+  { label: 'References', value: profile.references },
+].filter((row) => row.value);
+
+/** Whether a section has anything to show; empty sections are left out. */
+const HAS: Record<CvSectionId, boolean> = {
+  licensure: licenseRows.length > 0,
+  education: education.length > 0,
+  'professional-experience': engineeringRoles.length > 0,
+  'teaching-experience': teachingRoles.length > 0,
+  'courses-taught': courses.length > 0,
+  'research-experience': researchRoles.length > 0,
+  'research-projects': research.length > 0,
+  publications: publications.length > 0,
+  'security-experience': securityRoles.length > 0,
+  'development-experience': developmentRoles.length > 0,
+  projects: projectRows.length > 0,
+  'technical-skills': skills.length > 0,
+  training: security.length + developmentTraining.length > 0,
+  certifications: certifications.length > 0,
+  seminars: seminars.length > 0,
+  'other-experience': otherRoles.length > 0,
+  additional: additional.length > 0,
+};
+const sections = spec.sections.filter((id) => HAS[id]);
+
+const pdfFileName = cvFileName(slug, profile.name.plain);
+---
+
+<CvLayout title={`${spec.label} · ${displayName(profile.name, { formal: false })}`} pdfHref={href(`/cv/${pdfFileName}`)} pdfFileName={pdfFileName}>
+  <article data-cv={slug}>
+    <header class="cv-header">
+      <h1 class="cv-name">{name}</h1>
+      {headline && <p class="cv-headline">{headline}</p>}
+      <ul class="cv-contact" aria-label="Contact">
+        {contact.map((item) => <li>{item.href ? <a href={item.href}>{item.text}</a> : item.text}</li>)}
+      </ul>
+    </header>
+
+    {
+      sections.map((id) => (
+        <CvSection id={id}>
+          {id === 'licensure' &&
+            licenseRows.map((row) => <CvEntry heading={row.title} headingRight={row.year} subheading={row.line} />)}
+
+          {id === 'education' &&
+            education.map((entry) => (
+              <CvEntry
+                heading={entry.institution}
+                headingRight={entry.location}
+                subheading={entry.degree}
+                subheadingRight={
+                  entry.start ? `${formatPartialDate(entry.start)} – ${formatPartialDate(entry.year)}` : formatPartialDate(entry.year)
+                }
+              />
+            ))}
+
+          {id === 'professional-experience' && engineeringRoles.map((role) => <CvRole role={role} projects={projectsOf(role)} />)}
+
+          {id === 'teaching-experience' &&
+            (isFull('teaching') ? (
+              teachingRoles.map((role) => <CvRole role={role} />)
+            ) : (
+              <ul class="cv-list">
+                {teachingRoles.map((role) => (
+                  <li>
+                    <div class="cv-row">
+                      <span>
+                        <span class="cv-em">{resolved(role.title)}</span>, {[role.org, role.unit].filter(Boolean).join(', ')}
+                      </span>
+                      <span class="cv-right">{formatPeriods(role)}</span>
+                    </div>
+                    {courseNames.length > 0 && (
+                      <p class="cv-text">
+                        <span class="cv-strong">Courses:</span> {courseNames.join('; ')}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ))}
+
+          {id === 'courses-taught' &&
+            courseGroups.map((group) => (
+              <CvEntry heading={group.place} headingRight={group.years || undefined}>
+                <ul class="cv-bullets">
+                  {group.courses.map((course) => (
+                    <li data-course>{course.codes ? `${course.codes.join(' / ')}: ${course.course}` : course.course}</li>
+                  ))}
+                </ul>
+              </CvEntry>
+            ))}
+
+          {id === 'research-experience' && researchRoles.map((role) => <CvRole role={role} />)}
+
+          {id === 'research-projects' &&
+            research.map((entry) => {
+              const status = resolved(entry.status);
+              const description = resolved(entry.description);
+              return (
+                <CvEntry heading={entry.title} headingRight={status && STATUS_LABELS[status]} subheading={resolved(entry.role)}>
+                  {description && <p class="cv-text">{description}</p>}
+                </CvEntry>
+              );
+            })}
+
+          {id === 'publications' && <CvPublications publications={publications} authorName={profile.authorName} />}
+
+          {id === 'security-experience' && securityRoles.map((role) => <CvRole role={role} />)}
+
+          {id === 'development-experience' && developmentRoles.map((role) => <CvRole role={role} />)}
+
+          {id === 'projects' &&
+            projectRows.map(({ project, links }) => (
+              <CvEntry heading={project.shortTitle} headingRight={project.organization}>
+                {project.summary && <p class="cv-text">{project.summary}</p>}
+                {project.stack && (
+                  <p class="cv-text">
+                    <span class="cv-strong">Stack:</span> {project.stack.join(', ')}
+                  </p>
+                )}
+                {links.length > 0 && (
+                  <ul class="cv-text cv-inline-list">
+                    {links.map((link) => (
+                      <li>
+                        {link.label}: <a href={link.url}>{bare(link.url)}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CvEntry>
+            ))}
+
+          {id === 'technical-skills' && (
+            <dl class="cv-skills">
+              {skills.map((line) => (
+                <div>
+                  <dt>{line.label}</dt>
+                  <dd>{line.items.join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {id === 'training' && (
+            <ul class="cv-list">
+              {securityGroups.map((group) => {
+                const issuer = resolved(group.items[0]?.issuer);
+                return group.series ? (
+                  <li data-issuer={issuer}>
+                    <div class="cv-row">
+                      <span>
+                        <span class="cv-strong">{group.series}</span> {issuer ? `courses, ${issuer}` : 'courses'}
+                      </span>
+                      <span class="cv-right">{groupDates(group.items)}</span>
+                    </div>
+                    <ul class="cv-inline-list">
+                      {group.items.map((item) => (
+                        <li>{item.title.slice(`${group.series}: `.length)}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  group.items.map((item) => (
+                    <li data-issuer={resolved(item.issuer)}>
+                      <div class="cv-row">
+                        <span>{credentialLine(item)}</span>
+                        <span class="cv-right">{issuedText(item)}</span>
+                      </div>
+                    </li>
+                  ))
+                );
+              })}
+              {developmentTraining.map((item) => (
+                <li data-issuer={resolved(item.issuer)}>
+                  <div class="cv-row">
+                    <span>{credentialLine(item)}</span>
+                    <span class="cv-right">{issuedText(item)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {id === 'seminars' && (
+            <ul class="cv-text cv-inline-list">
+              {seminars.map((item) => {
+                const issued = issuedText(item);
+                return <li data-issuer={resolved(item.issuer)}>{issued ? `${credentialLine(item)} (${issued})` : credentialLine(item)}</li>;
+              })}
+            </ul>
+          )}
+
+          {id === 'certifications' && (
+            <ul class="cv-list">
+              {certifications.map((item) => (
+                <li data-issuer={resolved(item.issuer)}>
+                  <div class="cv-row">
+                    <span>{credentialLine(item)}</span>
+                    <span class="cv-right">{issuedText(item)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {id === 'other-experience' && (
+            <ul class="cv-list">
+              {otherRoles.map((role) => (
+                <li>
+                  <div class="cv-row">
+                    <span>
+                      <span class="cv-em">{resolved(role.title)}</span>, {[role.org, role.location].filter(Boolean).join(', ')}
+                    </span>
+                    <span class="cv-right">{formatPeriods(role)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {id === 'additional' && (
+            <dl class="cv-skills cv-additional">
+              {additional.map((row) => (
+                <div>
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </CvSection>
+      ))
+    }
+  </article>
+</CvLayout>

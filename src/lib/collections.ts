@@ -8,7 +8,7 @@ import { experience } from '../content/experience.ts';
 import { projects } from '../content/projects.ts';
 import { research } from '../content/research.ts';
 import { teaching } from '../content/teaching.ts';
-import type { DomainSlug } from './domains.ts';
+import type { CredentialGroup, DomainSlug } from './domains.ts';
 import { selectFeatured } from './featured.ts';
 import { isPublishable } from './publish.ts';
 import { isShownRole, selectCredentials, selectExperience, selectProjects } from './select.ts';
@@ -109,4 +109,24 @@ export async function getShownRole(id: string) {
 export async function getDomainProjects(slug: DomainSlug) {
   const entries = inContentOrder(await getCollection('projects'), 'projects');
   return selectProjects(entries.map((entry) => entry.data), slug);
+}
+
+/** Every role in content order, shown or not; the CVs select with selectCvRoles. */
+export async function getAllExperience() {
+  const entries = inContentOrder(await getCollection('experience'), 'experience');
+  return entries.map((entry) => entry.data);
+}
+
+/** Every degree, newest first. */
+export async function getEducation() {
+  const entries = await getCollection('education');
+  return entries
+    .map((entry) => entry.data)
+    .sort((a, b) => (a.year < b.year ? 1 : a.year > b.year ? -1 : 0));
+}
+
+/** One credential group (a domain, or 'professional') in content order, minus unresolved ones. */
+export async function getCredentialGroup(group: CredentialGroup) {
+  const entries = inContentOrder(await getCollection('credentials'), 'credentials');
+  return selectCredentials(entries.map((entry) => entry.data), group);
 }

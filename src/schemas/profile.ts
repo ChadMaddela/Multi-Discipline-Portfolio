@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { CV_SLUGS } from '../lib/cv.ts';
 import { DomainSlug, HttpsUrl, maybe } from './primitives.ts';
 
 /** The work address must never appear on the site (spec Section 3). */
@@ -50,6 +51,28 @@ export const Profile = z
           .strict(),
       )
       .min(1),
+    /**
+     * Skill lines for the CVs, each on the CVs it names. A line only restates
+     * tools the owner listed (his CV) or that the content layer already
+     * names; the content guards check the IT lines against project stacks
+     * and security facets.
+     */
+    skills: z
+      .array(
+        z
+          .object({
+            label: z.string().trim().min(1).max(32),
+            items: z.array(z.string().trim().min(1)).min(1),
+            cvs: z.array(z.enum(CV_SLUGS)).min(1),
+          })
+          .strict(),
+      )
+      .min(1)
+      .optional(),
+    /** Languages spoken, for the CVs. */
+    languages: z.array(z.string().trim().min(1)).min(1).optional(),
+    /** The references line at the end of each CV ("Available upon request."). */
+    references: z.string().trim().min(1).optional(),
   })
   .strict();
 

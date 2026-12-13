@@ -1,0 +1,45 @@
+---
+/**
+ * A role in full: organisation (and unit) with its city, the title with its
+ * dates, the bullets verbatim (`data-bullet`, as on the domain routes), and
+ * the role's developments when it has cleared ones.
+ */
+import { formatPeriods } from '@/lib/dates';
+import { resolved } from '@/lib/todo';
+import type { ExperienceEntry } from '@/schemas/experience';
+import CvEntry from './CvEntry.astro';
+
+interface Props {
+  role: ExperienceEntry;
+  /** Short titles of the cleared projects whose relatedExperience is this role. */
+  projects?: readonly string[];
+}
+
+const { role, projects = [] } = Astro.props;
+const title = [resolved(role.title), role.designation].filter(Boolean).join(', ');
+const bullets = resolved(role.bullets) ?? [];
+---
+
+<CvEntry
+  heading={[role.org, role.unit].filter(Boolean).join(', ')}
+  headingRight={role.location}
+  subheading={title}
+  subheadingRight={formatPeriods(role)}
+>
+  {
+    bullets.length > 0 && (
+      <ul class="cv-bullets">
+        {bullets.map((bullet) => (
+          <li data-bullet>{bullet}</li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    projects.length > 0 && (
+      <p class="cv-text">
+        <span class="cv-strong">{projects.length === 1 ? 'Project:' : 'Projects:'}</span> {projects.join(', ')}
+      </p>
+    )
+  }
+</CvEntry>

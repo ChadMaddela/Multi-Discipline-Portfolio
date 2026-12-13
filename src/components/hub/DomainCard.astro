@@ -7,6 +7,11 @@
  * The hub's typed intent line marks the card it points to (`data-active`,
  * set by intent-typer.ts): the accent rule runs the card's full width and
  * the label takes the accent and an underline.
+ *
+ * The card's CV links (Preview, PDF) are siblings of the card link, never
+ * inside it. They sit on the index number's line: at the right end of the
+ * row below `lg`, top right of the column at `lg`, so the hub gains no
+ * height. Their accessible names carry the CV ("Preview IT CV").
  */
 import Maybe from '@/components/Maybe.astro';
 import { indexNumber } from '@/lib/featured';
@@ -20,9 +25,11 @@ interface Props {
   first: boolean;
   /** False until every domain has a description (see DomainIndex). */
   showDescription: boolean;
+  /** This card's CV: preview page, PDF and its file name, link label. */
+  cv: { label: string; preview: string; pdf: string; fileName: string };
 }
 
-const { domain, first, showDescription } = Astro.props;
+const { domain, first, showDescription, cv } = Astro.props;
 const labelId = `domain-${domain.id}-label`;
 const audience = resolved(domain.audience);
 // "For firms, project owners": the audience is a lowercase-led phrase after "For".
@@ -30,13 +37,17 @@ const audienceText = audience && `For ${audience.charAt(0).toLowerCase()}${audie
 const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
 ---
 
-<li data-domain={domain.accent} data-domain-card={domain.id} class="border-t border-rule lg:not-first:border-l">
+<li
+  data-domain={domain.accent}
+  data-domain-card={domain.id}
+  class="relative flex items-baseline border-t border-rule lg:block lg:not-first:border-l"
+>
   <a
     href={href(`/${domain.id}`)}
     aria-labelledby={labelId}
     aria-describedby={audienceId}
     class:list={[
-      'group relative flex h-full items-baseline gap-4 pt-4 pb-6 no-underline',
+      'group relative flex h-full min-w-0 flex-1 items-baseline gap-4 pt-4 pb-6 no-underline',
       'lg:flex-col lg:gap-3 lg:px-6 lg:pt-4 lg:pb-6',
       first && 'lg:pl-0',
     ]}
@@ -75,4 +86,20 @@ const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
       }
     </span>
   </a>
+  <p data-cv-links class="type-label flex shrink-0 gap-3 pt-3 lg:absolute lg:top-3 lg:right-6 lg:pt-0">
+    <a
+      href={cv.preview}
+      class="inline-flex py-1 text-fg underline decoration-accent decoration-1 hover:text-accent-text"
+    >
+      Preview<span class="sr-only"> {cv.label}</span>
+    </a>
+    <a
+      href={cv.pdf}
+      download={cv.fileName}
+      type="application/pdf"
+      class="inline-flex py-1 text-fg underline decoration-accent decoration-1 hover:text-accent-text"
+    >
+      PDF<span class="sr-only">: download {cv.label}</span>
+    </a>
+  </p>
 </li>

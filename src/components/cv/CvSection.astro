@@ -1,0 +1,19 @@
+---
+/**
+ * One CV section: the capitalised heading over a hairline rule, then its
+ * entries. `data-cv-section` lets the page tests check the order.
+ */
+import { CV_SECTION_HEADINGS, type CvSectionId } from '@/lib/cv';
+
+interface Props {
+  id: CvSectionId;
+}
+
+const { id } = Astro.props;
+const headingId = `cv-${id}`;
+---
+
+<section class="cv-section" data-cv-section={id} aria-labelledby={headingId}>
+  <h2 id={headingId}>{CV_SECTION_HEADINGS[id]}</h2>
+  <slot />
+</section>

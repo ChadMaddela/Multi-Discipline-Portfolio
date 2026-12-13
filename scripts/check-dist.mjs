@@ -17,6 +17,11 @@
  *     stored in this repo: only its SHA-256 fingerprint (the 10 national
  *     digits). Each file's digits are joined and every 10-digit window is
  *     hashed and compared, so separators, +63 or a leading 0 don't hide it.
+ * Every CV PDF (src/lib/cv.ts; printed by scripts/build-cv.mjs):
+ *   - exists, and is text: its fonts carry a ToUnicode map, the text reads
+ *     back with the owner's name in it, and no image is embedded
+ *   - the same three string rules on its text and link targets: no work
+ *     address, no phone number, no gated URL
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -24,7 +29,10 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { profile } from '../src/content/profile.ts';
 import { projects } from '../src/content/projects.ts';
+import { CV_SLUGS, cvFileName } from '../src/lib/cv.ts';
+import { readPdf } from './lib/pdf.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -149,6 +157,39 @@ for await (const file of walk(DIST)) {
   }
 }
 
+const owner = profile[0];
+let pdfs = 0;
+for (const slug of CV_SLUGS) {
+  if (owner === undefined) break;
+  const rel = `dist/cv/${cvFileName(slug, owner.name.plain)}`;
+  const file = join(ROOT, rel);
+  if (!existsSync(file)) {
+    failures.push(`${rel}  [cv-pdf-missing] run \`npm run build\` (it prints the CVs)`);
+    continue;
+  }
+  pdfs += 1;
+  const pdf = readPdf(await readFile(file));
+  const text = pdf.text.replace(/\s+/g, ' ');
+  if (pdf.pages === 0) failures.push(`${rel}  [cv-pdf-pages] no pages`);
+  if (pdf.images) failures.push(`${rel}  [cv-pdf-image] embeds an image: the CV must be text`);
+  if (pdf.fonts.length === 0 || pdf.fonts.some((font) => !font.hasToUnicode)) {
+    failures.push(`${rel}  [cv-pdf-font] a font has no ToUnicode map, so its text cannot be extracted`);
+  }
+  if (!text.includes(owner.name.plain)) failures.push(`${rel}  [cv-pdf-text] no extractable text with the owner's name`);
+  const scanned = `${text}\n${pdf.uris.join('\n')}\n${pdf.raw}`;
+  for (const rule of FORBIDDEN) {
+    if (rule.test.test(scanned)) failures.push(`${rel}  [${rule.id}] found in the PDF`);
+  }
+  if (containsPhone(text) || containsPhone(pdf.uris.join(' '))) {
+    failures.push(`${rel}  [phone] the owner's phone number appears (D2)`);
+  }
+  for (const url of GATED_URLS) {
+    if (scanned.includes(url) || pdf.uris.some((uri) => uri.startsWith(url))) {
+      failures.push(`${rel}  [gated-link] link not cleared for publication: ${url}`);
+    }
+  }
+}
+
 if (pages === 0) failures.push('dist/ has no HTML pages: run `npm run build` first');
 for (const page of PLANNED_PAGES) {
   if (existsSync(join(DIST, page, 'index.html'))) {
@@ -166,5 +207,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-dist: OK (${pages} pages, ${textFiles} text files; CSP hashed, internal links resolve, no forbidden strings or gated links)`,
+  `check-dist: OK (${pages} pages, ${textFiles} text files, ${pdfs} CV PDFs; CSP hashed, internal links resolve, no forbidden strings or gated links)`,
 );

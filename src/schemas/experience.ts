@@ -47,6 +47,8 @@ export const Experience = z
     title: maybe(z.string().trim().min(1)),
     org: z.string().trim().min(1),
     unit: z.string().trim().min(1).optional(),
+    /** City of the role, for the CVs' right-hand column. Omitted until the owner supplies it. */
+    location: z.string().trim().min(1).optional(),
     /** Verbatim role wording that is not the title, e.g. "Trainee / Team Member". */
     designation: z.string().trim().min(1).optional(),
     employmentType: EmploymentType.optional(),
