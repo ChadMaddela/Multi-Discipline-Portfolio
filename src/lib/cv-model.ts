@@ -70,18 +70,19 @@ export interface CvRunBlock {
   readonly items: readonly { readonly text: string; readonly issuer?: string | undefined }[];
 }
 
+/** One publication: bold title; italic venue with status and year on the right; authors, the owner in bold. */
 export interface CvReference {
-  readonly number: number;
-  readonly authors: readonly { readonly name: string; readonly own: boolean }[];
   readonly title: string;
   readonly venue: string;
-  readonly year?: string | undefined;
+  /** "Published 2025", "Accepted 2026". */
+  readonly status: string;
   readonly doi?: string | undefined;
+  readonly authors: readonly { readonly name: string; readonly own: boolean }[];
 }
-/** IEEE-style references, grouped Published then Accepted, numbering running on. */
+/** Publications, published first, then accepted. */
 export interface CvReferencesBlock {
   readonly kind: 'references';
-  readonly groups: readonly { readonly label: string; readonly items: readonly CvReference[] }[];
+  readonly items: readonly CvReference[];
 }
 
 /** Label and value pairs (skills; languages and references). */
@@ -361,24 +362,18 @@ export function buildCvModel(slug: CvSlug, sources: CvSources): CvModel {
       }),
 
     publications: () => {
-      let number = 0;
-      const groups = (['published', 'accepted'] as const)
-        .map((status) => ({
-          label: status === 'published' ? 'Published' : 'Accepted',
-          items: publications
-            .filter((publication) => publication.status === status)
-            .map((publication) => ({
-              number: ++number,
-              authors: (resolved(publication.authors) ?? []).map((name) => ({ name, own: name === profile.authorName })),
-              title: publication.title,
-              venue: publication.venue,
-              // The year only when the venue does not already carry it.
-              year: publication.venue.includes(publication.year) ? undefined : publication.year,
-              doi: publication.doi,
-            })),
-        }))
-        .filter((g) => g.items.length > 0);
-      return groups.length > 0 ? [{ kind: 'references', groups }] : [];
+      const items = (['published', 'accepted'] as const).flatMap((status) =>
+        publications
+          .filter((publication) => publication.status === status)
+          .map((publication) => ({
+            title: publication.title,
+            venue: publication.venue,
+            status: `${status === 'published' ? 'Published' : 'Accepted'} ${publication.year}`,
+            doi: publication.doi,
+            authors: (resolved(publication.authors) ?? []).map((name) => ({ name, own: name === profile.authorName })),
+          })),
+      );
+      return items.length > 0 ? [{ kind: 'references', items }] : [];
     },
 
     'security-experience': () => securityRoles.map((role) => roleEntry(role)),

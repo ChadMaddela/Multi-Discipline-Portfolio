@@ -282,14 +282,6 @@ a:hover {
   break-after: avoid;
 }
 
-.cv-group-heading {
-  margin-top: 4pt;
-  font-size: 10pt;
-  font-style: italic;
-  font-weight: 400;
-  break-after: avoid;
-}
-
 /* ---- Entries: left = what and where, right = location and dates ------- */
 
 .cv-entry {
@@ -362,7 +354,7 @@ a:hover {
   content: '; ';
 }
 
-/* ---- Publications: IEEE-style numbered references ---------------------- */
+/* ---- Publications: title, then venue + status, then authors ------------ */
 
 .cv-refs {
   margin-top: 1.5pt;
@@ -371,12 +363,11 @@ a:hover {
 }
 
 .cv-refs > li {
-  display: grid;
-  grid-template-columns: 20pt 1fr;
-  margin-top: 2pt;
+  margin-top: 3pt;
   break-inside: avoid;
 }
 
+.cv-ref-title,
 .cv-refs strong {
   font-weight: 700;
 }

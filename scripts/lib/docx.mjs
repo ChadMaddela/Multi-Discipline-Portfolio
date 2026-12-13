@@ -73,23 +73,18 @@ function documentXml(model) {
       case 'run':
         return paragraph('CvBody', run(block.items.map((item) => item.text).join('; ')));
       case 'references':
-        return block.groups
-          .map(
-            (group) =>
-              paragraph('Heading2', run(group.label)) +
-              group.items
-                .map((item) => {
-                  const authors = item.authors
-                    .map((author, index) => `${index > 0 ? run(', ') : ''}${run(author.name, { bold: author.own })}`)
-                    .join('');
-                  const tail = `${item.year ? `, ${item.year}` : ''}${item.doi ? `, doi: ${item.doi}` : ''}.`;
-                  return paragraph(
-                    'CvReference',
-                    `${run(`[${item.number}]`)}${tab}${authors}${run(`, “${item.title},” `)}${run(item.venue, { italic: true })}${run(tail)}`,
-                  );
-                })
-                .join(''),
-          )
+        return block.items
+          .map((item) => {
+            const authors = item.authors
+              .map((author, index) => `${index > 0 ? run(', ') : ''}${run(author.name, { bold: author.own })}`)
+              .join('');
+            const venue = `${run(item.venue, { italic: true })}${item.doi ? run(`, doi: ${item.doi}`) : ''}`;
+            return (
+              paragraph('CvEntryHead', run(item.title, { bold: true })) +
+              tabbed('CvEntrySub', venue, item.status) +
+              paragraph('CvBody', authors)
+            );
+          })
           .join('');
       case 'pairs':
         return block.rows.map((row) => paragraph('CvBody', `${run(`${row.label}: `, { bold: true })}${run(row.value)}`)).join('');
@@ -130,16 +125,12 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     pPr: '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="140" w:after="40"/><w:outlineLvl w:val="0"/>',
     rPr: '<w:b/><w:caps/><w:spacing w:val="16"/>',
   }),
-  style('Heading2', 'heading 2', { pPr: '<w:keepNext/><w:spacing w:before="60"/><w:outlineLvl w:val="1"/>', rPr: '<w:i/>' }),
   style('CvEntryHead', 'CV Entry', { pPr: `<w:keepNext/>${rightTab}<w:spacing w:before="60"/>` }),
   style('CvEntrySub', 'CV Entry Title', { pPr: `<w:keepNext/>${rightTab}` }),
   style('CvRow', 'CV Row', { pPr: `${rightTab}<w:spacing w:before="40"/>` }),
   style('CvBody', 'CV Body', { pPr: '<w:spacing w:before="20"/>' }),
   style('ListBullet', 'List Bullet', {
     pPr: '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:before="10"/><w:ind w:left="300" w:hanging="220"/>',
-  }),
-  style('CvReference', 'CV Reference', {
-    pPr: '<w:tabs><w:tab w:val="left" w:pos="400"/></w:tabs><w:spacing w:before="40"/><w:ind w:left="400" w:hanging="400"/>',
   }),
   style('Hyperlink', 'Hyperlink', { type: 'character', basedOn: '' }),
 ].join('')}</w:styles>`;
