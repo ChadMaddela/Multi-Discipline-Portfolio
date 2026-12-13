@@ -23,6 +23,8 @@
  *   - exists, is a ZIP (PK header) with word/document.xml, whose text has the
  *     owner's name
  *   - the same string rules on all its parts (links live in the .rels part)
+ * /.well-known/security.txt: present, Contact is the owner's address,
+ * Expires in the future and at most a year ahead (warns a month before).
  *
  * The phone rule (D2). The number is never stored in this repo: only its
  * SHA-256 fingerprint (the 10 national digits). A file's digits are joined
@@ -293,6 +295,27 @@ if (plannedSeen.size > 0) {
   console.warn(`check-dist: links to planned pages not built yet: ${[...plannedSeen].map((p) => BASE + p).join(', ')}`);
 }
 if (GATED_URLS.length === 0) console.warn('check-dist: no gated project links to look for');
+
+/*
+ * /.well-known/security.txt (spec Section 6; RFC 9116): present, contact is
+ * the owner's address, Expires in the future and at most a year ahead.
+ * Fails once it expires, so a stale file never ships; warns a month ahead.
+ */
+const SECURITY_TXT = join(DIST, '.well-known', 'security.txt');
+if (!existsSync(SECURITY_TXT)) {
+  failures.push('dist/.well-known/security.txt  [security-txt] missing');
+} else {
+  const text = await readFile(SECURITY_TXT, 'utf8');
+  const field = (name) => new RegExp(`^${name}:\\s*(.+)$`, 'm').exec(text)?.[1]?.trim();
+  const contact = field('Contact');
+  const expires = Date.parse(field('Expires') ?? '');
+  const DAY = 24 * 60 * 60 * 1000;
+  if (contact !== `mailto:${profile[0]?.email}`) failures.push(`dist/.well-known/security.txt  [security-txt] Contact is not the owner's address: ${contact}`);
+  if (Number.isNaN(expires)) failures.push('dist/.well-known/security.txt  [security-txt] no valid Expires');
+  else if (expires <= Date.now()) failures.push('dist/.well-known/security.txt  [security-txt] expired: set a new Expires (at most a year ahead) in public/.well-known/security.txt');
+  else if (expires - Date.now() > 366 * DAY) failures.push('dist/.well-known/security.txt  [security-txt] Expires is more than a year ahead (RFC 9116)');
+  else if (expires - Date.now() < 30 * DAY) console.warn('check-dist: security.txt expires within 30 days: renew Expires');
+}
 
 if (failures.length > 0) {
   console.error(`check-dist: ${failures.length} problem(s)\n`);

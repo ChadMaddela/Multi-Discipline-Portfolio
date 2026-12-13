@@ -1,0 +1,4 @@
+Contact: mailto:charlesmaddela@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, fil
+Canonical: https://chadmaddela.github.io/.well-known/security.txt
