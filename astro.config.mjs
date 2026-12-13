@@ -29,7 +29,9 @@ export default defineConfig({
         "default-src 'none'",
         "img-src 'self'",
         "font-src 'self'",
-        "connect-src 'none'",
+        // No connect-src: default-src 'none' blocks every fetch. /contact adds
+        // its own for the owner's contact relay (D11), the only page that
+        // makes a request.
         "base-uri 'self'",
         "form-action 'self'",
         "manifest-src 'self'",

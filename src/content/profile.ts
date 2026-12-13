@@ -20,9 +20,15 @@ export const profile = [
       { label: 'Cybersecurity Analyst', domain: 'security' },
       { label: 'Web Developer', domain: 'development' },
     ],
-    // /about bio: a draft is with Chad for approval (2026-12-13); nothing renders until then.
-    bio: todo('About-page bio: awaiting Chad’s approval of the draft'),
+    // /about only (not the hub). Approved by Chad, 2026-12-13.
+    bio: [
+      'I’m a licensed civil engineer who also teaches, does research, and builds and secures software. Since 2018 I have worked on the developer’s side of residential and estate projects, at SM Development Corporation, Ortigas Land and Ayala Land.',
+      'At TUP Manila I teach statics, dynamics, mechanics of deformable bodies, physics and STS to engineering and technical students. I’m also part of RCMED, an AI-based road condition monitoring project for the Department of Public Works and Highways: I built its dashboard and co-authored six conference papers on road damage detection.',
+      'At Accenture I assess Android applications for security issues, through reverse engineering, deobfuscation and analysis of malicious SDKs.',
+    ],
     email: 'charlesmaddela@gmail.com',
+    // D11: the /contact form posts to Chad's own Apps Script web app.
+    contactEndpoint: todo('Contact form endpoint: Chad deploys contact-relay/Code.gs and sends the web app URL'),
     // D2: no phone number in this repo, and the strict schema rejects a
     // `phone` field. The CVs (only) show a mobile number read at build time
     // from the CV_PHONE environment variable (Chad, 2026-12-13).

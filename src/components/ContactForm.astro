@@ -1,0 +1,84 @@
+---
+/**
+ * The /contact form (D11). Posts to the owner's Apps Script web app, which
+ * emails the message to his Gmail and stores nothing.
+ *
+ * Works without JavaScript: a plain POST, answered by the script's own small
+ * page. With JavaScript (scripts/contact-form.ts) it posts in the background
+ * and reports in the live region below the button.
+ *
+ * Fields: name (optional), email, subject (one "Portfolio: <field>" per
+ * domain, or the sender's own, which replaces it), message. `website` is a
+ * honeypot: hidden from people and assistive tech, filled in only by bots.
+ */
+interface Props {
+  endpoint: string;
+  /** "Portfolio: Civil engineering", one per domain, in hub order. */
+  subjects: readonly string[];
+  /** Shown if the background post fails. */
+  email: string;
+}
+
+const { endpoint, subjects, email } = Astro.props;
+const field = 'flex flex-col gap-2';
+const label = 'type-label text-fg-muted';
+const input = 'min-h-touch w-full border border-rule-strong bg-bg px-3 py-2 text-fg focus:border-fg';
+---
+
+<form
+  data-contact-form
+  method="post"
+  action={endpoint}
+  accept-charset="UTF-8"
+  class="flex max-w-measure flex-col gap-6"
+  data-fallback-email={email}
+>
+  <div class={field}>
+    <label for="contact-name" class={label}>Name <span class="normal-case">(optional)</span></label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" class={input} />
+  </div>
+
+  <div class={field}>
+    <label for="contact-email" class={label}>Your email</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254" class={input} />
+  </div>
+
+  <div class={field}>
+    <label for="contact-subject" class={label}>Subject</label>
+    <select id="contact-subject" name="subject" class={input}>
+      {subjects.map((subject) => <option value={subject}>{subject}</option>)}
+    </select>
+  </div>
+
+  <div class={field}>
+    <label for="contact-subject-custom" class={label}>
+      Or your own subject <span class="normal-case">(optional; replaces the one above)</span>
+    </label>
+    <input id="contact-subject-custom" name="subject_custom" type="text" maxlength="150" class={input} />
+  </div>
+
+  <div class={field}>
+    <label for="contact-message" class={label}>Message</label>
+    <textarea id="contact-message" name="message" required maxlength="5000" rows="8" class={input}></textarea>
+  </div>
+
+  <div class="sr-only" aria-hidden="true">
+    <label for="contact-website">Website</label>
+    <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="flex flex-wrap items-center gap-4">
+    <button
+      type="submit"
+      class="min-h-touch border border-fg bg-fg px-6 py-2 text-bg decoration-1 hover:underline disabled:cursor-wait"
+    >
+      Send message
+    </button>
+    <p data-contact-status role="status" class="font-ui text-meta"></p>
+  </div>
+</form>
+
+<script>
+  import { mountContactForm } from '@/scripts/contact-form';
+  mountContactForm();
+</script>

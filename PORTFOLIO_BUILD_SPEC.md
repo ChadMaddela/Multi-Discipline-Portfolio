@@ -575,3 +575,24 @@ entries.
 - Professional: four more Skillsoft courses (AI in Telecommunications, AI in
   Broadcasting and Entertainment, SDN Fundamentals, NFV Fundamentals) and five
   Primerli Industry Foundations entries, whose type is still a TODO.
+
+**D11 — Contact form through the owner's own relay (2026-12-13).** Chad
+asked for a message form (email, subject, message) delivered to his Gmail,
+in place of email links. Section 6 rules out form services, and his old
+site's EmailJS script would break the CSP. The form instead posts to a Google
+Apps Script web app deployed from his own account (`contact-relay/`).
+- It sends with MailApp (send-only scope) to `charlesmaddela+portfolio@gmail.com`,
+  with Reply-To set to the sender. A Gmail filter on that address files
+  messages under the "Portfolio" label (created 2026-12-13).
+- It keeps nothing: no sheet, no log. The only state is an hourly counter in
+  the script cache (20 messages an hour). A honeypot field drops bot posts,
+  and every field is length-capped with line breaks stripped.
+- The subject is a dropdown, "Portfolio: <field>" for each domain, or the
+  sender's own text, which replaces it.
+- Only `/contact` widens the CSP: `form-action` and `connect-src` gain the
+  relay's Google hosts. The site-wide `connect-src 'none'` is dropped in
+  favour of `default-src 'none'`, so no other page can make a request.
+- The form works without JavaScript (a plain POST). The page script only
+  posts it in the background and reports the result on the page.
+- Until `profile.contactEndpoint` is set, `/contact` shows the per-field
+  email links instead.

@@ -1,15 +1,20 @@
 ---
 /**
- * /contact (Phase 6, spec Section 2: "Intent-routed contact").
+ * /contact (Phase 6, spec Section 2: "Intent-routed contact"; D11).
  *
- * No form and no form service (spec Section 6): each of the hub's intents is
- * an email link with its own pre-filled subject, so a message arrives already
- * sorted by what the sender wants. The subject is shown under each link, so
- * nothing about the email is hidden from the sender. Then the address and
- * profiles themselves, for anyone who would rather write directly.
+ * With the owner's relay deployed (profile.contactEndpoint), a message form:
+ * the subject is chosen from "Portfolio: <field>", one per hub intent, or
+ * written by the sender. It posts to his own Apps Script web app, which
+ * emails it to his Gmail and stores nothing; no form service (Section 6).
+ * The page widens CSP form-action and connect-src to that host only.
+ *
+ * Until then, each intent is an email link with the same pre-filled subject,
+ * shown under the link. Either way the address and profiles follow, for
+ * anyone who would rather write directly.
  *
  * The phone number never appears here (D2: the CVs only).
  */
+import ContactForm from '@/components/ContactForm.astro';
 import DomainSection from '@/components/domain/DomainSection.astro';
 import PageHead from '@/components/PageHead.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -41,7 +46,14 @@ const routes = (resolved(profile.intents) ?? []).flatMap((intent) => {
   ];
 });
 
-const PLATFORM_LABELS = { github: 'GitHub', linkedin: 'LinkedIn' } as const;
+const endpoint = resolved(profile.contactEndpoint);
+if (endpoint) {
+  // The relay answers from script.google.com, then redirects to googleusercontent.
+  Astro.csp?.insertDirective("form-action 'self' https://script.google.com");
+  Astro.csp?.insertDirective('connect-src https://script.google.com https://script.googleusercontent.com');
+}
+
+const PLATFORM_LABELS ={ github: 'GitHub', linkedin: 'LinkedIn' } as const;
 const direct = [
   { label: 'Email', text: profile.email, url: `mailto:${profile.email}`, rel: undefined },
   ...profile.socials.map((social) => ({
@@ -58,7 +70,15 @@ const direct = [
     <PageHead label="Contact" title="Contact" />
 
     {
-      routes.length > 0 && (
+      endpoint && (
+        <DomainSection id="message" label="Message">
+          <ContactForm endpoint={endpoint} subjects={routes.map((route) => route.subject)} email={profile.email} />
+        </DomainSection>
+      )
+    }
+
+    {
+      !endpoint && routes.length > 0 && (
         <DomainSection id="write" label="Write about">
           <ul>
             {routes.map((route) => (

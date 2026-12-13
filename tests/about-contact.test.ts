@@ -2,6 +2,7 @@
  * /about and /contact (Phase 6), read from the built pages in dist/.
  */
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { credentials } from '../src/content/credentials.ts';
@@ -14,7 +15,7 @@ import { CV_SLUGS, cvFileName } from '../src/lib/cv.ts';
 import { CREDENTIAL_GROUPS } from '../src/lib/domains.ts';
 import { selectTimeline } from '../src/lib/select.ts';
 import { isTodo } from '../src/lib/todo.ts';
-import { assertSharedGuards, decode, h1s, loadPage, skip } from './dist-helpers.ts';
+import { assertSharedGuards, decode, dist, h1s, loadPage, skip } from './dist-helpers.ts';
 
 const owner = profile[0];
 assert.ok(owner);
@@ -91,23 +92,54 @@ describe('/contact', { skip }, () => {
     assertSharedGuards(html);
   });
 
-  it('routes each hub intent to an email with its own subject, in hub order', async () => {
+  const intents = Array.isArray(owner.intents) ? owner.intents : [];
+  const subjects = intents.map((intent) => contactSubject(domains.find((domain) => domain.id === intent.domain)?.label ?? ''));
+  /** The relay URL once Chad has deployed it (D11); until then the page offers email links. */
+  const endpoint = typeof owner.contactEndpoint === 'string' ? owner.contactEndpoint : undefined;
+  const cspOf = (html: string) => /http-equiv="content-security-policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
+
+  it('without the relay: routes each hub intent to an email with its own subject, in hub order', { skip: Boolean(endpoint) }, async () => {
     const { main } = await loadPage('contact');
-    const intents = Array.isArray(owner.intents) ? owner.intents : [];
+    assert.doesNotMatch(main, /<form\b/);
     const ids = [...main.matchAll(/data-contact-route="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(ids, intents.map((intent) => intent.domain));
-    for (const intent of intents) {
+    for (const [index, intent] of intents.entries()) {
       const label = domains.find((domain) => domain.id === intent.domain)?.label ?? '';
       const row = new RegExp(`<li[^>]*data-contact-route="${intent.domain}"[\\s\\S]*?</li>`).exec(main)?.[0] ?? '';
       assert.ok(row.includes(`href="${amp(contactMailto(owner.email, label))}"`), `${intent.domain} mailto`);
       assert.ok(decode(row).includes(intent.label));
-      assert.ok(decode(row).includes(`Subject: ${contactSubject(label)}`));
+      assert.ok(decode(row).includes(`Subject: ${subjects[index]}`));
     }
   });
 
-  it('uses no form and no third-party service: mailto only', async () => {
+  it('with the relay: a POST form to it, the subjects in hub order, a free subject, a honeypot', { skip: !endpoint }, async () => {
     const { main } = await loadPage('contact');
-    assert.doesNotMatch(main, /<form\b/);
+    const form = /<form\b[^>]*>/.exec(main)?.[0] ?? '';
+    assert.match(form, new RegExp(`action="${endpoint}"`));
+    assert.match(form, /method="post"/);
+    const names = [...main.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(names, ['name', 'email', 'subject', 'subject_custom', 'message', 'website']);
+    const options = [...main.matchAll(/<option value="([^"]+)"/g)].map((m) => decode(m[1] ?? ''));
+    assert.deepEqual(options, subjects);
+    assert.match(main, /<input[^>]*name="email"[^>]*required/);
+    assert.match(main, /<textarea[^>]*name="message"[^>]*required/);
+    assert.doesNotMatch(main, /data-contact-route=/);
+  });
+
+  it('lets only /contact post or connect to the relay, and only with the relay set', async () => {
+    const pages = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('index.html'));
+    assert.ok(pages.length > 20);
+    for (const file of pages) {
+      const csp = cspOf(readFileSync(new URL(file.replaceAll('\\', '/'), dist), 'utf8'));
+      const isContact = file.replaceAll('\\', '/') === 'contact/index.html';
+      const relay = /script\.google/.test(csp);
+      assert.equal(relay, isContact && Boolean(endpoint), file);
+      if (csp) assert.doesNotMatch(csp, /'none' [^;]/, `${file}: 'none' combined with sources`);
+    }
+  });
+
+  it('links nowhere but the owner’s address and profiles (no form service)', async () => {
+    const { main } = await loadPage('contact');
     const external = [...main.matchAll(/href="([^"]+)"/g)].map((m) => m[1] ?? '').filter((url) => !url.startsWith('/'));
     for (const url of external) {
       assert.ok(
@@ -116,7 +148,6 @@ describe('/contact', { skip }, () => {
       );
     }
   });
-
   it('shows the address and profiles directly, never a phone number', async () => {
     const { main, text } = await loadPage('contact');
     assert.ok(text.includes(owner.email));

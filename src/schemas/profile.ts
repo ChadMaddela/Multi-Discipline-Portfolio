@@ -43,6 +43,15 @@ export const Profile = z
       .refine((value) => !FORBIDDEN_EMAIL.test(value), {
         message: 'Work (Accenture) address must never be published',
       }),
+    /**
+     * The /contact form's endpoint: the owner's Apps Script web app
+     * (contact-relay/, D11). Until it exists the page offers email links.
+     */
+    contactEndpoint: maybe(
+      HttpsUrl.refine((url) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url), {
+        message: 'The contact endpoint is the owner’s Apps Script web app URL (…/exec)',
+      }),
+    ).optional(),
     location: z.string().trim().min(1),
     /** City for the CVs' contact block; until supplied the CVs show `location`. */
     city: z.string().trim().min(1).optional(),
