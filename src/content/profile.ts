@@ -1,5 +1,4 @@
 import type { ProfileInput } from '../schemas/profile.ts';
-import { todo } from '../lib/todo.ts';
 
 export const profile = [
   {
@@ -8,11 +7,11 @@ export const profile = [
     // As his EDAS author pages list him (see research.ts). D6 quotes
     // "Charles Darwin C. Maddela"; the author lists carry no middle initial.
     authorName: 'Charles Darwin Maddela',
-    positioning: todo(
-      'positioning line, max 160 chars: Section 1 gives the idea (physical and digital infrastructure) but no approved wording',
-    ),
-    // DRAFT for Chad's approval (2026-12-13), one per domain audience in
-    // spec Section 1. Each reads after "I'm" in the typed line.
+    // Approved by Chad, 2026-12-13.
+    positioning:
+      'Licensed civil engineer, educator and full-stack developer building at the meeting point of infrastructure and software.',
+    // Approved by Chad, 2026-12-13. One per domain audience in spec
+    // Section 1; each reads after "I'm" in the typed line.
     intents: [
       { label: 'Hiring a civil engineer', domain: 'engineering' },
       { label: 'Hiring an engineering instructor', domain: 'teaching' },

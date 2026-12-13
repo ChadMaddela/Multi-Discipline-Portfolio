@@ -1,5 +1,4 @@
 import type { ResearchInput } from '../schemas/research.ts';
-import { todo } from '../lib/todo.ts';
 
 export const research = [
   {
@@ -164,7 +163,9 @@ export const research = [
     title: 'Project ROSE: Roadway Observation, Sensing, and Evaluation',
     role: 'RA4, Research Governance, Ethics & Risk Management, on the RPAG proposal application',
     status: 'proposal',
-    description: todo('Project ROSE public description (draft sent to Chad 2026-12-13)'),
+    // Approved by Chad, 2026-12-13.
+    description:
+      'Vehicle-mounted road assessment system that combines camera, inertial and GNSS data to detect and characterise pavement damage; the ROSE-X grant proposal extends it to calibration across vehicle types.',
     listable: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-13' },
     publications: [],
   },
