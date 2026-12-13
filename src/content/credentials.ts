@@ -1,14 +1,12 @@
 import type { CredentialInput } from '../schemas/credentials.ts';
-import { todo } from '../lib/todo.ts';
 
 /**
  * One credential per entry, grouped by domain. Never rendered as one flat
- * list. Where Section 3 does not state a type or issuer, it is a todo:
- * security readers check, so nothing here is inferred.
+ * list. Nothing here is inferred: security readers check. Types were
+ * confirmed by Chad (2026-12-13). Where he has confirmed an issuer or date is
+ * not known (old self-enrolled courses), the field is omitted and renders
+ * nothing.
  */
-const typeUnstated = (title: string) =>
-  todo(`credential type for "${title}" (license | certification | module | training)`);
-const issuerUnstated = (title: string) => todo(`issuer for "${title}"`);
 
 /** A Skillsoft "Course Completion" badge; `badge` is its Accredible id. */
 const skillsoft = (
@@ -35,7 +33,7 @@ const primerli = (id: string, name: string, issued: string) =>
   ({
     id,
     title: `Primerli - ${name}`,
-    credentialType: typeUnstated(`Primerli - ${name}`),
+    credentialType: 'course',
     group: 'professional',
     issuer: 'Primerli',
     issued,
@@ -70,7 +68,6 @@ export const credentials = [
     // Listed under "Seminars and Trainings" on the CV.
     credentialType: 'training',
     group: 'engineering',
-    issuer: issuerUnstated('Performance Based Design'),
     issued: '2023-08',
   },
   {
@@ -107,7 +104,7 @@ export const credentials = [
   {
     id: 'accenture-atas',
     title: 'Technology Analyst School (ATAS)',
-    credentialType: typeUnstated('Technology Analyst School (ATAS)'),
+    credentialType: 'training',
     group: 'development',
     issuer: 'Accenture',
     issued: '2026',
@@ -115,7 +112,7 @@ export const credentials = [
   {
     id: 'accenture-reinvention-java-bootcamp',
     title: 'Reinvention Full Stack Java Bootcamp',
-    credentialType: typeUnstated('Reinvention Full Stack Java Bootcamp'),
+    credentialType: 'training',
     group: 'development',
     issuer: 'Accenture',
     issued: '2025',
@@ -123,7 +120,7 @@ export const credentials = [
   {
     id: 'zuitt-full-stack-web-developer',
     title: 'Full Stack Web Developer',
-    credentialType: typeUnstated('Full Stack Web Developer'),
+    credentialType: 'training',
     group: 'development',
     issuer: 'Zuitt',
     issued: { start: '2024-02', end: '2024-06' },
@@ -132,7 +129,7 @@ export const credentials = [
   {
     id: 'zuitt-aws-managed-services',
     title: 'AWS: Managed Services',
-    credentialType: typeUnstated('AWS: Managed Services'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-09',
@@ -141,7 +138,7 @@ export const credentials = [
   {
     id: 'zuitt-aws-fundamentals',
     title: 'AWS: Fundamentals and Foundational Concepts',
-    credentialType: typeUnstated('AWS: Fundamentals and Foundational Concepts'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-09',
@@ -150,7 +147,7 @@ export const credentials = [
   {
     id: 'zuitt-aws-serverless-deployment',
     title: 'AWS: Serverless Deployment',
-    credentialType: typeUnstated('AWS: Serverless Deployment'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-09',
@@ -159,7 +156,7 @@ export const credentials = [
   {
     id: 'zuitt-laravel-mvc',
     title: 'Laravel MVC Full Stack Web App',
-    credentialType: typeUnstated('Laravel MVC Full Stack Web App'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-08',
@@ -167,7 +164,7 @@ export const credentials = [
   {
     id: 'zuitt-php-for-js',
     title: 'PHP for JS Developers',
-    credentialType: typeUnstated('PHP for JS Developers'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-08',
@@ -175,7 +172,7 @@ export const credentials = [
   {
     id: 'zuitt-mysql-for-mongodb',
     title: 'MySQL for MongoDB Developers',
-    credentialType: typeUnstated('MySQL for MongoDB Developers'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-08',
@@ -183,7 +180,7 @@ export const credentials = [
   {
     id: 'zuitt-wordpress-docker',
     title: 'WordPress with Docker',
-    credentialType: typeUnstated('WordPress with Docker'),
+    credentialType: 'course',
     group: 'development',
     issuer: 'Zuitt',
     issued: '2024-07',
@@ -193,10 +190,8 @@ export const credentials = [
   {
     id: 'software-product-management',
     title: 'Software Product Management: Foundational Concepts',
-    credentialType: typeUnstated('Software Product Management: Foundational Concepts'),
+    // Self-enrolled; Chad no longer recalls the issuer, date or type.
     group: 'professional',
-    issuer: issuerUnstated('Software Product Management: Foundational Concepts'),
-    issued: todo('date for "Software Product Management: Foundational Concepts"'),
   },
   skillsoft('ai-in-telecommunications', 'AI in the Telecommunications Industry', 'professional', '2026-03-26', '7c5d3f7f-3616-45ba-8b36-f17ced5d450e'),
   skillsoft('ai-in-broadcasting-entertainment', 'AI in the Broadcasting and Entertainment Industry', 'professional', '2026-03-26', 'e30356d2-8e6e-4672-8e88-2629caf7e28b'),
@@ -212,7 +207,7 @@ export const credentials = [
   {
     id: 'strategy-and-analytics-games',
     title: 'Strategy and Analytics Games',
-    credentialType: typeUnstated('Strategy and Analytics Games'),
+    credentialType: 'course',
     group: 'professional',
     issuer: 'LinkedIn Learning',
     issued: '2024-12',
@@ -224,7 +219,6 @@ export const credentials = [
     // Listed under "Seminars and Trainings" on the CV.
     credentialType: 'training',
     group: 'professional',
-    issuer: issuerUnstated('Dealing with Clients'),
     issued: '2023-10',
   },
   {
@@ -233,7 +227,6 @@ export const credentials = [
     // Listed under "Seminars and Trainings" on the CV.
     credentialType: 'training',
     group: 'professional',
-    issuer: issuerUnstated('7 Habits of Highly Effective People'),
     issued: '2023-05',
   },
   {
@@ -242,7 +235,6 @@ export const credentials = [
     // Listed under "Seminars and Trainings" on the CV.
     credentialType: 'training',
     group: 'professional',
-    issuer: issuerUnstated('Effective Business Writing'),
     issued: '2023-05',
   },
   {
@@ -251,7 +243,6 @@ export const credentials = [
     // Listed under "Seminars and Trainings" on the CV.
     credentialType: 'training',
     group: 'professional',
-    issuer: issuerUnstated('Effective Virtual Presentation'),
     issued: '2023-04',
   },
   {
@@ -260,7 +251,6 @@ export const credentials = [
     // Listed under "Seminars and Trainings" on the CV.
     credentialType: 'training',
     group: 'professional',
-    issuer: issuerUnstated('Ensuring Excellence in Customer Experience'),
     issued: '2023-03',
   },
 ] satisfies CredentialInput[];

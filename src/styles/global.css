@@ -172,6 +172,34 @@
   }
 }
 
+/*
+ * Hub intent row (intent-typer.ts). The caret blinks while the line types
+ * and holds still when it is paused (data-paused on the typer). The typer
+ * never runs under prefers-reduced-motion, so the blink needs no query.
+ * `intent-active` marks the link whose label is being typed.
+ */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility intent-caret {
+  display: inline-block;
+  inline-size: var(--rule-medium);
+  block-size: 1em;
+  margin-inline-start: 0.08em;
+  vertical-align: -0.12em;
+  background-color: currentColor;
+  animation: caret-blink 1.06s steps(1, end) infinite;
+
+  [data-paused='true'] & {
+    animation: none;
+  }
+}
+
+@custom-variant intent-active (&:is([data-active] *, [data-active]));
+
 /* UI labels: mono, caps, tracked. */
 @utility type-label {
   font-family: var(--font-ui);

@@ -1,5 +1,4 @@
 import type { ExperienceInput } from '../schemas/experience.ts';
-import { todo } from '../lib/todo.ts';
 
 /**
  * Bullets are verbatim from spec Section 3 and approved in Chad's voice.
@@ -198,13 +197,5 @@ export const experience = [
     ],
     projects: ['Vine Residences', 'Trees Residences', 'Shore 2 Residences', 'Grass Residences'], // Shore 2 per Chad, 2026-12-13
   },
-  {
-    id: 'metrotech-steel',
-    title: todo('Metrotech Steel job title (on LinkedIn only, absent from CV and PDS)'),
-    org: 'Metrotech Steel',
-    periods: [{ start: '2017', end: '2018' }],
-    dateSources: [{ source: 'LinkedIn', value: '2017–2018' }],
-    domains: ['engineering'],
-    bullets: todo('Metrotech Steel bullets'),
-  },
+  // Metrotech Steel (LinkedIn only) dropped at Chad's request, 2026-12-13.
 ] satisfies ExperienceInput[];

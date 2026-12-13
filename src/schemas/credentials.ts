@@ -29,10 +29,15 @@ export const Credential = z
     series: z.string().trim().min(1).optional(),
     /** Public verification page for the badge (issuer-hosted). */
     verifyUrl: HttpsUrl.optional(),
-    credentialType: maybe(CredentialType),
+    /**
+     * Omitted (not todo) when the owner has confirmed it is not known, e.g. an
+     * old self-enrolled course whose issuer he no longer recalls. Renders
+     * nothing either way; omission just takes it off the todo report.
+     */
+    credentialType: maybe(CredentialType).optional(),
     group: CredentialGroup,
-    issuer: maybe(z.string().trim().min(1)),
-    issued: maybe(z.union([PartialDate, Period])),
+    issuer: maybe(z.string().trim().min(1)).optional(),
+    issued: maybe(z.union([PartialDate, Period])).optional(),
     hours: z.number().int().positive().optional(),
     licenseNo: z.string().trim().min(1).optional(),
     rating: z.number().min(0).max(100).optional(),

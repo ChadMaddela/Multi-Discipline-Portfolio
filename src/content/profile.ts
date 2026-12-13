@@ -11,7 +11,15 @@ export const profile = [
     positioning: todo(
       'positioning line, max 160 chars: Section 1 gives the idea (physical and digital infrastructure) but no approved wording',
     ),
-    intents: todo('visitor-intent labels for the hub row, one per domain'),
+    // DRAFT for Chad's approval (2026-12-13), one per domain audience in
+    // spec Section 1. Each reads after "I'm" in the typed line.
+    intents: [
+      { label: 'Hiring a civil engineer', domain: 'engineering' },
+      { label: 'Hiring an engineering instructor', domain: 'teaching' },
+      { label: 'Looking for a research collaborator', domain: 'research' },
+      { label: 'Hiring for Android app security', domain: 'security' },
+      { label: 'Looking for a full-stack developer', domain: 'development' },
+    ],
     email: 'charlesmaddela@gmail.com',
     // D2: no phone number. It is not stored in this repo, and the strict
     // schema rejects a `phone` field.

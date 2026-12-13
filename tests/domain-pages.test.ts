@@ -80,7 +80,7 @@ for (const slug of DOMAIN_SLUGS) {
       assert.deepEqual(rendered, expected);
     });
 
-    it('leaves out roles that have no dates (Metrotech)', async () => {
+    it('never mentions the dropped Metrotech Steel role', async () => {
       const { text } = await load(slug);
       assert.ok(!text.includes('Metrotech'));
     });
@@ -205,12 +205,16 @@ describe('/research', { skip }, () => {
     }
   });
 
-  it('keeps Project ROSE unlisted while its gate is pending', async () => {
+  it('lists Project ROSE as a proposal, never as active or completed', async () => {
     const rose = research.find((r) => r.id === 'project-rose');
-    assert.ok(rose && rose.listable?.status !== 'cleared');
-    const { text } = await load('research');
-    assert.ok(!text.includes(rose.title));
-    assert.ok(typeof rose.role === 'string' && !text.includes(rose.role));
+    assert.ok(rose && rose.listable?.status === 'cleared');
+    assert.equal(rose.status, 'proposal');
+    const { main, text } = await load('research');
+    assert.ok(text.includes(rose.title));
+    const entry = main.slice(main.indexOf(rose.title));
+    const block = entry.slice(0, entry.indexOf('</li>'));
+    assert.match(block, /Proposal/);
+    assert.doesNotMatch(block, /Active|Completed/);
   });
 });
 
@@ -232,9 +236,10 @@ describe('/development', { skip }, () => {
     for (const url of cleared) assert.ok(main.includes(`href="${url}"`), `missing link ${url}`);
   });
 
-  it('labels no development credential type while each is todo', async () => {
+  it('labels the bootcamps as training and the short courses as courses, never as certifications', async () => {
     const { main } = await load('development');
-    assert.doesNotMatch(main, /data-credential-type=/);
+    const labelled = new Set([...main.matchAll(/data-credential-type="([^"]+)"/g)].map((m) => m[1]));
+    assert.deepEqual(labelled, new Set(['training', 'course']));
     assert.doesNotMatch(decode(main), /\bCertification\b|\bCertified\b/);
   });
 });
