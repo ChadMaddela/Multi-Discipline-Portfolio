@@ -21,8 +21,8 @@ const profile = await getProfile();
 <BaseLayout title={displayName(profile.name, { formal: false })} description={resolved(profile.positioning)}>
   <div class="mx-auto my-auto flex w-full max-w-page flex-col gap-8 px-gutter py-8">
     <HubIntro />
-    <DomainIndex />
     <IntentRow />
+    <DomainIndex />
     <FeaturedProjects />
   </div>
 </BaseLayout>

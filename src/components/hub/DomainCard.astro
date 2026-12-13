@@ -4,6 +4,9 @@
  * accessible name is the domain label; the audience is its description.
  * Below `lg` it is a numbered row; at `lg` a column between hairline rules.
  * Every card is built identically, so none outranks another (spec Section 2).
+ * The hub's typed intent line marks the card it points to (`data-active`,
+ * set by intent-typer.ts): the accent rule runs the card's full width and
+ * the label takes the accent and an underline.
  */
 import Maybe from '@/components/Maybe.astro';
 import { indexNumber } from '@/lib/featured';
@@ -27,7 +30,7 @@ const audienceText = audience && `For ${audience.charAt(0).toLowerCase()}${audie
 const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
 ---
 
-<li data-domain={domain.accent} class="border-t border-rule lg:not-first:border-l">
+<li data-domain={domain.accent} data-domain-card={domain.id} class="border-t border-rule lg:not-first:border-l">
   <a
     href={href(`/${domain.id}`)}
     aria-labelledby={labelId}
@@ -42,13 +45,17 @@ const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
       aria-hidden="true"
       class:list={['absolute -top-px left-0 w-8 border-t-2 border-accent', !first && 'lg:left-6']}
     ></span>
+    <span
+      aria-hidden="true"
+      class="absolute inset-x-0 -top-px origin-left scale-x-0 border-t-2 border-accent transition-motion intent-active:scale-x-100"
+    ></span>
     <span aria-hidden="true" class="type-label w-12 shrink-0 text-accent-text lg:w-auto">
       {indexNumber(domain.order)}
     </span>
     <span class="flex flex-col gap-1 lg:gap-3">
       <span
         id={labelId}
-        class="text-h3 decoration-accent decoration-1 group-hover:underline"
+        class="text-h3 decoration-accent decoration-1 group-hover:underline intent-active:text-accent-text intent-active:underline"
       >
         {domain.label}
       </span>

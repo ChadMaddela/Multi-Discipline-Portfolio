@@ -1,63 +1,43 @@
 ---
 /**
- * Visitor-intent row: one link per intent, each to its domain route, in the
- * domain's accent. Renders nothing (no wrapper, no reserved space) while
- * `profile.intents` is todo.
- *
- * Above the links, a typed line ("I'm hiring a civil engineer") cycles
- * through the same labels, after the owner's previous site, and marks the
- * link it is typing (intent-typer.ts). The line is decorative: aria-hidden,
- * `hidden` until the script runs, and never shown under reduced motion, so
- * without it the row is simply the list. It carries its own pause button.
+ * Hub intent line: "I'm hiring a civil engineer", typed one intent at a time
+ * after the owner's previous site, highlighting the domain card it points to
+ * (intent-typer.ts, DomainCard's `data-domain-card`). The cards are the
+ * links; this line only points at them, so it is decorative: aria-hidden,
+ * `hidden` until the script runs, never shown under reduced motion, and
+ * absent while `profile.intents` is todo. It has its own pause button.
  * One line tall at every width (no wrap), so typing never moves the page.
  */
-import { getDomains, getProfile } from '@/lib/collections';
+import { getProfile } from '@/lib/collections';
 import { resolved } from '@/lib/todo';
-import { href } from '@/lib/url';
 
-const [profile, domains] = await Promise.all([getProfile(), getDomains()]);
+const profile = await getProfile();
 const intents = resolved(profile.intents) ?? [];
-const accentBySlug = new Map(domains.map((domain) => [domain.id, domain.accent]));
 ---
 
 {
   intents.length > 0 && (
-    <nav aria-label="Start here" data-intent-row class="flex flex-col gap-3">
-      <div data-intent-typer hidden class="flex min-w-0 items-center gap-2">
-        <p aria-hidden="true" class="min-w-0 overflow-hidden text-lead whitespace-nowrap">
-          I’m <span data-intent-typed class="font-display-italic text-accent-text italic" /><span class="intent-caret text-accent" />
-        </p>
-        <button
-          type="button"
-          data-intent-pause
-          aria-pressed="false"
-          aria-label="Pause the typing animation"
-          class="group -my-2 grid size-touch shrink-0 place-items-center text-fg-muted transition-motion hover:text-fg"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
-            <path class="group-aria-pressed:hidden" d="M7 5h3v14H7zM14 5h3v14h-3z" />
-            <path class="hidden group-aria-pressed:block" d="M8 5l11 7-11 7z" />
-          </svg>
-        </button>
-      </div>
-      <ul class="flex flex-wrap gap-x-6 gap-y-2 font-ui text-meta">
-        {intents.map((intent) => (
-          <li data-domain={accentBySlug.get(intent.domain)}>
-            <a
-              href={href(`/${intent.domain}`)}
-              data-intent-label
-              class="text-fg-muted decoration-accent decoration-1 transition-motion hover:text-accent-text intent-active:text-accent-text intent-active:underline"
-            >
-              {intent.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div data-intent-typer data-intents={JSON.stringify(intents)} hidden class="flex min-w-0 items-center gap-2">
+      <p aria-hidden="true" class="min-w-0 overflow-hidden text-lead whitespace-nowrap">
+        I’m <span data-intent-typed class="font-display-italic text-accent-text italic" /><span class="intent-caret text-accent" />
+      </p>
+      <button
+        type="button"
+        data-intent-pause
+        aria-pressed="false"
+        aria-label="Pause the typing animation"
+        class="group -my-2 grid size-touch shrink-0 place-items-center text-fg-muted transition-motion hover:text-fg"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
+          <path class="group-aria-pressed:hidden" d="M7 5h3v14H7zM14 5h3v14h-3z" />
+          <path class="hidden group-aria-pressed:block" d="M8 5l11 7-11 7z" />
+        </svg>
+      </button>
+    </div>
   )
 }
 
 <script>
-  import { mountIntentTypers } from '@/scripts/intent-typer';
-  mountIntentTypers();
+  import { mountIntentTyper } from '@/scripts/intent-typer';
+  mountIntentTyper();
 </script>
