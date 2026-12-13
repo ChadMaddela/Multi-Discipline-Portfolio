@@ -76,7 +76,6 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     formal: true,
     label: 'Teaching CV',
     sections: [
-      'summary',
       'education',
       'licensure',
       'teaching-experience',
@@ -93,7 +92,6 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     formal: false,
     label: 'Research CV',
     sections: [
-      'summary',
       'education',
       'research-experience',
       'research-projects',

@@ -40,6 +40,9 @@ const SITE_URL = 'https://chadmaddela.github.io/';
 const CV_PHONE = process.env['CV_PHONE']?.trim() || undefined;
 /** A made-up number in the CV_PHONE format, for the model tests. */
 const FAKE_PHONE = '+63 900 000 0000';
+/** The CV's summary lines; undefined where the CV has none (teaching, research). */
+const summaries: Partial<Record<CvSlug, readonly string[]>> = owner.cvSummaries ?? {};
+const summaryOf = (slug: CvSlug) => summaries[slug];
 const modelFor = (slug: CvSlug, phone?: string): CvModel => buildCvModel(slug, loadCvSources({ siteUrl: SITE_URL, phone }));
 /** Contact line 2, in order: email, GitHub, LinkedIn, the mobile number (when given), the portfolio. */
 const contactLine = (phone: string | undefined) => [
@@ -96,11 +99,16 @@ describe('CV content inputs', () => {
     assert.equal(cvDocumentTitle('it', owner.name.full), 'Charles Darwin C. Maddela – IT CV');
   });
 
-  it('has a summary of at most 350 characters for every CV', () => {
+  it('has a summary of at most 350 characters on the industry CVs only (Harvard: none on teaching and research)', () => {
     for (const slug of CV_SLUGS) {
-      const summary = owner.cvSummaries?.[slug];
-      assert.ok(summary && summary.length <= 350, slug);
+      const lines = summaryOf(slug);
+      if (CV_SPECS[slug].sections.includes('summary')) assert.ok(lines && lines.join(' ').length <= 350, slug);
+      else assert.equal(lines, undefined, slug);
     }
+    assert.deepEqual(
+      CV_SLUGS.filter((slug) => CV_SPECS[slug].sections.includes('summary')),
+      ['engineering', 'it'],
+    );
   });
 });
 
@@ -121,11 +129,16 @@ describe('CV model (one source for the page, PDF and DOCX)', () => {
       assert.equal(model.contact[3]?.href, undefined);
     });
 
-    it(`${slug}: opens with the summary and its document title`, () => {
+    it(`${slug}: opens with the summary (one paragraph per line) where it has one, and its document title`, () => {
       const model = modelFor(slug);
       assert.equal(model.title, cvDocumentTitle(slug, owner.name.full));
-      assert.equal(model.sections[0]?.id, 'summary');
-      assert.deepEqual(model.sections[0]?.blocks, [{ kind: 'text', text: owner.cvSummaries?.[slug] }]);
+      const lines = summaryOf(slug);
+      if (lines) {
+        assert.equal(model.sections[0]?.id, 'summary');
+        assert.deepEqual(model.sections[0]?.blocks, lines.map((text) => ({ kind: 'text', text })));
+      } else {
+        assert.ok(model.sections.every((section) => section.id !== 'summary'));
+      }
     });
   }
 
@@ -179,10 +192,13 @@ for (const slug of CV_SLUGS) {
       assert.match(list, /href="https:\/\/chadmaddela\.github\.io\/"/);
     });
 
-    it('shows the summary under the contact block', async () => {
+    it('shows the summary under the contact block (engineering and IT only)', async () => {
       const { main } = await loadPage(route(slug));
-      const section = /<section[^>]*data-cv-section="summary"[\s\S]*?<\/section>/.exec(main)?.[0] ?? '';
-      assert.ok(flat(decode(section)).includes(owner.cvSummaries?.[slug] ?? '(none)'));
+      const section = /<section[^>]*data-cv-section="summary"[\s\S]*?<\/section>/.exec(main)?.[0];
+      const lines = summaryOf(slug);
+      if (!lines) return assert.equal(section, undefined);
+      const paragraphs = [...(section ?? '').matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => flat(decode(m[1] ?? '')).trim());
+      assert.deepEqual(paragraphs, lines);
     });
 
     it('links the PDF and the Word file from the toolbar', async () => {
@@ -280,11 +296,13 @@ for (const slug of CV_SLUGS) {
       assert.equal(spec.sections.at(-1), 'additional');
     });
 
-    it('has a text PDF of at most two pages', async () => {
+    // Chad, 2026-12-13: three pages accepted for engineering and IT (summary and spacing).
+    const maxPages = slug === 'engineering' || slug === 'it' ? 3 : 2;
+    it(`has a text PDF of at most ${maxPages} pages`, async () => {
       const file = new URL(`cv/${pdfName(slug)}`, dist);
       assert.ok(existsSync(file), `missing ${pdfName(slug)}`);
       const pdf = readPdf(await readFile(file));
-      assert.ok(pdf.pages >= 1 && pdf.pages <= 2, `${pdf.pages} pages`);
+      assert.ok(pdf.pages >= 1 && pdf.pages <= maxPages, `${pdf.pages} pages`);
       assert.equal(pdf.images, false);
       const text = flat(pdf.text);
       assert.ok(text.includes(owner.name.full));
@@ -302,7 +320,7 @@ for (const slug of CV_SLUGS) {
       assert.equal(lines[0], model.name);
       assert.ok(lines.includes(owner.city ?? '(none)'), 'line 1: the city');
       assert.ok(lines.includes(contactLine(CV_PHONE).join(' · ')), 'line 2: the contact line');
-      assert.ok(text.includes(owner.cvSummaries?.[slug] ?? '(none)'));
+      for (const line of summaryOf(slug) ?? []) assert.ok(lines.includes(line), `summary line: ${line.slice(0, 50)}`);
       const bullets = model.sections.flatMap((section) =>
         section.blocks.flatMap((block) => (block.kind === 'entry' && block.bullets ? block.bullets.items : [])),
       );

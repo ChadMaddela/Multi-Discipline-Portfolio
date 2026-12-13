@@ -5,7 +5,7 @@
  * on paper whatever the site's colour mode.
  *
  * One Harvard-style system (Mignone Center guidance): a common serif at
- * 10pt, equal ¾-inch margins, emphasis by bold, capitals and white space
+ * 10pt, equal 0.6-inch margins, emphasis by bold, capitals and white space
  * only; key facts (organisation, degree, title) on the left, location and
  * dates on the right; no colour, boxes or shading. Newsreader is the site's
  * self-hosted serif; the CV uses its fixed weights (below), embedded in the
@@ -98,7 +98,8 @@
 
 @page {
   size: A4;
-  margin: 0.75in;
+  /* 0.6": within the usual 0.5–1" for a Harvard-style CV (Chad, 2026-12-13). */
+  margin: 0.6in;
 
   @bottom-right {
     content: 'Page ' counter(page) ' of ' counter(pages);
@@ -132,7 +133,7 @@ body {
   font-size: 10pt;
   font-optical-sizing: auto;
   font-kerning: normal;
-  line-height: 1.18;
+  line-height: 1.25;
   text-rendering: optimizeLegibility;
 }
 
@@ -195,7 +196,7 @@ a:hover {
   width: 210mm;
   min-height: 297mm;
   margin: 1rem auto 3rem;
-  padding: 0.75in;
+  padding: 0.6in;
   background: var(--cv-paper);
 }
 
@@ -269,7 +270,7 @@ a:hover {
 /* ---- Sections ---------------------------------------------------------- */
 
 .cv-section {
-  margin-top: 7pt;
+  margin-top: 8pt;
 }
 
 .cv-section > h2 {
@@ -285,7 +286,12 @@ a:hover {
 /* ---- Entries: left = what and where, right = location and dates ------- */
 
 .cv-entry {
-  margin-top: 3pt;
+  margin-top: 3.5pt;
+}
+
+/* A clear gap between one entry (a role, a degree, a project) and the next. */
+.cv-entry + .cv-entry {
+  margin-top: 9pt;
 }
 
 .cv-entry-head {
@@ -340,6 +346,16 @@ a:hover {
   break-inside: avoid;
 }
 
+/* Training: a clear gap between rows, the full entry gap around a row of more than one line. */
+.cv-list-spaced > li + li {
+  margin-top: 4.5pt;
+}
+
+.cv-list-spaced > li:has(> ul, > p) + li,
+.cv-list-spaced > li + li:has(> ul, > p) {
+  margin-top: 9pt;
+}
+
 .cv-inline-list {
   display: inline;
   padding: 0;
@@ -365,6 +381,11 @@ a:hover {
 .cv-refs > li {
   margin-top: 3pt;
   break-inside: avoid;
+}
+
+/* The same gap as between entries. */
+.cv-refs > li + li {
+  margin-top: 9pt;
 }
 
 .cv-ref-title,

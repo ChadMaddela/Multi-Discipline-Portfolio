@@ -80,14 +80,17 @@ export const profile = [
     languages: ['English', 'Filipino'],
     references: 'Available upon request.',
     // Approved by Chad, 2026-12-13, with his figures (experience bullets).
+    // Industry CVs only: the teaching and research CVs keep the Harvard
+    // format with no summary (Chad, 2026-12-13).
+    // Each line is its own paragraph; IT split by field (Chad, 2026-12-13).
     cvSummaries: {
-      engineering:
+      engineering: [
         'Licensed civil engineer (PRC, 2018; B.S. Civil Engineering, FEU Institute of Technology) on the developer’s side of residential and estate projects since 2018: QA and project engineer at SM Development Corporation (all units of Vine Residences’ five towers), then project officer at Ortigas Land and Ayala Land Inc. (contracts up to PHP 30 million).',
-      teaching:
-        'Licensed civil engineer and part-time instructor at TUP Manila’s Physics Department (AY 2025–2026), teaching Statics, Dynamics and Mechanics of Deformable Bodies, University Physics, and STS to classes of about 55 engineering and technical students, with field experience from SMDC, Ortigas Land and Ayala Land projects.',
-      research:
-        'Research collaborator on AI-based road condition monitoring at TUP Manila: developed the RCMED dashboard for the Department of Public Works and Highways and co-authored six conference papers (two published, four accepted) on road damage detection and severity classification.',
-      it: 'Security managed services associate at Accenture, assessing 13 Android apps per day with static and dynamic analysis (JADX, Frida, HTTP Toolkit). Web developer: built the RCMED dashboard (React, Django REST Framework, PostgreSQL, AWS) and an adaptive flashcard system; Skillsoft courses in CEH v13 and OWASP Top 10.',
+      ],
+      it: [
+        'Security managed services associate at Accenture, assessing 13 Android apps per day with static and dynamic analysis (JADX, Frida, HTTP Toolkit); Skillsoft courses in CEH v13 and OWASP Top 10.',
+        'Web developer: built the RCMED dashboard (React, Django REST Framework, PostgreSQL, AWS) and an adaptive flashcard system.',
+      ],
     },
   },
 ] satisfies ProfileInput[];

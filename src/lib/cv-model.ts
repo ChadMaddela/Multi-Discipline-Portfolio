@@ -52,6 +52,8 @@ export interface CvEntryBlock {
 /** One-line rows: left text, right date; optionally a list under it. */
 export interface CvRowsBlock {
   readonly kind: 'rows';
+  /** A clear gap between rows, as between entries (rows of more than one line). */
+  readonly spaced?: boolean | undefined;
   readonly rows: readonly {
     readonly left: CvRich;
     readonly right?: string | undefined;
@@ -282,8 +284,8 @@ export function buildCvModel(slug: CvSlug, sources: CvSources): CvModel {
 
   const build: Record<CvSectionId, () => CvBlock[]> = {
     summary: () => {
-      const text = profile.cvSummaries?.[slug];
-      return text ? [{ kind: 'text', text }] : [];
+      const lines = profile.cvSummaries?.[slug] ?? [];
+      return lines.map((text) => ({ kind: 'text', text }));
     },
 
     licensure: () =>
@@ -433,7 +435,7 @@ export function buildCvModel(slug: CvSlug, sources: CvSources): CvModel {
         }),
         ...developmentTraining.map(credentialRow),
       ];
-      return rows.length > 0 ? [{ kind: 'rows', rows }] : [];
+      return rows.length > 0 ? [{ kind: 'rows', spaced: true, rows }] : [];
     },
 
     certifications: () => {

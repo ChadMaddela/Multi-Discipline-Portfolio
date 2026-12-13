@@ -5,15 +5,15 @@
  * Built for applicant tracking systems as much as for people: one column of
  * ordinary paragraphs (no tables, text boxes or columns), real Word bullets,
  * section headings as Heading 1, right-aligned locations and dates by a
- * right tab stop. Harvard look: Times New Roman 10pt, A4, ¾-inch margins,
+ * right tab stop. Harvard look: Times New Roman 10pt, A4, 0.6-inch margins,
  * bold organisation, italic title, capitalised headings over a hairline rule.
  */
 import { writeZip } from './zip.mjs';
 
-/** A4 and ¾-inch margins, in twentieths of a point. */
+/** A4 and 0.6-inch margins, in twentieths of a point. */
 const PAGE_WIDTH = 11906;
 const PAGE_HEIGHT = 16838;
-const MARGIN = 1080;
+const MARGIN = 864;
 const RIGHT_TAB = PAGE_WIDTH - 2 * MARGIN;
 const FONT = 'Times New Roman';
 
@@ -50,10 +50,12 @@ function documentXml(model) {
   /** Left content, then a right-aligned value on the same line. */
   const tabbed = (style, left, right) => paragraph(style, `${left}${right ? `${tab}${run(right)}` : ''}`);
 
-  const blockXml = (block) => {
+  const blockXml = (block, index, blocks) => {
     switch (block.kind) {
       case 'entry': {
-        let out = tabbed('CvEntryHead', run(block.heading, { bold: true }), block.headingRight);
+        // A clear gap between one entry and the next, as on the page (cv.css).
+        const style = blocks[index - 1]?.kind === 'entry' ? 'CvEntryHeadNext' : 'CvEntryHead';
+        let out = tabbed(style, run(block.heading, { bold: true }), block.headingRight);
         if (block.subheading || block.subheadingRight) {
           out += tabbed('CvEntrySub', block.subheading ? run(block.subheading, { italic: true }) : '', block.subheadingRight);
         }
@@ -63,8 +65,8 @@ function documentXml(model) {
       }
       case 'rows':
         return block.rows
-          .map((row) => {
-            let out = tabbed('CvRow', rich(row.left), row.right);
+          .map((row, rowIndex) => {
+            let out = tabbed(block.spaced && rowIndex > 0 ? 'CvRowNext' : 'CvRow', rich(row.left), row.right);
             if (row.items) out += paragraph('CvBody', run(row.items.join('; ')));
             if (row.note) out += paragraph('CvBody', rich(row.note));
             return out;
@@ -74,13 +76,13 @@ function documentXml(model) {
         return paragraph('CvBody', run(block.items.map((item) => item.text).join('; ')));
       case 'references':
         return block.items
-          .map((item) => {
+          .map((item, itemIndex) => {
             const authors = item.authors
               .map((author, index) => `${index > 0 ? run(', ') : ''}${run(author.name, { bold: author.own })}`)
               .join('');
             const venue = `${run(item.venue, { italic: true })}${item.doi ? run(`, doi: ${item.doi}`) : ''}`;
             return (
-              paragraph('CvEntryHead', run(item.title, { bold: true })) +
+              paragraph(itemIndex > 0 ? 'CvEntryHeadNext' : 'CvEntryHead', run(item.title, { bold: true })) +
               tabbed('CvEntrySub', venue, item.status) +
               paragraph('CvBody', authors)
             );
@@ -126,8 +128,10 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     rPr: '<w:b/><w:caps/><w:spacing w:val="16"/>',
   }),
   style('CvEntryHead', 'CV Entry', { pPr: `<w:keepNext/>${rightTab}<w:spacing w:before="60"/>` }),
+  style('CvEntryHeadNext', 'CV Entry (next)', { basedOn: 'CvEntryHead', pPr: `<w:keepNext/>${rightTab}<w:spacing w:before="180"/>` }),
   style('CvEntrySub', 'CV Entry Title', { pPr: `<w:keepNext/>${rightTab}` }),
   style('CvRow', 'CV Row', { pPr: `${rightTab}<w:spacing w:before="40"/>` }),
+  style('CvRowNext', 'CV Row (next)', { basedOn: 'CvRow', pPr: `${rightTab}<w:spacing w:before="180"/>` }),
   style('CvBody', 'CV Body', { pPr: '<w:spacing w:before="20"/>' }),
   style('ListBullet', 'List Bullet', {
     pPr: '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:before="10"/><w:ind w:left="300" w:hanging="220"/>',

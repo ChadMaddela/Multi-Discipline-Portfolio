@@ -78,14 +78,24 @@ export const Profile = z
     /** The references line at the end of each CV ("Available upon request."). */
     references: z.string().trim().min(1).optional(),
     /**
-     * One short summary per CV, shown under the contact block. Optional per
+     * One short summary per CV, shown under the contact block: one to three
+     * lines (each its own paragraph), 350 characters in all. Optional per
      * CV; a CV without one has no Summary section.
      */
     cvSummaries: z
-      .object(Object.fromEntries(CV_SLUGS.map((slug) => [slug, z.string().trim().min(1).max(350).optional()])) as Record<
-        (typeof CV_SLUGS)[number],
-        z.ZodOptional<z.ZodString>
-      >)
+      .object(
+        Object.fromEntries(
+          CV_SLUGS.map((slug) => [
+            slug,
+            z
+              .array(z.string().trim().min(1))
+              .min(1)
+              .max(3)
+              .refine((lines) => lines.join(' ').length <= 350, { message: 'A CV summary is at most 350 characters' })
+              .optional(),
+          ]),
+        ) as Record<(typeof CV_SLUGS)[number], z.ZodOptional<z.ZodArray<z.ZodString>>>,
+      )
       .strict()
       .optional(),
   })

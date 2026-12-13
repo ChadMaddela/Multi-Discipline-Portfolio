@@ -44,7 +44,7 @@ const { block } = Astro.props;
 
 {
   block.kind === 'rows' && (
-    <ul class="cv-list">
+    <ul class:list={['cv-list', block.spaced && 'cv-list-spaced']}>
       {block.rows.map((row) => (
         <li data-issuer={row.issuer}>
           <div class="cv-row">
