@@ -10,7 +10,7 @@
  * and `place` is that exam's (spec Section 3), so they are labelled as the
  * board exam. The rating is not rendered, at the owner's request.
  */
-import { formatPartialDate, toDatetimeAttr } from '@/lib/dates';
+import { formatPartialDate } from '@/lib/dates';
 import { CREDENTIAL_TYPE_LABELS } from '@/lib/select';
 import { resolved } from '@/lib/todo';
 import type { CredentialEntry } from '@/schemas/credentials';
@@ -28,15 +28,17 @@ const issued = resolved(credential.issued);
 const examYear = typeof issued === 'string' ? formatPartialDate(issued) : undefined;
 const headingId = `credential-${credential.id}`;
 
-const facts: { label: string; value: string | undefined; datetime?: string | undefined }[] = [
-  { label: 'License no.', value: credential.licenseNo },
+// "PRC License No. 0161021" (owner's wording, 2026-12-13): issuer, type and
+// number in one line. The board rating and the validity date stay in the
+// data but are not shown, at the owner's request.
+const typeLabel = type && CREDENTIAL_TYPE_LABELS[type];
+const licenseLine =
+  type === 'license' && credential.licenseNo
+    ? [issuer, `${typeLabel} No. ${credential.licenseNo}`].filter(Boolean).join(' ')
+    : undefined;
+
+const facts: { label: string; value: string | undefined }[] = [
   { label: 'Board exam', value: [examYear, credential.place].filter(Boolean).join(', ') || undefined },
-  // The board rating stays in the data but is not shown (Chad, 2026-12-13).
-  {
-    label: 'Valid until',
-    value: credential.validUntil && formatPartialDate(credential.validUntil),
-    datetime: credential.validUntil && toDatetimeAttr(credential.validUntil),
-  },
 ];
 const shown = facts.filter((fact) => fact.value);
 ---
@@ -46,11 +48,17 @@ const shown = facts.filter((fact) => fact.value);
     <p class="text-lead text-fg-muted">{holder}</p>
     <h3 id={headingId} class="text-h2 font-medium">{credential.title}</h3>
     {
-      (type || issuer) && (
-        <p class="flex flex-wrap gap-x-3 font-ui text-meta text-fg-muted">
-          {type && <span data-credential-type={type}>{CREDENTIAL_TYPE_LABELS[type]}</span>}
-          {issuer && <span>{issuer}</span>}
+      licenseLine ? (
+        <p class="font-ui text-meta tabular-nums text-fg-muted" data-credential-type={type}>
+          {licenseLine}
         </p>
+      ) : (
+        (type || issuer) && (
+          <p class="flex flex-wrap gap-x-3 font-ui text-meta text-fg-muted">
+            {type && <span data-credential-type={type}>{typeLabel}</span>}
+            {issuer && <span>{issuer}</span>}
+          </p>
+        )
       )
     }
   </div>
@@ -60,9 +68,7 @@ const shown = facts.filter((fact) => fact.value);
         {shown.map((fact) => (
           <div class="flex flex-col gap-2 border-t border-accent pt-2">
             <dt class="type-label text-fg-muted">{fact.label}</dt>
-            <dd class="font-ui text-meta tabular-nums">
-              {fact.datetime ? <time datetime={fact.datetime}>{fact.value}</time> : fact.value}
-            </dd>
+            <dd class="font-ui text-meta tabular-nums">{fact.value}</dd>
           </div>
         ))}
       </dl>

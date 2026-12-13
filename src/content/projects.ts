@@ -223,14 +223,22 @@ function builtProjects(): ProjectInput[] {
     built('maven-capitol-commons', 'Maven @ Capitol Commons', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', 4,
       // Ortigas Land and CTBUH Skyscraper Center listings.
       '62-storey residential tower at Capitol Commons, Pasig City.'),
-    built('the-empress', 'The Empress', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land'),
+    built('the-empress', 'The Empress', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', undefined,
+      // Ortigas Land, Inquirer and BusinessWorld coverage.
+      '56-storey residential tower at Capitol Commons, Ortigas Center, Pasig City.'),
     // Chad: "Vine Residences I am QA Engineer".
     built('vine-residences', 'Vine Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', 6,
       // SMDC property page and Inquirer coverage.
       'Five residential towers on a 3.1-hectare site in Novaliches, Quezon City.'),
-    built('glam-residences', 'Glam Residences', 'SM Development Corporation', 'Project Engineer', smdcEngineerScope, 'smdc-project-engineer'),
-    built('trees-residences', 'Trees Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
-    built('shore-residences', 'Shore Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
-    built('grass-residences', 'Grass Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer'),
+    // Summaries below from SMDC property pages and Inquirer/Philstar coverage
+    // (2026-12-13). Tower counts are left out where sources disagree.
+    built('glam-residences', 'Glam Residences', 'SM Development Corporation', 'Project Engineer', smdcEngineerScope, 'smdc-project-engineer', undefined,
+      '45-storey residential tower on EDSA in South Triangle, Quezon City.'),
+    built('trees-residences', 'Trees Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
+      '8.3-hectare master-planned residential community near SM City Fairview, Quezon City.'),
+    built('shore-residences', 'Shore Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
+      'Resort-style residential complex in the Mall of Asia Complex, Pasay City.'),
+    built('grass-residences', 'Grass Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
+      'Residential towers beside SM City North EDSA, linked to the mall by a covered bridgeway, Quezon City.'),
   ];
 }
