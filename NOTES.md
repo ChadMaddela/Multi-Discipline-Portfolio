@@ -65,9 +65,8 @@ engineering, development; prose: teaching) and, on /engineering, the role's
 developments with their shared scope. `ProjectList` takes per-route
 labelled `details`.
 
-- **Project titles are not links until Phase 5.** `ProjectList` used to link
-  every title to `/projects/[slug]`, which does not exist yet (that included
-  /security). The hub's featured cards still link there; Phase 5 resolves it.
+- **Project titles were not links until Phase 5**, when `/projects/[slug]`
+  arrived. They now link to the case study everywhere (see Phase 5).
 - **Content order is restored.** `getCollection` sorts by id, so lists came
   out alphabetical (courses, CEH courses). The accessors now sort by the
   content files' order. This changed /security's credential order too.
@@ -79,6 +78,44 @@ labelled `details`.
 - **Domain descriptions are drafts** stored as `todo('DRAFT …')`.
 - `tests/domain-pages.test.ts` replaces `security-page.test.ts`: shared guards
   on all five routes, then per-route checks.
+
+## Phase 5: /projects and case studies (2026-12-13)
+
+Filter views are pre-rendered pages and the pills are plain links, so the
+filter works with JS off and every view has its own URL.
+
+- **URLs.** `/projects/` lists all 12 publishable projects (indexable).
+  `/projects/<domain>/` lists one domain's (`noindex, follow`, canonical to
+  itself). `/projects/<id>/` is the case study. `[slug].astro` is the only
+  dynamic route and builds both kinds; the schema already stops a project id
+  from equalling a domain slug. There is no `/projects/all/`.
+- **`?domain=` is an alias only.** A hashed inline script on `/projects/`
+  alone (`src/lib/project-alias.ts`, passed to BaseLayout as
+  `preludeScript`) sends `?domain=security` to `/projects/security/` with
+  `location.replace`, keeping the hash. `all`, unknown, empty or repeated
+  values stay on All; with JS off the All list shows. The site never emits
+  `?domain=` links.
+- **Ordering.** All is content order (RCMED first). A domain view is the
+  same list as that domain's route: featured first, then content order.
+  Only `domains` is read, so RCMED's withheld security tag never files it
+  under Security.
+- **Teaching has no projects.** Its view and pill exist with count 0, and
+  the page says "No projects tagged Teaching yet." with a link to /teaching.
+- **Case study accent.** A single-domain project takes that domain's accent;
+  a multi-domain one (RCMED, Flashcard System, the portfolio) stays neutral,
+  and its accent bar shows every tag at equal width. Picking a "primary"
+  domain would rank one above the others, and the content has no field
+  that says which is primary.
+- **Related experience** on a case study uses the same rule as the domain
+  routes (`isShownRole`): a role hidden there is hidden here.
+- **Titles link everywhere.** `ProjectList` titles and the developments
+  listed under a role on /engineering link to the case study.
+- **check-dist now fails on dead internal links and on gated link URLs.**
+  The header's About and Contact point to Phase 6 pages, so they are listed
+  in `PLANNED_PAGES` (reported, not failed); the check fails once either
+  page exists, so the list cannot go stale.
+- `tests/projects-page.test.ts` checks the built pages with no script run.
+  The shared page guards moved to `tests/dist-helpers.ts`.
 
 ## Decisions log (judgment calls not in the spec)
 

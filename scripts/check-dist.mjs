@@ -7,21 +7,59 @@
  *   - CSP has no 'unsafe-inline' / 'unsafe-eval'
  *   - every inline <script>/<style> body is hashed in the CSP
  *   - has no style="" attributes
+ *   - every internal href (starting with the base path) resolves to a file
+ *     or page in dist/, so no link points at a page that was not built
  * Every text file (html/css/js/xml/txt/json/svg/webmanifest):
  *   - no "accenture.com" (work address must never appear)
+ *   - no project link URL that is not cleared, on its own and through its
+ *     project (Course Booking's repositories, while their gate is pending)
  *   - not the owner's phone number (D2), in any formatting. The number is not
  *     stored in this repo: only its SHA-256 fingerprint (the 10 national
  *     digits). Each file's digits are joined and every 10-digit window is
  *     hashed and compared, so separators, +63 or a leading 0 don't hide it.
  */
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { projects } from '../src/content/projects.ts';
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const TEXT = /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/;
+/** Same default as astro.config.mjs; CI sets BASE_PATH for another host. */
+const BASE = `${(process.env['BASE_PATH'] ?? '/').replace(/\/+$/, '')}/`;
+
+/**
+ * Routes the header already links to that a later phase builds (Phase 6:
+ * about, contact). Reported, not failed, until they exist; once one is
+ * built it must be removed from here (the check fails otherwise).
+ */
+const PLANNED_PAGES = ['about/', 'contact/'];
+const plannedSeen = new Set();
+
+const cleared = (entry) => entry.clearance?.status === 'cleared';
+/** Link URLs that must not ship: the link or its project is not cleared. */
+const GATED_URLS = projects.flatMap((project) =>
+  Array.isArray(project.links)
+    ? project.links.filter((link) => !cleared(link) || !cleared(project)).map((link) => link.url)
+    : [],
+);
+
+/**
+ * The dist/ file an internal href serves, or undefined when it is outside the
+ * base path. Pages end in "/" (trailingSlash: 'always'); a last segment with
+ * a dot is a file.
+ */
+const distFileFor = (path) => {
+  if (!path.startsWith(BASE)) return undefined;
+  const rest = path.slice(BASE.length);
+  const last = rest.split('/').at(-1) ?? '';
+  if (last.includes('.')) return join(DIST, rest);
+  return join(DIST, rest.endsWith('/') || rest === '' ? rest : `${rest}/`, 'index.html');
+};
 
 const FORBIDDEN = [{ id: 'work-email-domain', test: /accenture\.com/i }];
 
@@ -65,6 +103,9 @@ for await (const file of walk(DIST)) {
     }
   }
   if (containsPhone(text)) failures.push(`${rel}  [phone] the owner's phone number appears (D2)`);
+  for (const url of GATED_URLS) {
+    if (text.includes(url)) failures.push(`${rel}  [gated-link] link not cleared for publication: ${url}`);
+  }
 
   if (!file.endsWith('.html')) continue;
   pages += 1;
@@ -94,13 +135,36 @@ for await (const file of walk(DIST)) {
     }
   }
   if (/<[a-z][^>]*\sstyle=/i.test(text)) failures.push(`${rel}  [style-attribute] inline style attribute`);
+
+  for (const match of text.matchAll(/\shref="(\/(?!\/)[^"]*)"/g)) {
+    const path = decodeURI(match[1].replaceAll('&amp;', '&').replace(/[?#].*$/, ''));
+    const target = distFileFor(path);
+    const planned = PLANNED_PAGES.find((page) => path === `${BASE}${page}`);
+    if (planned !== undefined && target !== undefined && !existsSync(target)) {
+      plannedSeen.add(planned);
+      continue;
+    }
+    if (target === undefined) failures.push(`${rel}  [internal-link] outside the base path ${BASE}: ${match[1]}`);
+    else if (!existsSync(target)) failures.push(`${rel}  [internal-link] no page or file in dist/ for ${match[1]}`);
+  }
 }
 
 if (pages === 0) failures.push('dist/ has no HTML pages: run `npm run build` first');
+for (const page of PLANNED_PAGES) {
+  if (existsSync(join(DIST, page, 'index.html'))) {
+    failures.push(`scripts/check-dist.mjs  [planned-page] ${page} is built now: remove it from PLANNED_PAGES`);
+  }
+}
+if (plannedSeen.size > 0) {
+  console.warn(`check-dist: links to planned pages not built yet: ${[...plannedSeen].map((p) => BASE + p).join(', ')}`);
+}
+if (GATED_URLS.length === 0) console.warn('check-dist: no gated project links to look for');
 
 if (failures.length > 0) {
   console.error(`check-dist: ${failures.length} problem(s)\n`);
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log(`check-dist: OK (${pages} pages, ${textFiles} text files; CSP hashed, no forbidden strings)`);
+console.log(
+  `check-dist: OK (${pages} pages, ${textFiles} text files; CSP hashed, internal links resolve, no forbidden strings or gated links)`,
+);
