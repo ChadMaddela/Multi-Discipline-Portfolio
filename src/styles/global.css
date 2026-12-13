@@ -67,7 +67,8 @@
 }
 
 /* Named variant instead of the arbitrary aria-[current=page]: form. */
-@custom-variant current-page (&[aria-current='page']);
+/* The current page ('page') or a page inside the current section ('true'). */
+@custom-variant current-page (&:is([aria-current='page'], [aria-current='true']));
 
 /* A card whose link has keyboard focus (the link is stretched over the card). */
 @custom-variant card-focus (&:has(a:focus-visible));

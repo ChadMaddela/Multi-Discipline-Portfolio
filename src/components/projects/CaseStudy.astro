@@ -22,6 +22,7 @@
 import DomainBar from '@/components/DomainBar.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import DomainSection from '@/components/domain/DomainSection.astro';
+import PublicationList from '@/components/domain/PublicationList.astro';
 import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
 import { isCleared } from '@/lib/publish';
 import { resolved } from '@/lib/todo';
@@ -29,6 +30,7 @@ import { href } from '@/lib/url';
 import type { DomainEntry } from '@/schemas/domains';
 import type { ExperienceEntry } from '@/schemas/experience';
 import type { ProjectEntry } from '@/schemas/projects';
+import type { PublicationEntry } from '@/schemas/research';
 
 interface Props {
   project: ProjectEntry;
@@ -36,9 +38,13 @@ interface Props {
   domains: readonly DomainEntry[];
   /** The related role, when it is shown anywhere (see getShownRole). */
   role?: ExperienceEntry | undefined;
+  /** Papers from research entries that reference this project (RCMED). */
+  publications?: readonly PublicationEntry[];
+  /** The owner's name as author lists carry it, for bolding. */
+  authorName: string;
 }
 
-const { project, domains, role } = Astro.props;
+const { project, domains, role, publications = [], authorName } = Astro.props;
 const domainById = new Map(domains.map((domain) => [domain.id, domain]));
 const tags = project.domains.flatMap((slug) => domainById.get(slug) ?? []);
 const shortTitle = project.shortTitle === project.title ? undefined : project.shortTitle;
@@ -54,6 +60,8 @@ const prose = [
 const links = (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance));
 
 const roleTitle = role && resolved(role.title);
+/** The Role section already names it (civil projects): show only org and dates. */
+const roleRepeated = roleTitle !== undefined && roleTitle === project.role;
 const roleOrg = role && [role.org, role.unit].filter(Boolean).join(', ');
 const rolePeriod = role && formatPeriods(role);
 const roleStart = role?.periods.map((p) => resolved(p.start)).find((value) => value !== undefined);
@@ -119,10 +127,25 @@ const roleStart = role?.periods.map((p) => resolved(p.start)).find((value) => va
   }
 
   {
+    publications.length > 0 && (
+      <DomainSection id="publications" label="Publications">
+        <div class="flex flex-col gap-6">
+          <PublicationList publications={publications} authorName={authorName} />
+          <p class="type-label">
+            <a href={href('/research/#publications')} class="underline decoration-accent hover:text-accent-text">
+              Research page
+            </a>
+          </p>
+        </div>
+      </DomainSection>
+    )
+  }
+
+  {
     roleTitle && (
       <DomainSection id="experience" label="Experience">
         <div class="flex flex-col gap-1">
-          <p class="text-lead">{roleTitle}</p>
+          {!roleRepeated && <p class="text-lead">{roleTitle}</p>}
           <p class="flex flex-wrap gap-x-2 font-ui text-meta text-fg-muted">
             <span>{roleOrg}</span>
             {rolePeriod && <span aria-hidden="true">·</span>}

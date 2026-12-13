@@ -12,7 +12,8 @@
 import CaseStudy from '@/components/projects/CaseStudy.astro';
 import ProjectIndex from '@/components/projects/ProjectIndex.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getDomains, getProfile, getProjectsInContentOrder, getShownRole } from '@/lib/collections';
+import { getDomains, getListedResearch, getProfile, getProjectsInContentOrder, getShownRole } from '@/lib/collections';
+import { resolved } from '@/lib/todo';
 import { displayName } from '@/lib/display-name';
 import { DOMAIN_SLUGS, type DomainSlug } from '@/lib/domains';
 import { filterCounts, selectProjectIndex } from '@/lib/select';
@@ -42,6 +43,10 @@ const filterDomain = props.kind === 'filter' ? domains.find((d) => d.id === prop
 if (props.kind === 'filter' && filterDomain === undefined) throw new Error(`domain entry missing: ${props.domain}`);
 
 const project = props.kind === 'case' ? props.project : undefined;
+const research = project ? await getListedResearch() : [];
+const publications = research
+  .filter((entry) => entry.projectRef === project?.id)
+  .flatMap((entry) => resolved(entry.publications) ?? []);
 const role = project?.relatedExperience === undefined ? undefined : await getShownRole(project.relatedExperience);
 /** A single-domain project takes that domain's accent; a multi-domain one stays neutral (see CaseStudy). */
 const accent = project?.domains.length === 1 ? project.domains[0] : undefined;
@@ -62,7 +67,13 @@ const accent = project?.domains.length === 1 ? project.domains[0] : undefined;
 {
   project && (
     <BaseLayout title={`${project.shortTitle} · ${name}`} description={project.summary} domain={accent}>
-      <CaseStudy project={project} domains={domains} role={role} />
+      <CaseStudy
+        project={project}
+        domains={domains}
+        role={role}
+        publications={publications}
+        authorName={profile.authorName}
+      />
     </BaseLayout>
   )
 }
