@@ -15,9 +15,11 @@ interface Props {
   domain: DomainEntry;
   /** The first column sits flush with the page edge at `lg`. */
   first: boolean;
+  /** False until every domain has a description (see DomainIndex). */
+  showDescription: boolean;
 }
 
-const { domain, first } = Astro.props;
+const { domain, first, showDescription } = Astro.props;
 const labelId = `domain-${domain.id}-label`;
 const audience = resolved(domain.audience);
 // "For firms, project owners": the audience is a lowercase-led phrase after "For".
@@ -57,9 +59,13 @@ const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
           </span>
         )
       }
-      <Maybe value={domain.description}>
-        {(text: string) => <span class="text-small text-fg-muted">{text}</span>}
-      </Maybe>
+      {
+        showDescription && (
+          <Maybe value={domain.description}>
+            {(text: string) => <span class="text-small text-fg-muted">{text}</span>}
+          </Maybe>
+        )
+      }
     </span>
   </a>
 </li>

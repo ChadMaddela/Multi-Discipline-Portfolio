@@ -35,19 +35,16 @@ export const experience = [
       },
       { label: 'Scripting', bullet: 5, terms: ['Python', 'Apps Script'] },
     ],
-    method: todo(
-      'assessment method, step by step, in Chad’s words. DRAFT for approval, five steps: ' +
-        '(1) "Static pass: decompile the APK in JADX; map manifest permissions, exported components and bundled SDKs." ' +
-        '(2) "Deobfuscate the code paths that matter: renamed classes, encrypted strings, reflection, dynamically loaded code." ' +
-        '(3) "Dynamic pass: hook suspect calls at runtime with Frida; capture and decrypt traffic with HTTP Toolkit." ' +
-        '(4) "Classify each component by behaviour and intent: benign, unauthorized, or malicious; spyware and exfiltration paths noted." ' +
-        '(5) "Escalate with impact and root cause to support triage and containment." ' +
-        'Steps 1–3 name specific techniques that are NOT in the bullets; keep only what Chad confirms he does.',
-    ),
-    confidentiality: todo(
-      'why no findings are shown. DRAFT for approval: "Assessments are client work under confidentiality: ' +
-        'no client names, samples or findings are published here." Confirm the wording matches the actual obligation.',
-    ),
+    // Method and confidentiality note approved by Chad, 2026-12-13.
+    method: [
+      'Static pass: decompile the APK in JADX; map manifest permissions, exported components and bundled SDKs.',
+      'Deobfuscate the code paths that matter: renamed classes, encrypted strings, reflection, dynamically loaded code.',
+      'Dynamic pass: hook suspect calls at runtime with Frida; capture and decrypt traffic with HTTP Toolkit.',
+      'Classify each component by behaviour and intent: benign, unauthorized, or malicious; spyware and exfiltration paths noted.',
+      'Escalate with impact and root cause to support triage and containment.',
+    ],
+    confidentiality:
+      'Assessments are client work under confidentiality: no client names, samples or findings are published here.',
   },
   {
     id: 'accenture-atas',
