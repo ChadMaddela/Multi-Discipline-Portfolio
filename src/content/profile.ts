@@ -7,14 +7,13 @@ export const profile = [
     // As his EDAS author pages list him (see research.ts). D6 quotes
     // "Charles Darwin C. Maddela"; the author lists carry no middle initial.
     authorName: 'Charles Darwin Maddela',
-    // Approved by Chad, 2026-12-13.
-    positioning:
-      'Licensed civil engineer, educator and full-stack developer building at the meeting point of infrastructure and software.',
+    // No positioning line: Chad removed it as redundant with the typed
+    // intent line (2026-12-13).
     // Chad's wording, 2026-12-13: one per domain, each read after "I'm a"
     // in the hub's typed line.
     intents: [
       { label: 'Civil Engineer', domain: 'engineering' },
-      { label: 'University Professor', domain: 'teaching' },
+      { label: 'University Instructor', domain: 'teaching' },
       { label: 'Research Collaborator', domain: 'research' },
       { label: 'Cybersecurity Analyst', domain: 'security' },
       { label: 'Web Developer', domain: 'development' },
