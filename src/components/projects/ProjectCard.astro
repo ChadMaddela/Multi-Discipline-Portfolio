@@ -1,0 +1,79 @@
+---
+/**
+ * One project on the /projects index views: a hairline box with a title-block
+ * footer, after the title block of an engineering drawing (Direction A,
+ * chosen by Chad 2026-12-13).
+ *
+ * Body: short title (linking to the case study) and summary. Footer: who the
+ * work was for and what kind it was, then the domain tags. A built project
+ * (one with an organization) shows the organization and Chad's role; a
+ * software project shows how many tools its stack names. Anything missing
+ * renders nothing. The full title, the stack itself and the source/live
+ * links live on the case study only.
+ *
+ * The title link is stretched over the card, so the card is one tab stop and
+ * one click target whose accessible name is the title. The card holds no
+ * other link. The accent bar on the top edge has one segment per domain tag.
+ */
+import DomainBar from '@/components/DomainBar.astro';
+import DomainTag from '@/components/DomainTag.astro';
+import { href } from '@/lib/url';
+import type { DomainEntry } from '@/schemas/domains';
+import type { ProjectEntry } from '@/schemas/projects';
+
+interface Props {
+  project: ProjectEntry;
+  domains: readonly Pick<DomainEntry, 'id' | 'accent' | 'shortLabel'>[];
+}
+
+const { project, domains } = Astro.props;
+const headingId = `project-${project.id}`;
+const tags = project.domains.flatMap((slug) => domains.find((domain) => domain.id === slug) ?? []);
+const toolCount = project.organization === undefined ? (project.stack?.length ?? 0) : 0;
+---
+
+<li
+  data-project={project.id}
+  class="group relative flex flex-col border border-rule outline-focus hover:border-rule-strong card-focus:outline-2 card-focus:outline-offset-3"
+>
+  <DomainBar domains={tags} class="absolute -top-px -left-px w-24" />
+  <article aria-labelledby={headingId} class="flex flex-1 flex-col">
+    <div class="flex flex-col gap-3 px-6 pt-6 pb-8">
+      <h2 id={headingId} class="text-lead italic">
+        <a
+          href={href(`/projects/${project.id}`)}
+          class="no-underline decoration-1 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none"
+        >
+          {project.shortTitle}
+        </a>
+      </h2>
+      {project.summary && <p class="text-small text-fg-muted">{project.summary}</p>}
+    </div>
+    <div class="mt-auto flex flex-col gap-2 border-t border-rule px-6 py-4">
+      {
+        project.organization && (
+          <p class="flex flex-col">
+            <span class="text-small">{project.organization}</span>
+            {project.role && <span class="font-ui text-meta text-fg-muted">{project.role}</span>}
+          </p>
+        )
+      }
+      {
+        toolCount > 0 && (
+          <p class="font-ui text-meta text-fg-muted">
+            <span class="tabular-nums">{toolCount}</span> {toolCount === 1 ? 'tool' : 'tools'}
+          </p>
+        )
+      }
+      <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
+        {
+          tags.map((domain) => (
+            <li class="flex">
+              <DomainTag domain={domain} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </article>
+</li>

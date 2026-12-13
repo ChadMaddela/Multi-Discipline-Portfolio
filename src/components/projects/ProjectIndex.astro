@@ -1,22 +1,23 @@
 ---
 /**
  * One view of the /projects index (spec Section 2): the h1, the count line
- * under it, the filter pills, then the projects as ProjectList rows (title
+ * under it, the filter pills, then the projects as ProjectCards (title
  * linking to the case study, every domain tag, the per-tag accent bar).
  *
  * The h1 is "Projects" on all six views, so switching pills does not move
  * the page; the view is named by the current pill, the count line and the
- * <title>. A view with no projects (Teaching, today) shows one sentence and
+ * <title>. Projects are ProjectCards in a grid (one column, two at sm, three
+ * at lg). A view with no projects (Teaching, today) shows one sentence and
  * a link to the domain's route instead of an empty list.
  *
  * Copy here is structural only: "Projects", "All", the count line and the
  * empty-state sentence. Every name and number comes from the content layer.
  */
-import ProjectList from '@/components/domain/ProjectList.astro';
 import type { ProjectFilter as Filter } from '@/lib/select';
 import { href } from '@/lib/url';
 import type { DomainEntry } from '@/schemas/domains';
 import type { ProjectEntry } from '@/schemas/projects';
+import ProjectCard from './ProjectCard.astro';
 import ProjectFilter from './ProjectFilter.astro';
 
 interface Props {
@@ -66,9 +67,11 @@ const countRest = domain ? `${noun} tagged ${domain.shortLabel}` : noun;
 
   {
     count > 0 && (
-      <div class="pb-section">
-        <ProjectList projects={projects} domains={domains} bar level={2} />
-      </div>
+      <ul class="grid gap-6 pb-section sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => (
+          <ProjectCard project={project} domains={domains} />
+        ))}
+      </ul>
     )
   }
 </div>

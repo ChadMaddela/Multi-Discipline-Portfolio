@@ -118,6 +118,24 @@ describe('/projects index views', { skip }, () => {
         }
       });
 
+      it('makes each card one link to its case study, with the title-block footer', async () => {
+        const { main } = await loadPage(routeOf(filter));
+        for (const row of rows(main)) {
+          const project = entries.find((p) => p.id === row.id);
+          assert.ok(project);
+          const links = [...row.html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+          assert.deepEqual(links, [`/projects/${row.id}/`], `${row.id}: card links`);
+          const text = decode(row.html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+          if (project.organization) {
+            assert.ok(text.includes(project.organization), `${row.id}: organization`);
+            if (project.role) assert.ok(text.includes(project.role), `${row.id}: role`);
+          } else if (project.stack) {
+            const n = project.stack.length;
+            assert.ok(text.includes(`${n} ${n === 1 ? 'tool' : 'tools'}`), `${row.id}: tool count`);
+          }
+        }
+      });
+
       it('passes the shared page guards and has one h1', async () => {
         const { html } = await loadPage(routeOf(filter));
         assertSharedGuards(html);
