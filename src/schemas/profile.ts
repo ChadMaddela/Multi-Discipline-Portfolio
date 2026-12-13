@@ -42,6 +42,8 @@ export const Profile = z
         message: 'Work (Accenture) address must never be published',
       }),
     location: z.string().trim().min(1),
+    /** City for the CVs' contact block; until supplied the CVs show `location`. */
+    city: z.string().trim().min(1).optional(),
     socials: z
       .array(
         z
@@ -75,6 +77,17 @@ export const Profile = z
     languages: z.array(z.string().trim().min(1)).min(1).optional(),
     /** The references line at the end of each CV ("Available upon request."). */
     references: z.string().trim().min(1).optional(),
+    /**
+     * One short summary per CV, shown under the contact block. Optional per
+     * CV; a CV without one has no Summary section.
+     */
+    cvSummaries: z
+      .object(Object.fromEntries(CV_SLUGS.map((slug) => [slug, z.string().trim().min(1).max(350).optional()])) as Record<
+        (typeof CV_SLUGS)[number],
+        z.ZodOptional<z.ZodString>
+      >)
+      .strict()
+      .optional(),
   })
   .strict();
 

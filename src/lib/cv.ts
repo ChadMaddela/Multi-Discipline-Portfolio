@@ -21,6 +21,7 @@ export type CvSlug = (typeof CV_SLUGS)[number];
 
 /** Section kinds a CV is assembled from; headings are structural copy. */
 export const CV_SECTION_HEADINGS = {
+  summary: 'Summary',
   licensure: 'Licensure',
   education: 'Education',
   'professional-experience': 'Professional experience',
@@ -59,6 +60,7 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     formal: true,
     label: 'Engineering CV',
     sections: [
+      'summary',
       'licensure',
       'education',
       'professional-experience',
@@ -74,6 +76,7 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     formal: true,
     label: 'Teaching CV',
     sections: [
+      'summary',
       'education',
       'licensure',
       'teaching-experience',
@@ -90,6 +93,7 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     formal: false,
     label: 'Research CV',
     sections: [
+      'summary',
       'education',
       'research-experience',
       'research-projects',
@@ -106,6 +110,7 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     formal: false,
     label: 'IT CV',
     sections: [
+      'summary',
       'security-experience',
       'development-experience',
       'projects',
@@ -127,14 +132,26 @@ export const CV_FOR_DOMAIN: Record<DomainSlug, CvSlug> = {
   development: 'it',
 };
 
-/** "chad-maddela-engineering-cv.pdf": the owner's plain name, then the CV. */
-export function cvFileName(slug: CvSlug, plainName: string): string {
-  const person = plainName
+export type CvFormat = 'pdf' | 'docx';
+
+/**
+ * "charles-darwin-maddela-engineering-cv.pdf": the owner's full name without
+ * initials ("C."), then the CV and the format (Chad, 2026-12-13).
+ */
+export function cvFileName(slug: CvSlug, fullName: string, format: CvFormat = 'pdf'): string {
+  const person = fullName
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  return `${person}-${slug}-cv.pdf`;
+    .split(/\s+/)
+    .map((word) => word.replace(/[^a-z0-9]+/g, ''))
+    .filter((word) => word.length > 1)
+    .join('-');
+  return `${person}-${slug}-cv.${format}`;
+}
+
+/** Document title of a CV (page <title>, PDF and DOCX title): "Charles Darwin C. Maddela – IT CV". */
+export function cvDocumentTitle(slug: CvSlug, fullName: string): string {
+  return `${fullName} – ${CV_SPECS[slug].label}`;
 }
 
 interface RoleLike extends Dated {

@@ -1,0 +1,15 @@
+---
+/**
+ * One rich line of the CV model: spans in bold, italic or as links. Rendered
+ * on one template line so no stray spaces appear between spans.
+ */
+import type { CvRich } from '@/lib/cv-model';
+
+interface Props {
+  spans: CvRich;
+}
+
+const { spans } = Astro.props;
+---
+
+{spans.map((span) => { const inner = span.bold ? <span class="cv-strong">{span.text}</span> : span.italic ? <span class="cv-em">{span.text}</span> : span.text; return span.href ? <a href={span.href}>{inner}</a> : inner; })}

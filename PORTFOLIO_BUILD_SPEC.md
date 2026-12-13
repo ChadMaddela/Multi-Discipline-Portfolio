@@ -477,7 +477,13 @@ through `mailto:` intents. A Phase 1 gate check searches `dist/` for the number
 and must find zero hits. Amended 2026-12-13, before the first push to the
 public repo: the number is not stored in the repo at all, nor in its history.
 `check-dist` matches it by SHA-256 fingerprint, and the strict profile schema
-rejects a `phone` field.
+rejects a `phone` field. Amended again 2026-12-13 (Phase 6): the owner chose to
+publish the number on the CVs only (the `/cv/` pages, PDFs and DOCX files),
+because Philippine recruiters still call mobile numbers. It is still never in
+the repo or its history: the build reads it from the `CV_PHONE` environment
+variable (a GitHub Actions secret on CI), and the CVs omit it when unset. It
+stays forbidden everywhere outside `dist/cv/`, and `check-dist` still fails on
+it there.
 
 **D3 — Hub copy: build sparse (2026-12-12).** The positioning line, the five
 domain one-liners and the visitor-intent labels stay `todo()`. The hub ships

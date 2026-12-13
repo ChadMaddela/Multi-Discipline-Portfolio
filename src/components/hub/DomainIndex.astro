@@ -15,7 +15,7 @@ const [domains, profile] = await Promise.all([getDomains(), getProfile()]);
 const showDescriptions = domains.every((domain) => !isTodo(domain.description));
 const cvFor = (domain: (typeof domains)[number]) => {
   const spec = CV_SPECS[CV_FOR_DOMAIN[domain.id]];
-  const fileName = cvFileName(spec.slug, profile.name.plain);
+  const fileName = cvFileName(spec.slug, profile.name.full, 'pdf');
   return {
     label: spec.label,
     preview: href(`/cv/${spec.slug}`),

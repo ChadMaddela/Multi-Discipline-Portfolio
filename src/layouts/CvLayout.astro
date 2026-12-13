@@ -1,8 +1,8 @@
 ---
 /**
  * A CV page (/cv/<slug>/): no site header, footer or theme script, just the
- * sheet. On screen a toolbar above the sheet offers the PDF and the way back
- * to the site; print hides it, and scripts/build-cv.mjs prints this page to
+ * sheet. On screen a toolbar above the sheet offers the PDF, the Word file
+ * and the way back to the site; print hides it, and scripts/build-cv.mjs prints this page to
  * the PDF. noindex: the CVs restate the domain pages.
  *
  * The stylesheet is external (CSP: no inline styles). The sheet's two main
@@ -14,14 +14,21 @@ import newsreaderItalic from '@/assets/fonts/newsreader-latin-400-italic.woff2?u
 import newsreaderRoman from '@/assets/fonts/newsreader-latin-400-normal.woff2?url';
 import { href } from '@/lib/url';
 
-interface Props {
-  title: string;
-  /** Base-aware path of this CV's PDF. */
-  pdfHref: string;
-  pdfFileName: string;
+interface Download {
+  /** Base-aware path. */
+  href: string;
+  fileName: string;
 }
 
-const { title, pdfHref, pdfFileName } = Astro.props;
+interface Props {
+  /** Page title; Chrome also writes it as the PDF's document title. */
+  title: string;
+  pdf: Download;
+  docx: Download;
+}
+
+const { title, pdf, docx } = Astro.props;
+const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -40,7 +47,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <nav class="cv-toolbar" aria-label="CV">
       <a href={href('/')}>Back to the site</a>
-      <a href={pdfHref} download={pdfFileName} type="application/pdf">Download PDF</a>
+      <span class="cv-toolbar-group">
+        <a href={pdf.href} download={pdf.fileName} type="application/pdf">Download PDF</a>
+        <a href={docx.href} download={docx.fileName} type={DOCX_TYPE}>Word (.docx)</a>
+      </span>
     </nav>
     <main class="cv-sheet">
       <slot />

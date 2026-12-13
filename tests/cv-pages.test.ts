@@ -1,7 +1,13 @@
 /**
- * Guards on the four CVs (src/lib/cv.ts): the built pages dist/cv/<slug>/,
- * their PDFs, and the hub cards that offer them. Like the domain-page
+ * Guards on the four CVs (src/lib/cv.ts): the CV model they share
+ * (src/lib/cv-model.ts), the built pages dist/cv/<slug>/, their PDFs and
+ * DOCX files, and the hub cards that offer them. Like the domain-page
  * guards, the CVs may only restate the content layer.
+ *
+ * The mobile number (D2) is never in the repo: the build reads it from
+ * CV_PHONE. These tests run against whatever the build was given, so the
+ * same CV_PHONE must be set (or unset) for `npm run build` and `npm test`,
+ * as `npm run verify` does.
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -15,15 +21,44 @@ import { profile } from '../src/content/profile.ts';
 import { projects } from '../src/content/projects.ts';
 import { research } from '../src/content/research.ts';
 import { teaching } from '../src/content/teaching.ts';
-import { CV_FOR_DOMAIN, CV_SLUGS, CV_SPECS, cvFileName, selectCvRoles, type CvSlug } from '../src/lib/cv.ts';
+import { CV_FOR_DOMAIN, CV_SLUGS, CV_SPECS, cvDocumentTitle, cvFileName, selectCvRoles, type CvSlug } from '../src/lib/cv.ts';
+import { buildCvModel, type CvModel } from '../src/lib/cv-model.ts';
+import { loadCvSources } from '../src/lib/cv-sources.ts';
 import { DOMAIN_SLUGS, type DomainSlug } from '../src/lib/domains.ts';
+import { docxText } from '../scripts/lib/docx.mjs';
 import { readPdf } from '../scripts/lib/pdf.mjs';
+import { readZip } from '../scripts/lib/zip.mjs';
 import { assertSharedGuards, decode, dist, h1s, loadPage, skip } from './dist-helpers.ts';
 
 const owner = profile[0];
 assert.ok(owner);
 const route = (slug: CvSlug) => `cv/${slug}`;
-const pdfName = (slug: CvSlug) => cvFileName(slug, owner.name.plain);
+const pdfName = (slug: CvSlug) => cvFileName(slug, owner.name.full, 'pdf');
+const docxName = (slug: CvSlug) => cvFileName(slug, owner.name.full, 'docx');
+const SITE_URL = 'https://chadmaddela.github.io/';
+/** What the build was given (see the header); undefined leaves the number out. */
+const CV_PHONE = process.env['CV_PHONE']?.trim() || undefined;
+/** A made-up number in the CV_PHONE format, for the model tests. */
+const FAKE_PHONE = '+63 900 000 0000';
+const modelFor = (slug: CvSlug, phone?: string): CvModel => buildCvModel(slug, loadCvSources({ siteUrl: SITE_URL, phone }));
+/** Contact line 2, in order: email, GitHub, LinkedIn, the mobile number (when given), the portfolio. */
+const contactLine = (phone: string | undefined) => [
+  owner.email,
+  'github.com/ChadMaddela',
+  'linkedin.com/in/chadmaddela',
+  ...(phone ? [phone] : []),
+  'Portfolio: chadmaddela.github.io',
+];
+const readDocx = async (slug: CvSlug) => {
+  const file = new URL(`cv/${docxName(slug)}`, dist);
+  assert.ok(existsSync(file), `missing ${docxName(slug)}`);
+  const buffer = await readFile(file);
+  assert.equal(buffer.subarray(0, 4).toString('latin1'), 'PK\x03\x04', 'a ZIP (DOCX) file');
+  const parts = readZip(buffer);
+  const documentXml = parts.get('word/document.xml')?.toString('utf8');
+  assert.ok(documentXml, 'no word/document.xml');
+  return { size: buffer.length, parts, text: docxText(documentXml) };
+};
 const intentLabel = (domain: DomainSlug) =>
   Array.isArray(owner.intents) ? owner.intents.find((intent) => intent.domain === domain)?.label : undefined;
 const gatedUrls = projects.flatMap((p) =>
@@ -56,8 +91,43 @@ describe('CV content inputs', () => {
     assert.deepEqual(Object.keys(CV_FOR_DOMAIN).sort(), [...DOMAIN_SLUGS].sort());
     assert.equal(CV_FOR_DOMAIN.security, 'it');
     assert.equal(CV_FOR_DOMAIN.development, 'it');
-    assert.equal(pdfName('it'), 'chad-maddela-it-cv.pdf');
+    assert.equal(pdfName('it'), 'charles-darwin-maddela-it-cv.pdf');
+    assert.equal(docxName('engineering'), 'charles-darwin-maddela-engineering-cv.docx');
+    assert.equal(cvDocumentTitle('it', owner.name.full), 'Charles Darwin C. Maddela – IT CV');
   });
+
+  it('has a summary of at most 350 characters for every CV', () => {
+    for (const slug of CV_SLUGS) {
+      const summary = owner.cvSummaries?.[slug];
+      assert.ok(summary && summary.length <= 350, slug);
+    }
+  });
+});
+
+describe('CV model (one source for the page, PDF and DOCX)', () => {
+  for (const slug of CV_SLUGS) {
+    it(`${slug}: location, then email · GitHub · LinkedIn · Portfolio, with no number when CV_PHONE is unset`, () => {
+      const model = modelFor(slug, undefined);
+      assert.equal(model.location, owner.city);
+      assert.deepEqual(model.contact.map((span) => span.text), contactLine(undefined));
+      assert.equal(model.contact.at(-1)?.href, SITE_URL);
+      assert.ok(model.contact.every((span) => !/\d{3}/.test(span.text)), 'no number in the contact line');
+      assert.deepEqual(modelFor(slug, '  ').contact.map((span) => span.text), contactLine(undefined), 'blank CV_PHONE counts as unset');
+    });
+
+    it(`${slug}: puts the CV_PHONE number after LinkedIn, as text (no tel: link)`, () => {
+      const model = modelFor(slug, FAKE_PHONE);
+      assert.deepEqual(model.contact.map((span) => span.text), contactLine(FAKE_PHONE));
+      assert.equal(model.contact[3]?.href, undefined);
+    });
+
+    it(`${slug}: opens with the summary and its document title`, () => {
+      const model = modelFor(slug);
+      assert.equal(model.title, cvDocumentTitle(slug, owner.name.full));
+      assert.equal(model.sections[0]?.id, 'summary');
+      assert.deepEqual(model.sections[0]?.blocks, [{ kind: 'text', text: owner.cvSummaries?.[slug] }]);
+    });
+  }
 
   it('stores no high school', () => {
     for (const entry of education) assert.doesNotMatch(`${entry.degree} ${entry.institution}`, /high school/i);
@@ -68,6 +138,12 @@ for (const slug of CV_SLUGS) {
   const spec = CV_SPECS[slug];
 
   describe(`/cv/${slug}/`, { skip }, () => {
+    it('is titled "<full name> – <field> CV" (also the PDF title)', async () => {
+      const { html } = await loadPage(route(slug));
+      const title = /<title>([\s\S]*?)<\/title>/.exec(html)?.[1];
+      assert.equal(decode(title ?? ''), cvDocumentTitle(slug, owner.name.full));
+    });
+
     it('is the CV page: noindex, the full name (Engr. only on engineering and teaching), the hub title line', async () => {
       const { html, main } = await loadPage(route(slug));
       assert.match(html, /<meta name="robots" content="noindex, follow"/);
@@ -92,11 +168,27 @@ for (const slug of CV_SLUGS) {
       assert.doesNotMatch(main, /<img\b|<picture\b|<video\b/);
     });
 
-    it('shows the email, GitHub, LinkedIn and site, and links the PDF', async () => {
-      const { html, text } = await loadPage(route(slug));
-      assert.ok(text.includes(owner.email));
+    it('shows the contact block: the city, then email · GitHub · LinkedIn · (number) · Portfolio', async () => {
+      const { html, main } = await loadPage(route(slug));
+      const location = /<p class="cv-location"[^>]*>([\s\S]*?)<\/p>/.exec(main)?.[1];
+      assert.equal(decode(location ?? '').trim(), owner.city);
+      const list = /<ul class="cv-contact"[^>]*>([\s\S]*?)<\/ul>/.exec(main)?.[1] ?? '';
+      const items = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => decode(m[1] ?? '').trim());
+      assert.deepEqual(items, contactLine(CV_PHONE));
       for (const social of owner.socials) assert.match(html, new RegExp(`href="${social.url}"`));
+      assert.match(list, /href="https:\/\/chadmaddela\.github\.io\/"/);
+    });
+
+    it('shows the summary under the contact block', async () => {
+      const { main } = await loadPage(route(slug));
+      const section = /<section[^>]*data-cv-section="summary"[\s\S]*?<\/section>/.exec(main)?.[0] ?? '';
+      assert.ok(flat(decode(section)).includes(owner.cvSummaries?.[slug] ?? '(none)'));
+    });
+
+    it('links the PDF and the Word file from the toolbar', async () => {
+      const { html } = await loadPage(route(slug));
       assert.match(html, new RegExp(`href="/cv/${pdfName(slug)}"[^>]*download`));
+      assert.match(html, new RegExp(`href="/cv/${docxName(slug)}"[^>]*download="${docxName(slug)}"[^>]*>Word \\(\\.docx\\)<`));
     });
 
     it('hides the PRC board rating and the license validity, and shows the license number', async () => {
@@ -197,8 +289,33 @@ for (const slug of CV_SLUGS) {
       const text = flat(pdf.text);
       assert.ok(text.includes(owner.name.full));
       assert.ok(text.includes(owner.email));
+      assert.ok(text.includes('Portfolio: chadmaddela.github.io'));
+      if (CV_PHONE) assert.ok(text.replace(/\D/g, '').includes(CV_PHONE.replace(/\D/g, '')), 'the CV_PHONE number');
       assert.ok(pdf.fonts.length > 0 && pdf.fonts.every((font) => font.subtype !== 'Type3'), 'fonts embedded as real fonts, not Type 3 outlines');
       for (const url of gatedUrls) assert.ok(!pdf.uris.includes(url), `gated link in PDF: ${url}`);
+    });
+
+    it('has a Word file with the same content: header, contact line, summary, every bullet in order', async () => {
+      const { parts, text } = await readDocx(slug);
+      const model = modelFor(slug, CV_PHONE);
+      const lines = text.split('\n');
+      assert.equal(lines[0], model.name);
+      assert.ok(lines.includes(owner.city ?? '(none)'), 'line 1: the city');
+      assert.ok(lines.includes(contactLine(CV_PHONE).join(' · ')), 'line 2: the contact line');
+      assert.ok(text.includes(owner.cvSummaries?.[slug] ?? '(none)'));
+      const bullets = model.sections.flatMap((section) =>
+        section.blocks.flatMap((block) => (block.kind === 'entry' && block.bullets ? block.bullets.items : [])),
+      );
+      let from = 0;
+      for (const bullet of bullets) {
+        const at = lines.indexOf(bullet, from);
+        assert.ok(at >= from, `bullet missing or out of order: ${bullet.slice(0, 50)}`);
+        from = at + 1;
+      }
+      const all = [...parts.values()].map((part) => part.toString('utf8')).join('\n');
+      assert.match(all, new RegExp(`<dc:title>${model.title}</dc:title>`));
+      assert.doesNotMatch(all, /accenture\.com|\btel:|<w:tbl\b|<w:txbxContent\b|<w:cols\b/i);
+      for (const url of gatedUrls) assert.ok(!all.includes(url), `gated link in DOCX: ${url}`);
     });
   });
 }
@@ -216,6 +333,14 @@ describe('hub CV links', { skip }, () => {
       assert.doesNotMatch(card, /<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
       assert.match(card, new RegExp(`download="${pdfName(cv)}"`));
       assert.ok(decode(card).includes(CV_SPECS[cv].label));
+    }
+  });
+
+  it('never shows the CV_PHONE number on the site pages', async () => {
+    if (!CV_PHONE) return;
+    const pattern = new RegExp(CV_PHONE.replace(/\D/g, '').slice(-10).split('').join('[\\s().-]{0,2}'));
+    for (const page of ['index.html', ...DOMAIN_SLUGS.map((domain) => `${domain}/index.html`)]) {
+      assert.doesNotMatch(await readFile(new URL(page, dist), 'utf8'), pattern, page);
     }
   });
 });

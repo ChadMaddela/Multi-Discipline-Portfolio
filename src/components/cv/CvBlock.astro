@@ -1,0 +1,115 @@
+---
+/**
+ * One block of the CV model (src/lib/cv-model.ts) as HTML. The DOCX writer
+ * (scripts/lib/docx.mjs) sets the same blocks in Word, so both formats show
+ * the same content in the same order.
+ *
+ * Data attributes the page guards read: `data-bullet` (a role's bullets,
+ * verbatim), `data-course`, `data-publication`, `data-issuer`.
+ */
+import type { CvBlock } from '@/lib/cv-model';
+import CvEntry from './CvEntry.astro';
+import CvRichText from './CvRichText.astro';
+
+interface Props {
+  block: CvBlock;
+}
+
+const { block } = Astro.props;
+---
+
+{
+  block.kind === 'entry' && (
+    <CvEntry
+      heading={block.heading}
+      headingRight={block.headingRight}
+      subheading={block.subheading}
+      subheadingRight={block.subheadingRight}
+    >
+      {block.bullets && (
+        <ul class="cv-bullets">
+          {block.bullets.items.map((item) =>
+            block.bullets?.role === 'course' ? <li data-course>{item}</li> : <li data-bullet>{item}</li>,
+          )}
+        </ul>
+      )}
+      {block.lines?.map((line) => (
+        <p class="cv-text">
+          <CvRichText spans={line} />
+        </p>
+      ))}
+    </CvEntry>
+  )
+}
+
+{
+  block.kind === 'rows' && (
+    <ul class="cv-list">
+      {block.rows.map((row) => (
+        <li data-issuer={row.issuer}>
+          <div class="cv-row">
+            <span>
+              <CvRichText spans={row.left} />
+            </span>
+            {row.right && <span class="cv-right">{row.right}</span>}
+          </div>
+          {row.items && (
+            <ul class="cv-inline-list">
+              {row.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+          {row.note && (
+            <p class="cv-text">
+              <CvRichText spans={row.note} />
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  block.kind === 'run' && (
+    <ul class="cv-text cv-inline-list">
+      {block.items.map((item) => (
+        <li data-issuer={item.issuer}>{item.text}</li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  block.kind === 'references' &&
+    block.groups.map((group) => (
+      <>
+        <h3 class="cv-group-heading">{group.label}</h3>
+        <ol class="cv-refs" start={group.items[0]?.number}>
+          {group.items.map((item) => (
+            <li data-publication>
+              <span aria-hidden="true">[{item.number}]</span>
+              {/* One line: template line breaks would render as spaces before the commas. */}
+              <p>{item.authors.map((author, index) => <>{index > 0 && ', '}{author.own ? <strong>{author.name}</strong> : author.name}</>)}, “{item.title},” <cite class="cv-em">{item.venue}</cite>{item.year && `, ${item.year}`}{item.doi && `, doi: ${item.doi}`}.</p>
+            </li>
+          ))}
+        </ol>
+      </>
+    ))
+}
+
+{
+  block.kind === 'pairs' && (
+    <dl class:list={['cv-skills', block.columns === 2 && 'cv-additional']}>
+      {block.rows.map((row) => (
+        <div>
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+{block.kind === 'text' && <p class="cv-text">{block.text}</p>}

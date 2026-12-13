@@ -130,3 +130,20 @@ export async function getCredentialGroup(group: CredentialGroup) {
   const entries = inContentOrder(await getCollection('credentials'), 'credentials');
   return selectCredentials(entries.map((entry) => entry.data), group);
 }
+
+/**
+ * Everything the CV model reads (src/lib/cv-model.ts), every collection in
+ * content order. The build-time inputs (site URL, phone) are the caller's.
+ */
+export async function getCvContent() {
+  const [profile, experience, projects, research, education, credentials, teaching] = await Promise.all([
+    getProfile(),
+    getAllExperience(),
+    getProjectsInContentOrder(),
+    getCollection('research').then((entries) => inContentOrder(entries, 'research').map((entry) => entry.data)),
+    getEducation(),
+    getCollection('credentials').then((entries) => inContentOrder(entries, 'credentials').map((entry) => entry.data)),
+    getCollection('teaching').then((entries) => inContentOrder(entries, 'teaching').map((entry) => entry.data)),
+  ]);
+  return { profile, experience, projects, research, education, credentials, teaching };
+}

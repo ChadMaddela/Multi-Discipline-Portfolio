@@ -1,9 +1,16 @@
 #!/usr/bin/env node
 /**
- * Prints each built CV page (dist/cv/<slug>/index.html) to its PDF
- * (dist/cv/<person>-<slug>-cv.pdf) with headless Chrome. Run after
- * `astro build` (npm run build does). The PDF is the page itself, so the CV
- * has one source of truth: the content layer, through /cv/<slug>/.
+ * Writes each CV's downloads next to its page, after `astro build` (npm run
+ * build does):
+ *
+ *   dist/cv/<person>-<slug>-cv.pdf   the built page (dist/cv/<slug>/), printed
+ *                                    by headless Chrome
+ *   dist/cv/<person>-<slug>-cv.docx  the same CV model (src/lib/cv-model.ts)
+ *                                    the page renders, written as Word XML
+ *
+ * One source of truth: the content layer, through the CV model. The mobile
+ * number comes only from CV_PHONE at build time (D2: never in the repo);
+ * unset, every format leaves it out.
  *
  * Pages are served from dist/ over a loopback HTTP server for the run, so
  * root-relative stylesheet and font URLs resolve as they do on the host.
@@ -15,7 +22,7 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
@@ -23,11 +30,15 @@ import { fileURLToPath } from 'node:url';
 
 import { profile } from '../src/content/profile.ts';
 import { CV_SLUGS, cvFileName } from '../src/lib/cv.ts';
+import { buildCvModel } from '../src/lib/cv-model.ts';
+import { loadCvSources } from '../src/lib/cv-sources.ts';
+import { writeCvDocx } from './lib/docx.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 /** Same default as astro.config.mjs. */
 const BASE = `${(process.env['BASE_PATH'] ?? '/').replace(/\/+$/, '')}/`;
+const SITE_URL = new URL(BASE, process.env['SITE_URL'] ?? 'https://chadmaddela.github.io').href;
 const CHROME =
   process.env['CHROME_PATH'] ??
   (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : 'google-chrome');
@@ -83,7 +94,7 @@ try {
       failures.push(`dist/cv/${slug}/index.html is missing: run astro build first`);
       continue;
     }
-    const out = join(DIST, 'cv', cvFileName(slug, owner.name.plain));
+    const out = join(DIST, 'cv', cvFileName(slug, owner.name.full, 'pdf'));
     await rm(out, { force: true });
     await run([
       '--headless=new',
@@ -106,6 +117,14 @@ try {
 } finally {
   server.close();
   await rm(profileDir, { recursive: true, force: true }).catch(() => {});
+}
+
+const sources = loadCvSources({ siteUrl: SITE_URL, phone: process.env['CV_PHONE'] });
+for (const slug of CV_SLUGS) {
+  const out = join(DIST, 'cv', cvFileName(slug, owner.name.full, 'docx'));
+  const docx = writeCvDocx(buildCvModel(slug, sources), { author: owner.name.full });
+  await writeFile(out, docx);
+  console.log(`build-cv: ${out.slice(ROOT.length).replaceAll('\\', '/')} (${docx.length} bytes)`);
 }
 
 if (failures.length > 0) {

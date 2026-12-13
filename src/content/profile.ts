@@ -20,9 +20,12 @@ export const profile = [
       { label: 'Web Developer', domain: 'development' },
     ],
     email: 'charlesmaddela@gmail.com',
-    // D2: no phone number. It is not stored in this repo, and the strict
-    // schema rejects a `phone` field.
+    // D2: no phone number in this repo, and the strict schema rejects a
+    // `phone` field. The CVs (only) show a mobile number read at build time
+    // from the CV_PHONE environment variable (Chad, 2026-12-13).
     location: 'Philippines',
+    // Line 1 of the CVs' contact block (Chad, 2026-12-13).
+    city: 'Quezon City, Metro Manila, Philippines', // country kept for overseas applications
     socials: [
       {
         platform: 'github',
@@ -76,5 +79,15 @@ export const profile = [
     // Chad, 2026-12-13.
     languages: ['English', 'Filipino'],
     references: 'Available upon request.',
+    // Approved by Chad, 2026-12-13, with his figures (experience bullets).
+    cvSummaries: {
+      engineering:
+        'Licensed civil engineer (PRC, 2018; B.S. Civil Engineering, FEU Institute of Technology) on the developer’s side of residential and estate projects since 2018: QA and project engineer at SM Development Corporation (all units of Vine Residences’ five towers), then project officer at Ortigas Land and Ayala Land Inc. (contracts up to PHP 30 million).',
+      teaching:
+        'Licensed civil engineer and part-time instructor at TUP Manila’s Physics Department (AY 2025–2026), teaching Statics, Dynamics and Mechanics of Deformable Bodies, University Physics, and STS to classes of about 55 engineering and technical students, with field experience from SMDC, Ortigas Land and Ayala Land projects.',
+      research:
+        'Research collaborator on AI-based road condition monitoring at TUP Manila: developed the RCMED dashboard for the Department of Public Works and Highways and co-authored six conference papers (two published, four accepted) on road damage detection and severity classification.',
+      it: 'Security managed services associate at Accenture, assessing 13 Android apps per day with static and dynamic analysis (JADX, Frida, HTTP Toolkit). Web developer: built the RCMED dashboard (React, Django REST Framework, PostgreSQL, AWS) and an adaptive flashcard system; Skillsoft courses in CEH v13 and OWASP Top 10.',
+    },
   },
 ] satisfies ProfileInput[];
