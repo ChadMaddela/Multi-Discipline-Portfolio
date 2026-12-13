@@ -1,0 +1,184 @@
+---
+/**
+ * /about (Phase 6, spec Section 2: "Full bio, timeline, downloadable CV").
+ *
+ *   head        the name, the hub's intent labels, the bio once approved
+ *               (todo renders nothing)
+ *   timeline    every shown role, newest first, whatever its domain: dates,
+ *               title, organisation and place, the domains it counts for.
+ *               The bullets stay on the domain pages.
+ *   credentials grouped by domain, never one flat list (runbook Step 7),
+ *               each group in its domain's accent; general training last
+ *   education
+ *   CVs         the four CVs: preview, PDF and Word
+ *
+ * Everything comes from the content layer; a section with nothing to show
+ * is left out.
+ */
+import DomainSection from '@/components/domain/DomainSection.astro';
+import CredentialList from '@/components/domain/CredentialList.astro';
+import EducationList from '@/components/domain/EducationList.astro';
+import DomainTag from '@/components/DomainTag.astro';
+import Maybe from '@/components/Maybe.astro';
+import PageHead from '@/components/PageHead.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCredentialGroup, getDomains, getEducation, getProfile, getTimeline } from '@/lib/collections';
+import { CV_SLUGS, CV_SPECS, cvFileName } from '@/lib/cv';
+import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
+import { displayName } from '@/lib/display-name';
+import { CREDENTIAL_GROUPS } from '@/lib/domains';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+
+const [profile, domains, roles, education, credentialGroups] = await Promise.all([
+  getProfile(),
+  getDomains(),
+  getTimeline(),
+  getEducation(),
+  Promise.all(CREDENTIAL_GROUPS.map(async (group) => ({ group, credentials: await getCredentialGroup(group) }))),
+]);
+
+const name = displayName(profile.name, { formal: false });
+const domainOf = (slug: string) => domains.find((domain) => domain.id === slug);
+const intents = (resolved(profile.intents) ?? []).map((intent) => intent.label);
+
+/** Credential groups with entries, labelled by domain ("Professional" for general training). */
+const groups = credentialGroups
+  .filter(({ credentials }) => credentials.length > 0)
+  .map(({ group, credentials }) => {
+    const domain = domainOf(group);
+    return { id: group, label: domain?.label ?? 'Professional', accent: domain?.accent, credentials };
+  });
+
+const cvs = CV_SLUGS.map((slug) => {
+  const pdf = cvFileName(slug, profile.name.full, 'pdf');
+  const docx = cvFileName(slug, profile.name.full, 'docx');
+  return {
+    slug,
+    label: CV_SPECS[slug].label,
+    preview: href(`/cv/${slug}`),
+    pdf: { href: href(`/cv/${pdf}`), fileName: pdf },
+    docx: { href: href(`/cv/${docx}`), fileName: docx },
+  };
+});
+const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const linkClass = 'inline-flex py-1 text-fg underline decoration-accent decoration-1 hover:text-accent-text';
+---
+
+<BaseLayout title={`About · ${name}`}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <PageHead label="About" title={name}>
+      {intents.length > 0 && <p class="font-ui text-meta text-fg-muted">{intents.join(' · ')}</p>}
+      <Maybe value={profile.bio}>
+        {(paragraphs: string[]) => (
+          <div data-bio class="flex max-w-measure flex-col gap-4 text-lead">
+            {paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        )}
+      </Maybe>
+    </PageHead>
+
+    {
+      roles.length > 0 && (
+        <DomainSection id="timeline" label="Timeline">
+          <ol>
+            {roles.map((role) => {
+              const start = role.periods.map((p) => resolved(p.start)).find((value) => value !== undefined);
+              const place = [role.org, role.unit, role.location].filter(Boolean).join(' · ');
+              return (
+                <li
+                  data-timeline-role={role.id}
+                  class="grid gap-x-6 gap-y-2 border-t border-rule py-6 first:border-t-0 first:pt-0 md:grid-cols-12"
+                >
+                  <time
+                    datetime={start && toDatetimeAttr(start)}
+                    class="font-ui text-meta text-fg-muted tabular-nums md:col-span-3"
+                  >
+                    {formatPeriods(role)}
+                  </time>
+                  <div class="flex flex-col gap-2 md:col-span-9">
+                    <h3 class="text-h3 font-medium">{resolved(role.title)}</h3>
+                    <p class="font-ui text-meta text-fg-muted">{place}</p>
+                    <ul class="flex flex-wrap gap-x-4 gap-y-2" aria-label="Domains">
+                      {role.domains.map((slug) => {
+                        const domain = domainOf(slug);
+                        return (
+                          domain && (
+                            <li>
+                              <a href={href(`/${domain.id}`)} class="no-underline hover:underline">
+                                <DomainTag domain={domain} />
+                              </a>
+                            </li>
+                          )
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </DomainSection>
+      )
+    }
+
+    {
+      groups.length > 0 && (
+        <DomainSection id="credentials" label="Credentials">
+          <div class="flex flex-col gap-12">
+            {groups.map((group) => (
+              <section
+                data-credential-group={group.id}
+                data-domain={group.accent}
+                aria-labelledby={`credentials-${group.id}`}
+                class="flex flex-col gap-4"
+              >
+                <h3 id={`credentials-${group.id}`} class="type-label flex items-center gap-2 text-accent-text">
+                  <span aria-hidden="true" class="size-2 shrink-0 bg-accent" />
+                  {group.label}
+                </h3>
+                <CredentialList credentials={group.credentials} />
+              </section>
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      education.length > 0 && (
+        <DomainSection id="education" label="Education">
+          <EducationList entries={education} />
+        </DomainSection>
+      )
+    }
+
+    <DomainSection id="cv" label="CV">
+      <ul>
+        {
+          cvs.map((cv) => (
+            <li
+              data-cv-row={cv.slug}
+              class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-rule py-4 first:border-t-0 first:pt-0"
+            >
+              <span>{cv.label}</span>
+              <span class="type-label flex gap-4">
+                <a href={cv.preview} class={linkClass}>
+                  Preview<span class="sr-only"> {cv.label}</span>
+                </a>
+                <a href={cv.pdf.href} download={cv.pdf.fileName} type="application/pdf" class={linkClass}>
+                  PDF<span class="sr-only">: download {cv.label}</span>
+                </a>
+                <a href={cv.docx.href} download={cv.docx.fileName} type={DOCX_TYPE} class={linkClass}>
+                  Word<span class="sr-only">: download {cv.label}</span>
+                </a>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </DomainSection>
+  </div>
+</BaseLayout>

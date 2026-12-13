@@ -11,7 +11,7 @@ import { teaching } from '../content/teaching.ts';
 import type { CredentialGroup, DomainSlug } from './domains.ts';
 import { selectFeatured } from './featured.ts';
 import { isPublishable } from './publish.ts';
-import { isShownRole, selectCredentials, selectExperience, selectProjects } from './select.ts';
+import { isShownRole, selectCredentials, selectExperience, selectProjects, selectTimeline } from './select.ts';
 
 /**
  * Source position of each entry id. getCollection returns entries sorted by
@@ -109,6 +109,12 @@ export async function getShownRole(id: string) {
 export async function getDomainProjects(slug: DomainSlug) {
   const entries = inContentOrder(await getCollection('projects'), 'projects');
   return selectProjects(entries.map((entry) => entry.data), slug);
+}
+
+/** Every shown role, newest first, whatever its domains (the /about timeline). */
+export async function getTimeline() {
+  const entries = inContentOrder(await getCollection('experience'), 'experience');
+  return selectTimeline(entries.map((entry) => entry.data));
 }
 
 /** Every role in content order, shown or not; the CVs select with selectCvRoles. */

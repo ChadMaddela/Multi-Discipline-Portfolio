@@ -1,0 +1,24 @@
+---
+/**
+ * Head of a page outside the five domains (/about, /contact): the domain
+ * heads' short accent rule over a mono label, the page's one h1, then the
+ * slot (a lead line, the bio). Same spacing as DomainHead, so every page
+ * opens alike.
+ */
+interface Props {
+  /** Mono label above the h1 ("About"). */
+  label: string;
+  title: string;
+}
+
+const { label, title } = Astro.props;
+---
+
+<div class="flex flex-col gap-4 pt-12 pb-12 lg:pt-16">
+  <p aria-hidden="true" class="type-label flex items-center gap-3 text-accent-text">
+    <span class="w-8 border-t-2 border-accent"></span>
+    {label}
+  </p>
+  <h1 class="text-h1 font-medium">{title}</h1>
+  <slot />
+</div>

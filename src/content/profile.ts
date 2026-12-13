@@ -1,3 +1,4 @@
+import { todo } from '../lib/todo.ts';
 import type { ProfileInput } from '../schemas/profile.ts';
 
 export const profile = [
@@ -19,6 +20,8 @@ export const profile = [
       { label: 'Cybersecurity Analyst', domain: 'security' },
       { label: 'Web Developer', domain: 'development' },
     ],
+    // /about bio: a draft is with Chad for approval (2026-12-13); nothing renders until then.
+    bio: todo('About-page bio: awaiting Chad’s approval of the draft'),
     email: 'charlesmaddela@gmail.com',
     // D2: no phone number in this repo, and the strict schema rejects a
     // `phone` field. The CVs (only) show a mobile number read at build time

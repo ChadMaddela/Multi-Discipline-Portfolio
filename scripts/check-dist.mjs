@@ -55,11 +55,12 @@ const TEXT = /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/;
 const BASE = `${(process.env['BASE_PATH'] ?? '/').replace(/\/+$/, '')}/`;
 
 /**
- * Routes the header already links to that a later phase builds (Phase 6:
- * about, contact). Reported, not failed, until they exist; once one is
- * built it must be removed from here (the check fails otherwise).
+ * Routes the header already links to that a later phase builds. Reported,
+ * not failed, until they exist; once one is built it must be removed from
+ * here (the check fails otherwise). Empty since Phase 6 built about and
+ * contact.
  */
-const PLANNED_PAGES = ['about/', 'contact/'];
+const PLANNED_PAGES = [];
 const plannedSeen = new Set();
 
 const cleared = (entry) => entry.clearance?.status === 'cleared';

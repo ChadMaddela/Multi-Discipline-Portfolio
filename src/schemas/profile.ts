@@ -24,6 +24,8 @@ export const Profile = z
      * author list to contain it exactly once.
      */
     authorName: z.string().trim().min(1),
+    /** The /about bio, one string per paragraph. Owner-approved copy only. */
+    bio: maybe(z.array(z.string().trim().min(1)).min(1)).optional(),
     /** Optional: the owner may choose to have none (omitted, not todo). */
     positioning: maybe(z.string().trim().min(1).max(160)).optional(),
     /** Hub visitor-intent row: "I'm hiring an engineer" → /engineering/. */

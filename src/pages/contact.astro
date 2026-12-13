@@ -1,0 +1,113 @@
+---
+/**
+ * /contact (Phase 6, spec Section 2: "Intent-routed contact").
+ *
+ * No form and no form service (spec Section 6): each of the hub's intents is
+ * an email link with its own pre-filled subject, so a message arrives already
+ * sorted by what the sender wants. The subject is shown under each link, so
+ * nothing about the email is hidden from the sender. Then the address and
+ * profiles themselves, for anyone who would rather write directly.
+ *
+ * The phone number never appears here (D2: the CVs only).
+ */
+import DomainSection from '@/components/domain/DomainSection.astro';
+import PageHead from '@/components/PageHead.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDomains, getProfile } from '@/lib/collections';
+import { contactMailto, contactSubject } from '@/lib/contact';
+import { displayName } from '@/lib/display-name';
+import { indexNumber } from '@/lib/featured';
+import { resolved } from '@/lib/todo';
+
+const [profile, domains] = await Promise.all([getProfile(), getDomains()]);
+const name = displayName(profile.name, { formal: false });
+
+const routes = (resolved(profile.intents) ?? []).flatMap((intent) => {
+  const domain = domains.find((entry) => entry.id === intent.domain);
+  if (!domain) return [];
+  const subject = contactSubject(domain.label);
+  const audience = resolved(domain.audience);
+  return [
+    {
+      id: domain.id,
+      order: domain.order,
+      accent: domain.accent,
+      label: intent.label,
+      domainLabel: domain.label,
+      audience: audience && `For ${audience.charAt(0).toLowerCase()}${audience.slice(1)}`,
+      subject,
+      mailto: contactMailto(profile.email, domain.label),
+    },
+  ];
+});
+
+const PLATFORM_LABELS = { github: 'GitHub', linkedin: 'LinkedIn' } as const;
+const direct = [
+  { label: 'Email', text: profile.email, url: `mailto:${profile.email}`, rel: undefined },
+  ...profile.socials.map((social) => ({
+    label: PLATFORM_LABELS[social.platform],
+    text: social.url.replace(/^https:\/\//, ''),
+    url: social.url,
+    rel: 'me noopener',
+  })),
+];
+---
+
+<BaseLayout title={`Contact · ${name}`}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <PageHead label="Contact" title="Contact" />
+
+    {
+      routes.length > 0 && (
+        <DomainSection id="write" label="Write about">
+          <ul>
+            {routes.map((route) => (
+              <li data-domain={route.accent} data-contact-route={route.id} class="border-t border-rule first:border-t-0">
+                <a
+                  href={route.mailto}
+                  class="group flex items-baseline gap-4 py-6 no-underline sm:gap-6"
+                  aria-describedby={`contact-${route.id}-subject`}
+                >
+                  <span aria-hidden="true" class="type-label w-8 shrink-0 text-accent-text">
+                    {indexNumber(route.order)}
+                  </span>
+                  <span class="flex min-w-0 flex-col gap-1">
+                    <span class="text-h3 decoration-accent decoration-1 group-hover:underline">
+                      {route.label}
+                      <span class="sr-only">: email about {route.domainLabel}</span>
+                    </span>
+                    {route.audience && <span class="font-ui text-meta text-fg-muted">{route.audience}</span>}
+                    <span id={`contact-${route.id}-subject`} class="font-ui text-meta text-fg-muted">
+                      Subject: <span class="text-fg">{route.subject}</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </DomainSection>
+      )
+    }
+
+    <DomainSection id="direct" label="Directly">
+      <dl class="flex flex-col">
+        {
+          direct.map((item) => (
+            <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-rule py-4 first:border-t-0 first:pt-0">
+              <dt class="type-label w-24 shrink-0 text-fg-muted">{item.label}</dt>
+              <dd>
+                <a href={item.url} rel={item.rel} class="underline decoration-rule-strong decoration-1 hover:decoration-current">
+                  {item.text}
+                </a>
+              </dd>
+            </div>
+          ))
+        }
+        <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-rule py-4">
+          <dt class="type-label w-24 shrink-0 text-fg-muted">Location</dt>
+          <dd>{profile.location}</dd>
+        </div>
+      </dl>
+    </DomainSection>
+  </div>
+</BaseLayout>

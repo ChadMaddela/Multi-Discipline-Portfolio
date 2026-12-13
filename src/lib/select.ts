@@ -38,6 +38,20 @@ export function selectExperience<T extends ExperienceLike>(entries: readonly T[]
     .map(({ entry }) => entry);
 }
 
+/**
+ * Every role that may be shown (see isShownRole), newest first, whatever its
+ * domains: the /about timeline.
+ */
+export function selectTimeline<T extends ExperienceLike>(entries: readonly T[]): T[] {
+  return entries
+    .flatMap((entry) => {
+      const key = sortKey(entry);
+      return isShownRole(entry) && key !== undefined ? [{ entry, key }] : [];
+    })
+    .sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0))
+    .map(({ entry }) => entry);
+}
+
 interface CredentialLike {
   readonly group: CredentialGroup;
   readonly unresolved: boolean;
