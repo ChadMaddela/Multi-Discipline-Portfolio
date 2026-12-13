@@ -1,0 +1,71 @@
+---
+/**
+ * A professional license on /engineering, set as the card a firm asks to
+ * see: the holder with the honorific (spec Section 3: "Engr. Chad Maddela"
+ * where the engineering credential is the point), the title, type and
+ * issuer, then the registration facts in the accent-ruled index style of
+ * /security's facets. A fact that is not stored renders nothing.
+ *
+ * `issued` on the PRC license is the board-exam year (content/credentials.ts),
+ * and `place` and `rating` are that exam's (spec Section 3: "Board passed
+ * 2018, rating 83.12, Manila"), so they are labelled as the board exam.
+ */
+import { formatPartialDate, toDatetimeAttr } from '@/lib/dates';
+import { CREDENTIAL_TYPE_LABELS } from '@/lib/select';
+import { resolved } from '@/lib/todo';
+import type { CredentialEntry } from '@/schemas/credentials';
+
+interface Props {
+  credential: CredentialEntry;
+  /** Display name of the holder, formal form. */
+  holder: string;
+}
+
+const { credential, holder } = Astro.props;
+const type = resolved(credential.credentialType);
+const issuer = resolved(credential.issuer);
+const issued = resolved(credential.issued);
+const examYear = typeof issued === 'string' ? formatPartialDate(issued) : undefined;
+const headingId = `credential-${credential.id}`;
+
+const facts: { label: string; value: string | undefined; datetime?: string | undefined }[] = [
+  { label: 'License no.', value: credential.licenseNo },
+  { label: 'Board exam', value: [examYear, credential.place].filter(Boolean).join(', ') || undefined },
+  { label: 'Rating', value: credential.rating === undefined ? undefined : String(credential.rating) },
+  {
+    label: 'Valid until',
+    value: credential.validUntil && formatPartialDate(credential.validUntil),
+    datetime: credential.validUntil && toDatetimeAttr(credential.validUntil),
+  },
+];
+const shown = facts.filter((fact) => fact.value);
+---
+
+<article aria-labelledby={headingId} class="flex flex-col gap-8">
+  <div class="flex flex-col gap-2">
+    <p class="text-lead text-fg-muted">{holder}</p>
+    <h3 id={headingId} class="text-h2 font-medium">{credential.title}</h3>
+    {
+      (type || issuer) && (
+        <p class="flex flex-wrap gap-x-3 font-ui text-meta text-fg-muted">
+          {type && <span data-credential-type={type}>{CREDENTIAL_TYPE_LABELS[type]}</span>}
+          {issuer && <span>{issuer}</span>}
+        </p>
+      )
+    }
+  </div>
+  {
+    shown.length > 0 && (
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+        {shown.map((fact) => (
+          <div class="flex flex-col gap-2 border-t border-accent pt-2">
+            <dt class="type-label text-fg-muted">{fact.label}</dt>
+            <dd class="font-ui text-meta tabular-nums">
+              {fact.datetime ? <time datetime={fact.datetime}>{fact.value}</time> : fact.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+</article>

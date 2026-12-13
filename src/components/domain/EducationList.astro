@@ -1,0 +1,30 @@
+---
+/**
+ * Degrees on a domain route: the degree, then institution and year in mono,
+ * in the same hairline rows as the credential list.
+ */
+import { formatPartialDate, toDatetimeAttr } from '@/lib/dates';
+import type { EducationEntry } from '@/schemas/education';
+
+interface Props {
+  entries: readonly EducationEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ul>
+  {
+    entries.map((entry) => (
+      <li class="flex items-baseline justify-between gap-x-4 border-t border-rule py-4 first:border-t-0 first:pt-0">
+        <span class="flex min-w-0 flex-col gap-1">
+          <span>{entry.degree}</span>
+          <span class="font-ui text-meta text-fg-muted">{entry.institution}</span>
+        </span>
+        <time datetime={toDatetimeAttr(entry.year)} class="shrink-0 font-ui text-meta text-fg-muted tabular-nums">
+          {formatPartialDate(entry.year)}
+        </time>
+      </li>
+    ))
+  }
+</ul>

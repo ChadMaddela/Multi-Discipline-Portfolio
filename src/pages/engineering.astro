@@ -1,0 +1,120 @@
+---
+/**
+ * /engineering (Phase 4, spec Section 2: "reads formal").
+ *
+ * For firms and project owners, so the license comes first, set with the
+ * honorific (spec Section 3), then each appointment with the developments
+ * it covered and the role's scope on them, then the duties as a compact
+ * numbered register. Engineering-tagged projects not tied to a role shown
+ * here (RCMED) follow, then other credentials and the degree.
+ *
+ * Everything comes from the content layer. Problem and outcome of the built
+ * projects are todo and render nothing; "standards work" (Section 2) has no
+ * content yet, so there is no section for it.
+ */
+import CredentialList from '@/components/domain/CredentialList.astro';
+import DomainHead from '@/components/domain/DomainHead.astro';
+import DomainSection from '@/components/domain/DomainSection.astro';
+import EducationList from '@/components/domain/EducationList.astro';
+import LicenseEntry from '@/components/domain/LicenseEntry.astro';
+import ProjectList from '@/components/domain/ProjectList.astro';
+import RoleEntry from '@/components/domain/RoleEntry.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getDomain,
+  getDomainCredentials,
+  getDomainEducation,
+  getDomainExperience,
+  getDomainProjects,
+  getDomains,
+  getProfile,
+} from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { groupProjectsByRole } from '@/lib/select';
+import { resolved } from '@/lib/todo';
+
+const SLUG = 'engineering';
+
+const [profile, domain, domains, roles, credentials, projects, education] = await Promise.all([
+  getProfile(),
+  getDomain(SLUG),
+  getDomains(),
+  getDomainExperience(SLUG),
+  getDomainCredentials(SLUG),
+  getDomainProjects(SLUG),
+  getDomainEducation(SLUG),
+]);
+
+const formalName = displayName(profile.name, { formal: true });
+const licenses = credentials.filter((c) => resolved(c.credentialType) === 'license');
+const otherCredentials = credentials.filter((c) => !licenses.includes(c));
+const { byRole, rest } = groupProjectsByRole(
+  projects,
+  roles.map((role) => role.id),
+);
+const restLabel = byRole.size > 0 ? 'Other projects' : rest.length === 1 ? 'Project' : 'Projects';
+
+const title = `${domain.label} · ${formalName}`;
+---
+
+<BaseLayout title={title} description={resolved(domain.description)} domain={SLUG}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <DomainHead domain={domain} />
+
+    {
+      licenses.length > 0 && (
+        <DomainSection id="license" label="License">
+          <div class="flex flex-col gap-12">
+            {licenses.map((credential) => (
+              <LicenseEntry credential={credential} holder={formalName} />
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      roles.length > 0 && (
+        <DomainSection id="experience" label="Experience">
+          <div class="flex flex-col gap-16">
+            {roles.map((role) => (
+              <RoleEntry role={role} rhythm="compact" projects={byRole.get(role.id)} />
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      rest.length > 0 && (
+        <DomainSection id="projects" label={restLabel}>
+          <ProjectList
+            projects={rest}
+            domains={domains}
+            details={(project) => [
+              { label: 'Role', value: project.role },
+              { label: 'Problem', value: resolved(project.problem) },
+              { label: 'Approach', value: resolved(project.approach) },
+            ]}
+          />
+        </DomainSection>
+      )
+    }
+
+    {
+      otherCredentials.length > 0 && (
+        <DomainSection id="credentials" label="Credentials">
+          <CredentialList credentials={otherCredentials} />
+        </DomainSection>
+      )
+    }
+
+    {
+      education.length > 0 && (
+        <DomainSection id="education" label="Education">
+          <EducationList entries={education} />
+        </DomainSection>
+      )
+    }
+  </div>
+</BaseLayout>
