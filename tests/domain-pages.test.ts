@@ -7,6 +7,7 @@
  * every route; each route then has the checks specific to its content.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
@@ -253,5 +254,19 @@ describe('/development', { skip }, () => {
     const labelled = new Set([...main.matchAll(/data-credential-type="([^"]+)"/g)].map((m) => m[1]));
     assert.deepEqual(labelled, new Set(['training', 'course']));
     assert.doesNotMatch(decode(main), /\bCertification\b|\bCertified\b/);
+  });
+});
+
+describe('/ (hub domain cards)', { skip }, () => {
+  it('names each card link by its visible text, label then audience (WCAG 2.5.3)', async () => {
+    const main = readFileSync(new URL('index.html', dist), 'utf8');
+    for (const domain of domains) {
+      const card = new RegExp(`<li[^>]*data-domain-card="${domain.id}"[\\s\\S]*?</li>`).exec(main)?.[0] ?? '';
+      const link = /<a\b[^>]*>[\s\S]*?<\/a>/.exec(card)?.[0] ?? '';
+      assert.doesNotMatch(link, /aria-labelledby|aria-label=/, `${domain.id}: no name override`);
+      const text = decode(link).replace(/\s+/g, ' ');
+      assert.ok(text.includes(domain.label), `${domain.id} label`);
+      if (typeof domain.audience === 'string') assert.ok(text.toLowerCase().includes(domain.audience.toLowerCase()), `${domain.id} audience`);
+    }
   });
 });
