@@ -57,6 +57,29 @@ security credentials, and the cleared projects tagged security (this portfolio).
   verbatim, no todo note is rendered, CEH is absent while unresolved, and there
   is no type label without data and no images.
 
+## Phase 4: /engineering, /teaching, /research, /development (2026-12-13)
+
+Built on the /security components; the routes differ in order and rhythm,
+not in type. `RoleEntry` takes a `rhythm` (sheet: security; compact:
+engineering, development; prose: teaching) and, on /engineering, the role's
+developments with their shared scope. `ProjectList` takes per-route
+labelled `details`.
+
+- **Project titles are not links until Phase 5.** `ProjectList` used to link
+  every title to `/projects/[slug]`, which does not exist yet (that included
+  /security). The hub's featured cards still link there; Phase 5 resolves it.
+- **Content order is restored.** `getCollection` sorts by id, so lists came
+  out alphabetical (courses, CEH courses). The accessors now sort by the
+  content files' order. This changed /security's credential order too.
+- **`profile.authorName`** ("Charles Darwin Maddela", as EDAS lists him) is
+  bolded in /research author lists; a guard requires it once per list.
+- **The RCMED Technical Assistant II role is still hidden** (no dates). It is
+  tagged research, development and engineering, so a date unlocks it on all
+  three. /research has no Experience section until then.
+- **Domain descriptions are drafts** stored as `todo('DRAFT …')`.
+- `tests/domain-pages.test.ts` replaces `security-page.test.ts`: shared guards
+  on all five routes, then per-route checks.
+
 ## Decisions log (judgment calls not in the spec)
 
 - **TypeScript 6.0.3, not 7.0.2.** `@astrojs/check` 0.9.12 peers on `^5 || ^6`.

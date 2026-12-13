@@ -9,7 +9,9 @@ export const domains = [
     shortLabel: 'Engineering',
     order: 1,
     accent: 'engineering',
-    description: todo('one-line description of the engineering domain, max 120 chars'),
+    description: todo(
+      'DRAFT (Phase 4, awaiting approval; max 120 chars): Licensed civil engineer (PRC): developer-side project management and QA on residential towers and estates.',
+    ),
     audience: 'Firms, project owners',
   },
   {
@@ -18,7 +20,9 @@ export const domains = [
     shortLabel: 'Teaching',
     order: 2,
     accent: 'teaching',
-    description: todo('one-line description of the teaching domain, max 120 chars'),
+    description: todo(
+      'DRAFT (Phase 4, awaiting approval; max 120 chars): Statics, dynamics, mechanics of deformable bodies, physics and STS for engineering and technical students at TUP Manila.',
+    ),
     audience: 'Dept heads, students',
   },
   {
@@ -27,7 +31,9 @@ export const domains = [
     shortLabel: 'Research',
     order: 3,
     accent: 'research',
-    description: todo('one-line description of the research domain, max 120 chars'),
+    description: todo(
+      'DRAFT (Phase 4, awaiting approval; max 120 chars): IEEE conference papers on AI-based road damage detection and severity classification, from the RCMED project.',
+    ),
     audience: 'Academic collaborators, grant panels',
   },
   {
@@ -46,7 +52,9 @@ export const domains = [
     shortLabel: 'Dev',
     order: 5,
     accent: 'development',
-    description: todo('one-line description of the development domain, max 120 chars'),
+    description: todo(
+      'DRAFT (Phase 4, awaiting approval; max 120 chars): Full-stack web applications in React and Django REST, from a road-monitoring dashboard to an adaptive learning tool.',
+    ),
     audience: 'Clients, eng managers',
   },
 ] satisfies DomainInput[];
