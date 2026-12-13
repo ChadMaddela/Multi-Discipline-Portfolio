@@ -1,10 +1,22 @@
 ---
 /**
- * One role on a domain route, set as a terse spec sheet:
+ * One role on a domain route:
  *   title, then org and dates in mono;
+ *   the role's developments and their scope (engineering), once known;
  *   the facet index (each term copied from a bullet, see schemas/experience);
- *   the bullets verbatim, numbered, between hairlines;
+ *   the bullets verbatim;
  *   method and confidentiality note, once the owner supplies them.
+ *
+ * `rhythm` sets how the bullets read, per route (spec Section 2):
+ *   sheet    numbered rows between hairlines (security: terse, technical)
+ *   compact  numbered, tight, one rule above (engineering: formal register;
+ *            development: practical)
+ *   prose    unnumbered paragraphs with air between (teaching: approachable)
+ *
+ * `projects` are the cleared projects whose `relatedExperience` is this
+ * role. Their `approach` is the scope of the role on that development; when
+ * every project shares it, it is shown once beside the list instead of
+ * repeated under each name.
  *
  * Bullets are rendered exactly as stored; `data-bullet` lets the content
  * guards check that against the source.
@@ -14,21 +26,27 @@ import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
 import { indexNumber } from '@/lib/featured';
 import { resolved } from '@/lib/todo';
 import type { ExperienceEntry } from '@/schemas/experience';
+import type { ProjectEntry } from '@/schemas/projects';
 
 interface Props {
   role: ExperienceEntry;
+  rhythm?: 'sheet' | 'compact' | 'prose';
+  projects?: readonly ProjectEntry[] | undefined;
 }
 
-const { role } = Astro.props;
+const { role, rhythm = 'sheet', projects = [] } = Astro.props;
 const title = resolved(role.title);
 const bullets = resolved(role.bullets) ?? [];
 const period = formatPeriods(role);
 const start = role.periods.map((p) => resolved(p.start)).find((value) => value !== undefined);
 const headingId = `role-${role.id}`;
 const org = [role.org, role.unit].filter(Boolean).join(', ');
+
+const scopes = projects.map((project) => resolved(project.approach));
+const sharedScope = scopes.every((scope) => scope !== undefined && scope === scopes[0]) ? scopes[0] : undefined;
 ---
 
-<article aria-labelledby={headingId} class="flex flex-col gap-8">
+<article aria-labelledby={headingId} class:list={['flex flex-col', rhythm === 'prose' ? 'gap-6' : 'gap-8']}>
   <div class="flex flex-col gap-2">
     <h3 id={headingId} class="text-h3 font-medium">{title}</h3>
     <p class="flex flex-wrap gap-x-2 font-ui text-meta text-fg-muted">
@@ -39,6 +57,37 @@ const org = [role.org, role.unit].filter(Boolean).join(', ');
       {period && <time datetime={start && toDatetimeAttr(start)}>{period}</time>}
     </p>
   </div>
+
+  {
+    projects.length > 0 && (
+      <dl class="grid gap-x-6 gap-y-6 lg:grid-cols-2">
+        <div class="flex flex-col gap-3 border-t border-accent pt-2">
+          <dt class="type-label text-fg-muted">{projects.length === 1 ? 'Project' : 'Projects'}</dt>
+          <dd>
+            <ul class="flex flex-col gap-3">
+              {projects.map((project) => (
+                <li class="flex flex-col gap-1">
+                  <span class="text-lead italic">{project.shortTitle}</span>
+                  {project.summary && <span class="text-small text-fg-muted">{project.summary}</span>}
+                  {!sharedScope && (
+                    <Maybe value={project.approach}>
+                      {(scope: string) => <span class="text-small">{scope}</span>}
+                    </Maybe>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+        {sharedScope && (
+          <div class="flex flex-col gap-3 border-t border-accent pt-2">
+            <dt class="type-label text-fg-muted">Scope</dt>
+            <dd class="max-w-measure-narrow">{sharedScope}</dd>
+          </div>
+        )}
+      </dl>
+    )
+  }
 
   {
     role.facets && (
@@ -59,18 +108,47 @@ const org = [role.org, role.unit].filter(Boolean).join(', ');
     )
   }
 
-  <ol>
-    {
-      bullets.map((bullet, index) => (
-        <li class="flex items-baseline gap-4 border-t border-rule py-4 sm:gap-6">
-          <span aria-hidden="true" class="w-6 shrink-0 font-ui text-meta tabular-nums text-fg-muted">
-            {indexNumber(index + 1)}
-          </span>
-          <p data-bullet class="max-w-measure">{bullet}</p>
-        </li>
-      ))
-    }
-  </ol>
+  {
+    rhythm === 'sheet' && (
+      <ol>
+        {bullets.map((bullet, index) => (
+          <li class="flex items-baseline gap-4 border-t border-rule py-4 sm:gap-6">
+            <span aria-hidden="true" class="w-6 shrink-0 font-ui text-meta tabular-nums text-fg-muted">
+              {indexNumber(index + 1)}
+            </span>
+            <p data-bullet class="max-w-measure">{bullet}</p>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {
+    rhythm === 'compact' && (
+      <ol class="flex flex-col gap-3 border-t border-rule pt-4">
+        {bullets.map((bullet, index) => (
+          <li class="flex items-baseline gap-4 sm:gap-6">
+            <span aria-hidden="true" class="w-6 shrink-0 font-ui text-meta tabular-nums text-fg-muted">
+              {indexNumber(index + 1)}
+            </span>
+            <p data-bullet class="max-w-measure">{bullet}</p>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {
+    rhythm === 'prose' && (
+      <ul class="flex max-w-measure flex-col gap-4">
+        {bullets.map((bullet) => (
+          <li>
+            <p data-bullet>{bullet}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 
   <Maybe value={role.method}>
     {(steps: string[]) => (

@@ -5,7 +5,7 @@ import { formatPartialDate, formatPeriods, sortKey, toDatetimeAttr } from '../sr
 import { displayName, splitName } from '../src/lib/display-name.ts';
 import { indexNumber, selectFeatured } from '../src/lib/featured.ts';
 import { isPublishable } from '../src/lib/publish.ts';
-import { selectCredentials, selectExperience, selectProjects } from '../src/lib/select.ts';
+import { groupProjectsByRole, selectCredentials, selectExperience, selectProjects } from '../src/lib/select.ts';
 import { isTodo, resolved, todo } from '../src/lib/todo.ts';
 import { href } from '../src/lib/url.ts';
 
@@ -166,5 +166,20 @@ describe('domain route selection', () => {
       'security',
     );
     assert.deepEqual(picked.map((p) => p.id), ['early', 'late', 'plain']);
+  });
+  it('nests projects under the roles shown and keeps the rest apart, in order', () => {
+    const { byRole, rest } = groupProjectsByRole(
+      [
+        { id: 'a', relatedExperience: 'qa' },
+        { id: 'rcmed', relatedExperience: 'hidden-role' },
+        { id: 'b', relatedExperience: 'qa' },
+        { id: 'c', relatedExperience: 'pe' },
+        { id: 'solo' },
+      ],
+      ['pe', 'qa'],
+    );
+    assert.deepEqual(byRole.get('qa')?.map((p) => p.id), ['a', 'b']);
+    assert.deepEqual(byRole.get('pe')?.map((p) => p.id), ['c']);
+    assert.deepEqual(rest.map((p) => p.id), ['rcmed', 'solo']);
   });
 });

@@ -58,6 +58,25 @@ export function selectProjects<T extends ProjectLike>(entries: readonly T[], dom
     .map(({ entry }) => entry);
 }
 
+/**
+ * Splits a route's projects between the roles shown on it (by
+ * `relatedExperience`) and the rest, keeping each list in input order.
+ * /engineering lists a role's developments under that role.
+ */
+export function groupProjectsByRole<P extends { readonly relatedExperience?: string | undefined }>(
+  projects: readonly P[],
+  roleIds: readonly string[],
+): { byRole: Map<string, P[]>; rest: P[] } {
+  const byRole = new Map<string, P[]>();
+  const rest: P[] = [];
+  for (const project of projects) {
+    const role = project.relatedExperience;
+    if (role !== undefined && roleIds.includes(role)) byRole.set(role, [...(byRole.get(role) ?? []), project]);
+    else rest.push(project);
+  }
+  return { byRole, rest };
+}
+
 /** Display label for a resolved credential type. */
 export const CREDENTIAL_TYPE_LABELS = {
   license: 'License',

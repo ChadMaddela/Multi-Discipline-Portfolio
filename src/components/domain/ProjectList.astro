@@ -2,26 +2,43 @@
 /**
  * Cleared projects on a domain route. Same order of lines as the hub's
  * featured cards (title [+ organization], summary, domain tags), plus the
- * stack in mono and any cleared links. No stretched link here: a row can
- * hold more than one link.
+ * full title when it differs from the short one, any labelled details the
+ * route asks for, the stack in mono, and the cleared links.
+ *
+ * Titles are not links yet: /projects/[slug] arrives in Phase 5, and a link
+ * to a page that does not exist is worse than none. The only links are the
+ * project's own cleared external ones.
+ *
+ * `details` lets each route choose what its readers need (research: role,
+ * problem, approach; development: role, context, approach). The labels are
+ * structural; every value comes from the content layer, and an unknown one
+ * (undefined, or a todo resolved away by the caller) is skipped.
  */
 import DomainTag from '@/components/DomainTag.astro';
 import { isCleared } from '@/lib/publish';
 import { resolved } from '@/lib/todo';
-import { href } from '@/lib/url';
 import type { DomainEntry } from '@/schemas/domains';
 import type { ProjectEntry } from '@/schemas/projects';
+
+export interface ProjectDetail {
+  label: string;
+  value: string | undefined;
+}
 
 interface Props {
   projects: readonly ProjectEntry[];
   domains: readonly DomainEntry[];
+  details?: (project: ProjectEntry) => readonly ProjectDetail[];
 }
 
-const { projects, domains } = Astro.props;
+const { projects, domains, details } = Astro.props;
 const domainById = new Map(domains.map((domain) => [domain.id, domain]));
 
 const rows = projects.map((project) => ({
   project,
+  headingId: `project-${project.id}`,
+  fullTitle: project.title === project.shortTitle ? undefined : project.title,
+  facts: (details?.(project) ?? []).filter((fact): fact is { label: string; value: string } => Boolean(fact.value)),
   tags: project.domains.flatMap((slug) => domainById.get(slug) ?? []),
   links: (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance)),
 }));
@@ -29,45 +46,62 @@ const rows = projects.map((project) => ({
 
 <ul>
   {
-    rows.map(({ project, tags, links }) => (
-      <li class="flex flex-col gap-3 border-t border-rule py-4 first:border-t-0 first:pt-0">
-        <p class="flex flex-wrap items-baseline gap-x-2">
-          <a
-            href={href(`/projects/${project.id}`)}
-            class="text-lead italic no-underline decoration-accent decoration-1 hover:underline"
-          >
-            {project.shortTitle}
-          </a>
-          {project.organization && <span class="text-small text-fg-muted">[{project.organization}]</span>}
-        </p>
-        {project.summary && <p class="max-w-measure text-small text-fg-muted">{project.summary}</p>}
-        {project.stack && (
-          <ul class="flex flex-wrap gap-x-4 gap-y-1 font-ui text-meta" aria-label="Stack">
-            {project.stack.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        )}
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-1">
-          <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
-            {tags.map((domain) => (
-              <li class="flex">
-                <DomainTag domain={domain} />
-              </li>
-            ))}
-          </ul>
-          {links.length > 0 && (
-            <ul class="flex flex-wrap gap-x-6 gap-y-1 font-ui text-meta">
-              {links.map((link) => (
-                <li>
-                  <a href={link.url} rel="noopener" class="underline decoration-accent hover:text-accent-text">
-                    {link.label}
-                  </a>
-                </li>
+    rows.map(({ project, headingId, fullTitle, facts, tags, links }) => (
+      <li class="border-t border-rule py-6 first:border-t-0 first:pt-0">
+        <article aria-labelledby={headingId} class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-baseline gap-x-2">
+              <h3 id={headingId} class="text-lead italic">
+                {project.shortTitle}
+              </h3>
+              {project.organization && <span class="text-small text-fg-muted">[{project.organization}]</span>}
+            </div>
+            {fullTitle && <p class="text-small text-fg-muted">{fullTitle}</p>}
+          </div>
+          {project.summary && <p class="max-w-measure">{project.summary}</p>}
+          {facts.length > 0 && (
+            <dl class="flex flex-col gap-3 pt-1">
+              {facts.map((fact) => (
+                <div class="flex flex-col gap-1 sm:grid sm:grid-cols-4 sm:gap-x-6">
+                  <dt class="type-label text-fg-muted sm:pt-1">{fact.label}</dt>
+                  <dd class="max-w-measure text-small sm:col-span-3">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {project.stack && (
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 pt-1 font-ui text-meta" aria-label="Stack">
+              {project.stack.map((item) => (
+                <li>{item}</li>
               ))}
             </ul>
           )}
-        </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-1">
+            <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Domains">
+              {tags.map((domain) => (
+                <li class="flex">
+                  <DomainTag domain={domain} />
+                </li>
+              ))}
+            </ul>
+            {links.length > 0 && (
+              <ul class="flex flex-wrap gap-x-6 gap-y-1 font-ui text-meta">
+                {links.map((link) => (
+                  <li>
+                    <a
+                      href={link.url}
+                      rel="noopener"
+                      aria-label={`${link.label}: ${project.shortTitle}`}
+                      class="underline decoration-accent hover:text-accent-text"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
       </li>
     ))
   }
