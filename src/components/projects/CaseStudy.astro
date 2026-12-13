@@ -1,0 +1,135 @@
+---
+/**
+ * A project's case study (/projects/<id>/), with RCMED as the reference.
+ *
+ * Renders only what the content layer resolves, in this order:
+ *   head      the per-tag accent bar and short title, the title (the h1),
+ *             [organization], summary, domain tags
+ *   sections  Role, Context, Problem, Approach, Outcome, Stack, Links,
+ *             Experience (the related role)
+ * A todo() or absent field renders nothing, section label included, and
+ * reserves no space; a built project with only a role and an approach is a
+ * short page, not a page of gaps. Section labels are structural.
+ *
+ * Links: only those cleared themselves (the project is cleared, or there is
+ * no page). Media: nothing is rendered; no project has cleared media yet,
+ * so `media: []` and text-only is the only state (spec Section 3).
+ *
+ * Accent: the page takes a single-domain project's accent (BaseLayout's
+ * `domain`); a multi-domain project stays neutral, and its bar shows every
+ * tag at equal width, so no one domain is promoted to "primary".
+ */
+import DomainBar from '@/components/DomainBar.astro';
+import DomainTag from '@/components/DomainTag.astro';
+import DomainSection from '@/components/domain/DomainSection.astro';
+import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
+import { isCleared } from '@/lib/publish';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+import type { DomainEntry } from '@/schemas/domains';
+import type { ExperienceEntry } from '@/schemas/experience';
+import type { ProjectEntry } from '@/schemas/projects';
+
+interface Props {
+  project: ProjectEntry;
+  /** Domains in hub order. */
+  domains: readonly DomainEntry[];
+  /** The related role, when it is shown anywhere (see getShownRole). */
+  role?: ExperienceEntry | undefined;
+}
+
+const { project, domains, role } = Astro.props;
+const domainById = new Map(domains.map((domain) => [domain.id, domain]));
+const tags = project.domains.flatMap((slug) => domainById.get(slug) ?? []);
+const shortTitle = project.shortTitle === project.title ? undefined : project.shortTitle;
+
+const prose = [
+  { id: 'role', label: 'Role', value: project.role },
+  { id: 'context', label: 'Context', value: project.context },
+  { id: 'problem', label: 'Problem', value: resolved(project.problem) },
+  { id: 'approach', label: 'Approach', value: resolved(project.approach) },
+  { id: 'outcome', label: 'Outcome', value: resolved(project.outcome) },
+].filter((field): field is { id: string; label: string; value: string } => Boolean(field.value));
+
+const links = (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance));
+
+const roleTitle = role && resolved(role.title);
+const roleOrg = role && [role.org, role.unit].filter(Boolean).join(', ');
+const rolePeriod = role && formatPeriods(role);
+const roleStart = role?.periods.map((p) => resolved(p.start)).find((value) => value !== undefined);
+---
+
+<article class="mx-auto flex w-full max-w-page flex-col px-gutter">
+  <header class="flex flex-col gap-4 pt-12 pb-12 lg:pt-16">
+    <p class="type-label">
+      <a href={href('/projects')} class="text-fg-muted no-underline hover:text-fg hover:underline">All projects</a>
+    </p>
+    <div class="flex items-center gap-3 pt-2">
+      <DomainBar domains={tags} class="w-16" />
+      {shortTitle && <p class="type-label text-fg-muted">{shortTitle}</p>}
+    </div>
+    <h1 class="text-h1 font-medium">{project.title}</h1>
+    {project.organization && <p class="text-lead text-fg-muted">[{project.organization}]</p>}
+    {project.summary && <p class="max-w-measure-narrow text-lead">{project.summary}</p>}
+    <ul class="flex flex-wrap gap-x-4 gap-y-1 pt-2" aria-label="Domains">
+      {
+        tags.map((domain) => (
+          <li class="flex">
+            <DomainTag domain={domain} />
+          </li>
+        ))
+      }
+    </ul>
+  </header>
+
+  {
+    prose.map((field) => (
+      <DomainSection id={field.id} label={field.label}>
+        <p class="max-w-measure">{field.value}</p>
+      </DomainSection>
+    ))
+  }
+
+  {
+    project.stack && (
+      <DomainSection id="stack" label="Stack">
+        <ul class="flex max-w-measure flex-wrap gap-x-6 gap-y-2 font-ui text-meta">
+          {project.stack.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </DomainSection>
+    )
+  }
+
+  {
+    links.length > 0 && (
+      <DomainSection id="links" label={links.length === 1 ? 'Link' : 'Links'}>
+        <ul class="flex flex-col gap-2">
+          {links.map((link) => (
+            <li>
+              <a href={link.url} rel="noopener" class="underline decoration-accent decoration-1 hover:text-accent-text">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </DomainSection>
+    )
+  }
+
+  {
+    roleTitle && (
+      <DomainSection id="experience" label="Experience">
+        <div class="flex flex-col gap-1">
+          <p class="text-lead">{roleTitle}</p>
+          <p class="flex flex-wrap gap-x-2 font-ui text-meta text-fg-muted">
+            <span>{roleOrg}</span>
+            {rolePeriod && <span aria-hidden="true">·</span>}
+            {rolePeriod && <time datetime={roleStart && toDatetimeAttr(roleStart)}>{rolePeriod}</time>}
+          </p>
+        </div>
+      </DomainSection>
+    )
+  }
+</article>

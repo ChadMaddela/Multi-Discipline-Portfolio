@@ -8,6 +8,7 @@
  * a short mark, like the domain index above it; on hover or keyboard focus it
  * runs the full width of the card (scale only).
  */
+import DomainBar from '@/components/DomainBar.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import { href } from '@/lib/url';
 import type { DomainEntry } from '@/schemas/domains';
@@ -24,12 +25,10 @@ const { id, title, organization, summary, domains } = Astro.props;
 ---
 
 <li class="group relative flex snap-start flex-col gap-2 border-t border-rule pt-4 outline-focus card-focus:outline-2 card-focus:outline-offset-3">
-  <span
-    aria-hidden="true"
-    class="absolute -top-px left-0 flex w-full origin-left scale-x-25 transition-motion group-hover:scale-x-100 group-card-focus:scale-x-100"
-  >
-    {domains.map((domain) => <span data-domain={domain.accent} class="flex-1 border-t-2 border-accent"></span>)}
-  </span>
+  <DomainBar
+    domains={domains}
+    class="absolute -top-px left-0 w-full origin-left scale-x-25 transition-motion group-hover:scale-x-100 group-card-focus:scale-x-100"
+  />
   <p class="flex flex-wrap items-baseline gap-x-2">
     <a
       href={href(`/projects/${id}`)}

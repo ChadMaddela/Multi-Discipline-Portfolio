@@ -3,7 +3,7 @@
  * (no astro:content), so they run under `node --test`.
  */
 import { sortKey, type Dated } from './dates.ts';
-import type { CredentialGroup, DomainSlug } from './domains.ts';
+import { DOMAIN_SLUGS, type CredentialGroup, type DomainSlug } from './domains.ts';
 import { isPublishable, type ClearanceLike } from './publish.ts';
 import { isTodo } from './todo.ts';
 
@@ -14,6 +14,16 @@ interface ExperienceLike extends Dated {
 }
 
 /**
+ * Whether a role may be shown anywhere: its title and bullets are known and
+ * it has a date to place it by. The domain routes and a case study's related
+ * experience use the same rule, so a role is never shown on one and hidden
+ * on the other.
+ */
+export function isShownRole(entry: ExperienceLike): boolean {
+  return !isTodo(entry.title) && !isTodo(entry.bullets) && sortKey(entry) !== undefined;
+}
+
+/**
  * Roles tagged with `domain`, newest first. A role is left out while its
  * title or bullets are unknown, or while it has no date to place it by.
  */
@@ -21,7 +31,7 @@ export function selectExperience<T extends ExperienceLike>(entries: readonly T[]
   return entries
     .flatMap((entry) => {
       const key = sortKey(entry);
-      const known = entry.domains.includes(domain) && !isTodo(entry.title) && !isTodo(entry.bullets);
+      const known = entry.domains.includes(domain) && isShownRole(entry);
       return known && key !== undefined ? [{ entry, key }] : [];
     })
     .sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0))
@@ -56,6 +66,30 @@ export function selectProjects<T extends ProjectLike>(entries: readonly T[], dom
     .map((entry, index) => ({ entry, index }))
     .sort((a, b) => rank(a.entry) - rank(b.entry) || a.index - b.index)
     .map(({ entry }) => entry);
+}
+
+/** A view of the /projects index: every project, or one domain's. */
+export type ProjectFilter = 'all' | DomainSlug;
+
+/** The index's views in pill order: All, then the domains in hub order. */
+export const PROJECT_FILTERS: readonly ProjectFilter[] = ['all', ...DOMAIN_SLUGS];
+
+/**
+ * Projects listed on one view of /projects.
+ *   'all'   every publishable project, in content order (RCMED first)
+ *   domain  the same list as that domain's route (see selectProjects)
+ * Only `domains` is read: a tag withheld in `domainTodos` never files a
+ * project under that domain.
+ */
+export function selectProjectIndex<T extends ProjectLike>(entries: readonly T[], filter: ProjectFilter): T[] {
+  return filter === 'all' ? entries.filter((entry) => isPublishable(entry)) : selectProjects(entries, filter);
+}
+
+/** Number of projects on each view of /projects, for the filter pills. */
+export function filterCounts(entries: readonly ProjectLike[]): Record<ProjectFilter, number> {
+  return Object.fromEntries(
+    PROJECT_FILTERS.map((filter) => [filter, selectProjectIndex(entries, filter).length]),
+  ) as Record<ProjectFilter, number>;
 }
 
 /**

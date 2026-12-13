@@ -1,0 +1,64 @@
+---
+/**
+ * Filter pills for /projects (spec Section 2). Plain links between six
+ * pre-rendered pages, so filtering works with JS off, every view has its own
+ * URL, and keyboard use is ordinary Tab/Enter: no buttons, no aria-pressed,
+ * no roving tabindex.
+ *
+ * Order: All, then the domains in hub order, with their short labels. Each
+ * pill shows its count in mono. The current pill has aria-current="page" and
+ * is filled (foreground on background, inverted), a cue of lightness and
+ * shape rather than hue. Domain pills carry the domain's accent square.
+ *
+ * The row wraps instead of scrolling sideways (six pills fit two or three
+ * rows at 360px). Each pill is at least the 44px touch target tall.
+ */
+import type { DomainEntry } from '@/schemas/domains';
+import type { ProjectFilter as Filter } from '@/lib/select';
+import { href } from '@/lib/url';
+
+interface Props {
+  current: Filter;
+  counts: Record<Filter, number>;
+  /** Domains in hub order. */
+  domains: readonly DomainEntry[];
+}
+
+const { current, counts, domains } = Astro.props;
+
+const pills = [
+  { filter: 'all' as Filter, label: 'All', path: href('/projects'), accent: undefined },
+  ...domains.map((domain) => ({
+    filter: domain.id as Filter,
+    label: domain.shortLabel,
+    path: href(`/projects/${domain.id}`),
+    accent: domain.accent,
+  })),
+];
+---
+
+<nav aria-label="Filter projects by domain" data-project-filter>
+  <ul class="flex flex-wrap gap-2">
+    {
+      pills.map((pill) => {
+        const count = counts[pill.filter];
+        return (
+          <li class="flex">
+            <a
+              href={pill.path}
+              data-domain={pill.accent}
+              aria-current={pill.filter === current ? 'page' : undefined}
+              class="type-label inline-flex min-h-touch items-center gap-2 rounded-pill border border-rule-strong px-4 text-fg no-underline hover:border-fg current-page:border-fg current-page:bg-fg current-page:text-bg"
+            >
+              {pill.accent && <span aria-hidden="true" class="size-2 shrink-0 bg-accent" />}
+              {pill.label}
+              <span class="sr-only">:</span>
+              <span class="tabular-nums">{count}</span>
+              <span class="sr-only">{count === 1 ? ' project' : ' projects'}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

@@ -11,7 +11,7 @@ import { teaching } from '../content/teaching.ts';
 import type { DomainSlug } from './domains.ts';
 import { selectFeatured } from './featured.ts';
 import { isPublishable } from './publish.ts';
-import { selectCredentials, selectExperience, selectProjects } from './select.ts';
+import { isShownRole, selectCredentials, selectExperience, selectProjects } from './select.ts';
 
 /**
  * Source position of each entry id. getCollection returns entries sorted by
@@ -88,6 +88,21 @@ export async function getDomainEducation(slug: DomainSlug) {
 export async function getListedResearch() {
   const entries = inContentOrder(await getCollection('research'), 'research');
   return entries.map((entry) => entry.data).filter((entry) => isPublishable(entry));
+}
+
+/**
+ * Every project in content order, gated or not. Callers select with
+ * selectProjectIndex / filterCounts, which apply the disclosure gate.
+ */
+export async function getProjectsInContentOrder() {
+  const entries = inContentOrder(await getCollection('projects'), 'projects');
+  return entries.map((entry) => entry.data);
+}
+
+/** One role by id, or undefined when it is not shown anywhere (see isShownRole). */
+export async function getShownRole(id: string) {
+  const entry = await getEntry('experience', id);
+  return entry !== undefined && isShownRole(entry.data) ? entry.data : undefined;
 }
 
 /** Cleared projects tagged with the domain, featured first, then content order (see selectProjects). */

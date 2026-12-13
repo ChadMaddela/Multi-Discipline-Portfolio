@@ -1,22 +1,26 @@
 ---
 /**
- * Cleared projects on a domain route. Same order of lines as the hub's
- * featured cards (title [+ organization], summary, domain tags), plus the
- * full title when it differs from the short one, any labelled details the
- * route asks for, the stack in mono, and the cleared links.
+ * Cleared projects on a domain route or the /projects index. Same order of
+ * lines as the hub's featured cards (title [+ organization], summary, domain
+ * tags), plus the full title when it differs from the short one, any
+ * labelled details the route asks for, the stack in mono, and the cleared
+ * links.
  *
- * Titles are not links yet: /projects/[slug] arrives in Phase 5, and a link
- * to a page that does not exist is worse than none. The only links are the
- * project's own cleared external ones.
+ * Each title links to the project's case study (/projects/<id>/). `bar`
+ * adds the hub card's per-tag accent bar to each row (the /projects index,
+ * where rows from every domain sit together). `level` is the title's heading
+ * level: 3 under a domain route's section h2, 2 directly under an h1.
  *
  * `details` lets each route choose what its readers need (research: role,
  * problem, approach; development: role, context, approach). The labels are
  * structural; every value comes from the content layer, and an unknown one
  * (undefined, or a todo resolved away by the caller) is skipped.
  */
+import DomainBar from '@/components/DomainBar.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import { isCleared } from '@/lib/publish';
 import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
 import type { DomainEntry } from '@/schemas/domains';
 import type { ProjectEntry } from '@/schemas/projects';
 
@@ -29,9 +33,12 @@ interface Props {
   projects: readonly ProjectEntry[];
   domains: readonly DomainEntry[];
   details?: (project: ProjectEntry) => readonly ProjectDetail[];
+  bar?: boolean;
+  level?: 2 | 3;
 }
 
-const { projects, domains, details } = Astro.props;
+const { projects, domains, details, bar = false, level = 3 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
 const domainById = new Map(domains.map((domain) => [domain.id, domain]));
 
 const rows = projects.map((project) => ({
@@ -47,13 +54,22 @@ const rows = projects.map((project) => ({
 <ul>
   {
     rows.map(({ project, headingId, fullTitle, facts, tags, links }) => (
-      <li class="border-t border-rule py-6 first:border-t-0 first:pt-0">
+      <li
+        data-project={project.id}
+        class:list={['relative border-t border-rule py-6', !bar && 'first:border-t-0 first:pt-0']}
+      >
+        {bar && <DomainBar domains={tags} class="absolute -top-px left-0 w-24" />}
         <article aria-labelledby={headingId} class="flex flex-col gap-3">
           <div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline gap-x-2">
-              <h3 id={headingId} class="text-lead italic">
-                {project.shortTitle}
-              </h3>
+              <Heading id={headingId} class="text-lead italic">
+                <a
+                  href={href(`/projects/${project.id}`)}
+                  class="underline decoration-rule-strong decoration-1 hover:decoration-current"
+                >
+                  {project.shortTitle}
+                </a>
+              </Heading>
               {project.organization && <span class="text-small text-fg-muted">[{project.organization}]</span>}
             </div>
             {fullTitle && <p class="text-small text-fg-muted">{fullTitle}</p>}
