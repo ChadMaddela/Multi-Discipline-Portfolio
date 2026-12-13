@@ -40,7 +40,9 @@ const primary = [
             <li>
               <a
                 href={item.path}
-                aria-current={currentPath === item.path ? 'page' : undefined}
+                aria-current={
+                  currentPath === item.path ? 'page' : currentPath.startsWith(item.path) ? 'true' : undefined
+                }
                 class="text-fg-muted no-underline hover:text-fg current-page:text-fg"
               >
                 {item.label}

@@ -8,12 +8,10 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 
 import { credentials } from '../src/content/credentials.ts';
 import { domains } from '../src/content/domains.ts';
-import { education } from '../src/content/education.ts';
 import { experience } from '../src/content/experience.ts';
 import { profile } from '../src/content/profile.ts';
 import { projects } from '../src/content/projects.ts';
@@ -21,39 +19,9 @@ import { research } from '../src/content/research.ts';
 import { teaching } from '../src/content/teaching.ts';
 import { DOMAIN_SLUGS, type DomainSlug } from '../src/lib/domains.ts';
 import { selectExperience } from '../src/lib/select.ts';
-import { isTodo } from '../src/lib/todo.ts';
+import { allTodoNotes, decode, dist, h1s, loadPage, skip } from './dist-helpers.ts';
 
-const dist = new URL('../dist/', import.meta.url);
-const skip = existsSync(dist) ? false : 'no dist/: run `npm run build` first';
-
-const decode = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
-    .replaceAll('&quot;', '"')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
-
-function* todoNotes(value: unknown): Generator<string> {
-  if (isTodo(value)) {
-    yield value.note;
-    return;
-  }
-  if (typeof value === 'object' && value !== null) {
-    for (const item of Object.values(value)) yield* todoNotes(item);
-  }
-}
-
-const load = async (slug: DomainSlug) => {
-  const page = new URL(`${slug}/index.html`, dist);
-  assert.ok(existsSync(page), `dist/${slug}/index.html is missing`);
-  const html = await readFile(page, 'utf8');
-  const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0];
-  assert.ok(main, 'no <main> on the page');
-  return { html, main, text: decode(main) };
-};
+const load = (slug: DomainSlug) => loadPage(slug);
 
 const owner = profile[0];
 assert.ok(owner);
@@ -69,16 +37,14 @@ for (const slug of DOMAIN_SLUGS) {
 
     it('has exactly one h1, the domain label', async () => {
       const { html } = await load(slug);
-      const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => decode(m[1] ?? '').trim());
-      assert.deepEqual(h1s, [domain?.label]);
+      assert.deepEqual(h1s(html), [domain?.label]);
     });
 
     it('lets no todo() note, TODO or DRAFT reach the page', async () => {
       const { html } = await load(slug);
       const text = decode(html);
       assert.doesNotMatch(html, /__todo/);
-      const all = [credentials, domains, education, experience, profile, projects, research, teaching];
-      const notes = all.flatMap((collection) => [...todoNotes(collection)]);
+      const notes = allTodoNotes;
       assert.ok(notes.length > 0);
       for (const note of notes) assert.ok(!text.includes(note), `todo note rendered: ${note.slice(0, 60)}…`);
       assert.doesNotMatch(text, /\bDRAFT\b|\bTODO\b/);
@@ -97,7 +63,7 @@ for (const slug of DOMAIN_SLUGS) {
       for (const url of pendingLinkUrls) assert.ok(!html.includes(url), `pending link rendered: ${url}`);
     });
 
-    it('links only to internal pages that exist (no /projects/ until Phase 5)', async () => {
+    it('links only to internal pages that exist (case studies included)', async () => {
       const { main } = await load(slug);
       const internal = [...main.matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1] ?? '');
       for (const path of internal) {
@@ -114,7 +80,7 @@ for (const slug of DOMAIN_SLUGS) {
       assert.deepEqual(rendered, expected);
     });
 
-    it('leaves out roles that have no dates (Metrotech)', async () => {
+    it('never mentions the dropped Metrotech Steel role', async () => {
       const { text } = await load(slug);
       assert.ok(!text.includes('Metrotech'));
     });
@@ -239,12 +205,16 @@ describe('/research', { skip }, () => {
     }
   });
 
-  it('keeps Project ROSE unlisted while its gate is pending', async () => {
+  it('lists Project ROSE as a proposal, never as active or completed', async () => {
     const rose = research.find((r) => r.id === 'project-rose');
-    assert.ok(rose && rose.listable?.status !== 'cleared');
-    const { text } = await load('research');
-    assert.ok(!text.includes(rose.title));
-    assert.ok(typeof rose.role === 'string' && !text.includes(rose.role));
+    assert.ok(rose && rose.listable?.status === 'cleared');
+    assert.equal(rose.status, 'proposal');
+    const { main, text } = await load('research');
+    assert.ok(text.includes(rose.title));
+    const entry = main.slice(main.indexOf(rose.title));
+    const block = entry.slice(0, entry.indexOf('</li>'));
+    assert.match(block, /Proposal/);
+    assert.doesNotMatch(block, /Active|Completed/);
   });
 });
 
@@ -266,9 +236,10 @@ describe('/development', { skip }, () => {
     for (const url of cleared) assert.ok(main.includes(`href="${url}"`), `missing link ${url}`);
   });
 
-  it('labels no development credential type while each is todo', async () => {
+  it('labels the bootcamps as training and the short courses as courses, never as certifications', async () => {
     const { main } = await load('development');
-    assert.doesNotMatch(main, /data-credential-type=/);
+    const labelled = new Set([...main.matchAll(/data-credential-type="([^"]+)"/g)].map((m) => m[1]));
+    assert.deepEqual(labelled, new Set(['training', 'course']));
     assert.doesNotMatch(decode(main), /\bCertification\b|\bCertified\b/);
   });
 });

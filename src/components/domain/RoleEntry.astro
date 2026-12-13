@@ -16,7 +16,7 @@
  * `projects` are the cleared projects whose `relatedExperience` is this
  * role. Their `approach` is the scope of the role on that development; when
  * every project shares it, it is shown once beside the list instead of
- * repeated under each name.
+ * repeated under each name. Each name links to the project's case study.
  *
  * Bullets are rendered exactly as stored; `data-bullet` lets the content
  * guards check that against the source.
@@ -25,6 +25,7 @@ import Maybe from '@/components/Maybe.astro';
 import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
 import { indexNumber } from '@/lib/featured';
 import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
 import type { ExperienceEntry } from '@/schemas/experience';
 import type { ProjectEntry } from '@/schemas/projects';
 
@@ -67,7 +68,12 @@ const sharedScope = scopes.every((scope) => scope !== undefined && scope === sco
             <ul class="flex flex-col gap-3">
               {projects.map((project) => (
                 <li class="flex flex-col gap-1">
-                  <span class="text-lead italic">{project.shortTitle}</span>
+                  <a
+                    href={href(`/projects/${project.id}`)}
+                    class="w-fit text-lead italic underline decoration-rule-strong decoration-1 hover:decoration-current"
+                  >
+                    {project.shortTitle}
+                  </a>
                   {project.summary && <span class="text-small text-fg-muted">{project.summary}</span>}
                   {!sharedScope && (
                     <Maybe value={project.approach}>

@@ -5,7 +5,18 @@ import { formatPartialDate, formatPeriods, sortKey, toDatetimeAttr } from '../sr
 import { displayName, splitName } from '../src/lib/display-name.ts';
 import { indexNumber, selectFeatured } from '../src/lib/featured.ts';
 import { isPublishable } from '../src/lib/publish.ts';
-import { groupProjectsByRole, selectCredentials, selectExperience, selectProjects } from '../src/lib/select.ts';
+import { projects } from '../src/content/projects.ts';
+import { DOMAIN_SLUGS } from '../src/lib/domains.ts';
+import { projectAlias, projectAliasScript } from '../src/lib/project-alias.ts';
+import {
+  PROJECT_FILTERS,
+  filterCounts,
+  groupProjectsByRole,
+  selectCredentials,
+  selectExperience,
+  selectProjectIndex,
+  selectProjects,
+} from '../src/lib/select.ts';
 import { isTodo, resolved, todo } from '../src/lib/todo.ts';
 import { href } from '../src/lib/url.ts';
 
@@ -181,5 +192,87 @@ describe('domain route selection', () => {
     assert.deepEqual(byRole.get('qa')?.map((p) => p.id), ['a', 'b']);
     assert.deepEqual(byRole.get('pe')?.map((p) => p.id), ['c']);
     assert.deepEqual(rest.map((p) => p.id), ['rcmed', 'solo']);
+  });
+});
+
+describe('projects index selection', () => {
+  const cleared = { status: 'cleared', clearedBy: 'x', clearedOn: '2026-12-12' } as const;
+  const content = projects.map((p) => ({ ...p, clearance: p.clearance ?? { status: 'pending' as const } }));
+
+  it('lists every publishable project under All, in content order', () => {
+    const ids = selectProjectIndex(content, 'all').map((p) => p.id);
+    assert.deepEqual(
+      ids,
+      content.filter((p) => isPublishable(p)).map((p) => p.id),
+    );
+    assert.equal(ids[0], 'rcmed');
+  });
+
+  it('files only the portfolio under Security, and nothing under Teaching', () => {
+    assert.deepEqual(selectProjectIndex(content, 'security').map((p) => p.id), ['portfolio']);
+    assert.deepEqual(selectProjectIndex(content, 'teaching'), []);
+  });
+
+  it('ranks a domain view like the domain route (featured first)', () => {
+    for (const slug of DOMAIN_SLUGS) {
+      assert.deepEqual(selectProjectIndex(content, slug), selectProjects(content, slug));
+    }
+  });
+
+  it('excludes pending and denied projects, and reads only `domains`', () => {
+    const fixtures = [
+      { id: 'ok', domains: ['security'], clearance: cleared },
+      { id: 'pending', domains: ['security'], clearance: { status: 'pending' } },
+      { id: 'denied', domains: ['security'], clearance: { status: 'denied' } },
+      { id: 'withheld', domains: ['research'], domainTodos: [todo('security tag')], clearance: cleared },
+    ] as const;
+    assert.deepEqual(selectProjectIndex(fixtures, 'all').map((p) => p.id), ['ok', 'withheld']);
+    assert.deepEqual(selectProjectIndex(fixtures, 'security').map((p) => p.id), ['ok']);
+    assert.deepEqual(filterCounts(fixtures), {
+      all: 2,
+      engineering: 0,
+      teaching: 0,
+      research: 1,
+      security: 1,
+      development: 0,
+    });
+  });
+
+  it('keeps filter paths and project ids apart', () => {
+    const ids = new Set(projects.map((p) => p.id));
+    for (const filter of PROJECT_FILTERS) assert.ok(!ids.has(filter), `project id "${filter}" shadows a filter view`);
+  });
+});
+
+describe('?domain= alias', () => {
+  const slugs = DOMAIN_SLUGS;
+
+  it('sends a known domain to its view, case and space aside', () => {
+    assert.equal(projectAlias('?domain=security', slugs, '/'), '/projects/security/');
+    assert.equal(projectAlias('?domain=SECURITY', slugs, '/'), '/projects/security/');
+    assert.equal(projectAlias('?domain=%20Research%20&x=1', slugs, '/'), '/projects/research/');
+  });
+
+  it('stays on All for all, unknown, empty, missing or repeated values', () => {
+    for (const search of ['?domain=all', '?domain=civil', '?domain=', '', '?x=security', '?domain=security&domain=research']) {
+      assert.equal(projectAlias(search, slugs, '/'), undefined, search);
+    }
+  });
+
+  it('respects a non-root base', () => {
+    assert.equal(projectAlias('?domain=teaching', slugs, '/Portfolio/'), '/Portfolio/projects/teaching/');
+    assert.equal(projectAlias('?domain=teaching', slugs, '/Portfolio'), '/Portfolio/projects/teaching/');
+  });
+
+  it('runs as a self-contained inline script and keeps the hash', () => {
+    const run = (search: string, hash = '') => {
+      const replaced: string[] = [];
+      const location = { search, hash, replace: (url: string) => replaced.push(url) };
+      new Function('location', projectAliasScript(slugs, '/x/'))(location);
+      return replaced;
+    };
+    assert.deepEqual(run('?domain=Dev'), []);
+    assert.deepEqual(run('?domain=development', '#list'), ['/x/projects/development/#list']);
+    assert.deepEqual(run('?domain=all'), []);
   });
 });

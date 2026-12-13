@@ -12,12 +12,23 @@ interface Props {
   /** Omit to keep the page out of search snippets until copy exists. */
   description?: string | undefined;
   /** Scopes accent tokens for the whole page. */
-  domain?: DomainSlug;
-  /** Keep internal pages (the styleguide) out of search indexes. */
+  domain?: DomainSlug | undefined;
+  /**
+   * Keep a page out of search indexes while its links are still followed
+   * (the styleguide; the filtered /projects views, which repeat /projects).
+   */
   noindex?: boolean;
+  /**
+   * A self-contained script that must run before anything renders (the
+   * /projects ?domain= alias). Hashed into the CSP like the theme script and
+   * emitted ahead of it, so a redirect starts as early as possible.
+   */
+  preludeScript?: string | undefined;
 }
 
-const { title, description, domain, noindex = false } = Astro.props;
+const { title, description, domain, noindex = false, preludeScript } = Astro.props;
+
+const scriptHash = (body: string) => `sha256-${createHash('sha256').update(body).digest('base64')}` as const;
 
 /*
  * Pre-paint theme script. Inline and parser-blocking so it runs before first
@@ -26,8 +37,8 @@ const { title, description, domain, noindex = false } = Astro.props;
  * The hash is computed from the exact string rendered, so it cannot drift.
  */
 const themeInitScript = `(${initTheme.toString()})();`;
-const themeInitHash = createHash('sha256').update(themeInitScript).digest('base64');
-Astro.csp?.insertScriptHash(`sha256-${themeInitHash}`);
+Astro.csp?.insertScriptHash(scriptHash(themeInitScript));
+if (preludeScript !== undefined) Astro.csp?.insertScriptHash(scriptHash(preludeScript));
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -39,7 +50,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
@@ -52,6 +63,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       script is covered by the policy and still runs before any body content
       is parsed or painted.
     */}
+    {preludeScript !== undefined && <script is:inline data-prelude set:html={preludeScript} />}
     <script is:inline set:html={themeInitScript} />
     <SkipLink />
     <SiteHeader />

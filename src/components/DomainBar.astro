@@ -1,0 +1,20 @@
+---
+/**
+ * A project's accent bar: one equal segment per domain tag, each in that
+ * domain's accent, so a multi-tag project reads as range at a glance.
+ * Decorative (the tags carry the meaning). The caller places and sizes it
+ * through `class` (the hub card scales it on hover; list rows keep it short).
+ */
+import type { DomainEntry } from '@/schemas/domains';
+
+interface Props {
+  domains: readonly Pick<DomainEntry, 'accent'>[];
+  class?: string;
+}
+
+const { domains, class: className } = Astro.props;
+---
+
+<span aria-hidden="true" class:list={['flex', className]}>
+  {domains.map((domain) => <span data-domain={domain.accent} class="flex-1 border-t-2 border-accent"></span>)}
+</span>

@@ -1,0 +1,32 @@
+---
+/**
+ * /projects (Phase 5, spec Section 2): every publishable project, the All
+ * pill current. Indexable; the five filtered views live at
+ * /projects/<domain>/ (see [slug].astro) and are noindex.
+ *
+ * This page alone carries the ?domain= alias script (src/lib/project-alias):
+ * /projects/?domain=security goes to /projects/security/ when JS runs, and
+ * shows this All list when it does not. The site never emits ?domain= links.
+ */
+import ProjectIndex from '@/components/projects/ProjectIndex.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDomains, getProfile, getProjectsInContentOrder } from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { DOMAIN_SLUGS } from '@/lib/domains';
+import { projectAliasScript } from '@/lib/project-alias';
+import { filterCounts, selectProjectIndex } from '@/lib/select';
+
+const [profile, domains, entries] = await Promise.all([getProfile(), getDomains(), getProjectsInContentOrder()]);
+
+const title = `Projects · ${displayName(profile.name, { formal: false })}`;
+const aliasScript = projectAliasScript(DOMAIN_SLUGS, import.meta.env.BASE_URL);
+---
+
+<BaseLayout title={title} preludeScript={aliasScript}>
+  <ProjectIndex
+    filter="all"
+    projects={selectProjectIndex(entries, 'all')}
+    counts={filterCounts(entries)}
+    domains={domains}
+  />
+</BaseLayout>

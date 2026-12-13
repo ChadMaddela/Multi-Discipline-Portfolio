@@ -1,0 +1,79 @@
+---
+/**
+ * /projects/<slug>/: the only dynamic route under /projects. Each path is
+ * one of two kinds:
+ *   filter  /projects/<domain>/ for each of the five domains: that domain's
+ *           projects, its pill current. noindex, follow (it repeats
+ *           /projects); canonical to itself.
+ *   case    /projects/<id>/ for each publishable project: its case study.
+ * The Project schema rejects an id equal to a domain slug, so the two sets
+ * never collide. There is no /projects/all/: All is /projects/.
+ */
+import CaseStudy from '@/components/projects/CaseStudy.astro';
+import ProjectIndex from '@/components/projects/ProjectIndex.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDomains, getListedResearch, getProfile, getProjectsInContentOrder, getShownRole } from '@/lib/collections';
+import { resolved } from '@/lib/todo';
+import { displayName } from '@/lib/display-name';
+import { DOMAIN_SLUGS, type DomainSlug } from '@/lib/domains';
+import { filterCounts, selectProjectIndex } from '@/lib/select';
+import type { ProjectEntry } from '@/schemas/projects';
+
+type Props = { kind: 'filter'; domain: DomainSlug } | { kind: 'case'; project: ProjectEntry };
+
+export async function getStaticPaths() {
+  const entries = await getProjectsInContentOrder();
+  return [
+    ...DOMAIN_SLUGS.map((domain) => ({
+      params: { slug: domain },
+      props: { kind: 'filter', domain } satisfies Props,
+    })),
+    ...selectProjectIndex(entries, 'all').map((project) => ({
+      params: { slug: project.id },
+      props: { kind: 'case', project } satisfies Props,
+    })),
+  ];
+}
+
+const props = Astro.props;
+const [profile, domains, entries] = await Promise.all([getProfile(), getDomains(), getProjectsInContentOrder()]);
+const name = displayName(profile.name, { formal: false });
+
+const filterDomain = props.kind === 'filter' ? domains.find((d) => d.id === props.domain) : undefined;
+if (props.kind === 'filter' && filterDomain === undefined) throw new Error(`domain entry missing: ${props.domain}`);
+
+const project = props.kind === 'case' ? props.project : undefined;
+const research = project ? await getListedResearch() : [];
+const publications = research
+  .filter((entry) => entry.projectRef === project?.id)
+  .flatMap((entry) => resolved(entry.publications) ?? []);
+const role = project?.relatedExperience === undefined ? undefined : await getShownRole(project.relatedExperience);
+/** A single-domain project takes that domain's accent; a multi-domain one stays neutral (see CaseStudy). */
+const accent = project?.domains.length === 1 ? project.domains[0] : undefined;
+---
+
+{
+  props.kind === 'filter' && filterDomain && (
+    <BaseLayout title={`${filterDomain.shortLabel} projects · ${name}`} noindex>
+      <ProjectIndex
+        filter={props.domain}
+        projects={selectProjectIndex(entries, props.domain)}
+        counts={filterCounts(entries)}
+        domains={domains}
+      />
+    </BaseLayout>
+  )
+}
+{
+  project && (
+    <BaseLayout title={`${project.shortTitle} · ${name}`} description={project.summary} domain={accent}>
+      <CaseStudy
+        project={project}
+        domains={domains}
+        role={role}
+        publications={publications}
+        authorName={profile.authorName}
+      />
+    </BaseLayout>
+  )
+}

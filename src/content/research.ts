@@ -7,8 +7,9 @@ export const research = [
     title: 'Road Condition Monitoring and Evaluation Dashboard (RCMED)',
     // From the experience entry for the same project.
     role: 'Technical Assistant II',
-    status: todo('RCMED research status (proposal | active | completed)'),
-    description: todo('RCMED research description: see projects'),
+    status: 'completed',
+    // Chad, 2026-12-13: reuse the project summary.
+    description: 'Dashboard mapping AI-detected road damage across the national road network.',
     // D6: public through its co-authored IEEE publications.
     listable: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-12' },
     projectRef: 'rcmed',
@@ -157,11 +158,14 @@ export const research = [
   },
   {
     id: 'project-rose',
-    title: 'Project ROSE',
+    // Name and description from the MS project study (Chapters I–III, PI Engr.
+    // Victor Sebastian D. Bondoc, TUP Manila) and the ROSE-X CHED RPAG
+    // proposal built on it. Neither is funded or complete, so "proposal".
+    title: 'Project ROSE: Roadway Observation, Sensing, and Evaluation',
     role: 'RA4, Research Governance, Ethics & Risk Management, on the RPAG proposal application',
-    status: todo('Project ROSE status'),
-    description: todo('Project ROSE public description'),
-    listable: { status: 'pending' },
-    publications: todo('Project ROSE publications, if any'),
+    status: 'proposal',
+    description: todo('Project ROSE public description (draft sent to Chad 2026-12-13)'),
+    listable: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-13' },
+    publications: [],
   },
 ] satisfies ResearchInput[];

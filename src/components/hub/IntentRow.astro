@@ -1,8 +1,15 @@
 ---
 /**
- * Visitor-intent row: one link per intent, each to its domain route.
- * D3: the labels are todo(), so this renders nothing (no wrapper, no reserved
- * space) until `profile.intents` holds real wording.
+ * Visitor-intent row: one link per intent, each to its domain route, in the
+ * domain's accent. Renders nothing (no wrapper, no reserved space) while
+ * `profile.intents` is todo.
+ *
+ * Above the links, a typed line ("I'm hiring a civil engineer") cycles
+ * through the same labels, after the owner's previous site, and marks the
+ * link it is typing (intent-typer.ts). The line is decorative: aria-hidden,
+ * `hidden` until the script runs, and never shown under reduced motion, so
+ * without it the row is simply the list. It carries its own pause button.
+ * One line tall at every width (no wrap), so typing never moves the page.
  */
 import { getDomains, getProfile } from '@/lib/collections';
 import { resolved } from '@/lib/todo';
@@ -15,13 +22,31 @@ const accentBySlug = new Map(domains.map((domain) => [domain.id, domain.accent])
 
 {
   intents.length > 0 && (
-    <nav aria-label="Start here">
-      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+    <nav aria-label="Start here" data-intent-row class="flex flex-col gap-3">
+      <div data-intent-typer hidden class="flex min-w-0 items-center gap-2">
+        <p aria-hidden="true" class="min-w-0 overflow-hidden text-lead whitespace-nowrap">
+          I’m <span data-intent-typed class="font-display-italic text-accent-text italic" /><span class="intent-caret text-accent" />
+        </p>
+        <button
+          type="button"
+          data-intent-pause
+          aria-pressed="false"
+          aria-label="Pause the typing animation"
+          class="group -my-2 grid size-touch shrink-0 place-items-center text-fg-muted transition-motion hover:text-fg"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
+            <path class="group-aria-pressed:hidden" d="M7 5h3v14H7zM14 5h3v14h-3z" />
+            <path class="hidden group-aria-pressed:block" d="M8 5l11 7-11 7z" />
+          </svg>
+        </button>
+      </div>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 font-ui text-meta">
         {intents.map((intent) => (
           <li data-domain={accentBySlug.get(intent.domain)}>
             <a
               href={href(`/${intent.domain}`)}
-              class="decoration-accent decoration-1 hover:text-accent-text"
+              data-intent-label
+              class="text-fg-muted decoration-accent decoration-1 transition-motion hover:text-accent-text intent-active:text-accent-text intent-active:underline"
             >
               {intent.label}
             </a>
@@ -31,3 +56,8 @@ const accentBySlug = new Map(domains.map((domain) => [domain.id, domain.accent])
     </nav>
   )
 }
+
+<script>
+  import { mountIntentTypers } from '@/scripts/intent-typer';
+  mountIntentTypers();
+</script>

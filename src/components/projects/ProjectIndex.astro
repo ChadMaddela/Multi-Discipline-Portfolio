@@ -1,0 +1,74 @@
+---
+/**
+ * One view of the /projects index (spec Section 2): the h1, the count line
+ * under it, the filter pills, then the projects as ProjectList rows (title
+ * linking to the case study, every domain tag, the per-tag accent bar).
+ *
+ * The h1 is "Projects" on all six views, so switching pills does not move
+ * the page; the view is named by the current pill, the count line and the
+ * <title>. A view with no projects (Teaching, today) shows one sentence and
+ * a link to the domain's route instead of an empty list.
+ *
+ * Copy here is structural only: "Projects", "All", the count line and the
+ * empty-state sentence. Every name and number comes from the content layer.
+ */
+import ProjectList from '@/components/domain/ProjectList.astro';
+import type { ProjectFilter as Filter } from '@/lib/select';
+import { href } from '@/lib/url';
+import type { DomainEntry } from '@/schemas/domains';
+import type { ProjectEntry } from '@/schemas/projects';
+import ProjectFilter from './ProjectFilter.astro';
+
+interface Props {
+  filter: Filter;
+  projects: readonly ProjectEntry[];
+  counts: Record<Filter, number>;
+  /** Domains in hub order. */
+  domains: readonly DomainEntry[];
+}
+
+const { filter, projects, counts, domains } = Astro.props;
+const domain = filter === 'all' ? undefined : domains.find((d) => d.id === filter);
+const count = projects.length;
+const noun = count === 1 ? 'project' : 'projects';
+/** "12 projects", "1 project tagged Security". */
+const countRest = domain ? `${noun} tagged ${domain.shortLabel}` : noun;
+---
+
+<div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+  <div class="flex flex-col gap-6 pt-12 pb-12 lg:pt-16">
+    <div class="flex flex-col gap-4">
+      <h1 class="text-h1 font-medium">Projects</h1>
+      {
+        count > 0 ? (
+          <p data-project-count class="font-ui text-meta text-fg-muted">
+            <span class="tabular-nums">{count}</span> {countRest}
+          </p>
+        ) : (
+          domain && (
+            <p data-project-count data-empty class="max-w-measure text-lead text-fg-muted">
+              No projects tagged{' '}
+              <a
+                href={href(`/${domain.id}`)}
+                data-domain={domain.accent}
+                class="text-fg underline decoration-accent decoration-1 hover:text-accent-text"
+              >
+                {domain.shortLabel}
+              </a>{' '}
+              yet.
+            </p>
+          )
+        )
+      }
+    </div>
+    <ProjectFilter current={filter} counts={counts} domains={domains} />
+  </div>
+
+  {
+    count > 0 && (
+      <div class="pb-section">
+        <ProjectList projects={projects} domains={domains} bar level={2} />
+      </div>
+    )
+  }
+</div>
