@@ -62,7 +62,7 @@ export const experience = [
     id: 'tup-part-time-instructor',
     title: 'Part-Time Instructor',
     org: 'TUP Manila',
-    unit: 'Physics Department, College of Science',
+    unit: 'College of Science, Physics Department',
     employmentType: 'part-time',
     periods: [
       { start: '2025-10', end: '2025-12' },
@@ -196,7 +196,7 @@ export const experience = [
       'Conducted daily quality assurance inspections, pinpointing problems and inconsistencies.',
       'Efficiently collaborated with the turnover team during the handover of approved units to unit owners, streamlining the process for maximum efficiency.',
     ],
-    projects: ['Vine Residences', 'Trees Residences', 'Shore Residences', 'Grass Residences'],
+    projects: ['Vine Residences', 'Trees Residences', 'Shore 2 Residences', 'Grass Residences'], // Shore 2 per Chad, 2026-12-13
   },
   {
     id: 'metrotech-steel',

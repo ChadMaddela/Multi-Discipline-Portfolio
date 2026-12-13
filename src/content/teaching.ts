@@ -7,7 +7,7 @@ import { todo } from '../lib/todo.ts';
  */
 const tup = {
   institution: 'TUP Manila',
-  unit: 'Physics Department, College of Science',
+  unit: 'College of Science, Physics Department',
   learners: 'Engineering and technical students',
   experienceRef: 'tup-part-time-instructor',
   domains: ['teaching'],
