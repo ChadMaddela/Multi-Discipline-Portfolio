@@ -186,6 +186,33 @@ const credentialRow = (item: CredentialEntry) => ({
   issuer: resolved(item.issuer),
 });
 
+/**
+ * Development training rows: an issuer's short courses (two or more) as one
+ * row, "Zuitt courses", where the first of them stood, the titles (and
+ * hours) listed under it; programmes and lone courses keep their own rows
+ * (Chad, 2026-12-13).
+ */
+function developmentRows(items: readonly CredentialEntry[]) {
+  const isCourse = (item: CredentialEntry) => resolved(item.credentialType) === 'course' && resolved(item.issuer) !== undefined;
+  const coursesBy = (issuer: string | undefined) => items.filter((item) => isCourse(item) && resolved(item.issuer) === issuer);
+  const done = new Set<string>();
+  return items.flatMap((item) => {
+    const issuer = resolved(item.issuer);
+    const courses = isCourse(item) ? coursesBy(issuer) : [];
+    if (courses.length < 2) return [credentialRow(item)];
+    if (done.has(issuer ?? '')) return [];
+    done.add(issuer ?? '');
+    return [
+      {
+        left: [{ text: issuer ?? '', bold: true }, { text: ' courses' }],
+        right: groupDates(courses),
+        items: courses.map((course) => (course.hours === undefined ? course.title : `${course.title} (${course.hours} hours)`)),
+        issuer,
+      },
+    ];
+  });
+}
+
 export function buildCvModel(slug: CvSlug, sources: CvSources): CvModel {
   const { profile, experience, research: allResearch, education: allEducation, credentials, teaching } = sources;
   const spec = CV_SPECS[slug];
@@ -433,7 +460,7 @@ export function buildCvModel(slug: CvSlug, sources: CvSources): CvModel {
             },
           ];
         }),
-        ...developmentTraining.map(credentialRow),
+        ...developmentRows(developmentTraining),
       ];
       return rows.length > 0 ? [{ kind: 'rows', spaced: true, rows }] : [];
     },
