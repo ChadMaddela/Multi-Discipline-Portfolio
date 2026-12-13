@@ -1,5 +1,5 @@
 /**
- * Hub intent line: types each visitor intent after "I'm", like a search box
+ * Hub intent line: types each role after "I'm a", like a search box
  * cycling through suggestions, and highlights the domain card it points to.
  * After the owner's previous site (typed.js: type 80 ms, back 80 ms, loop),
  * reimplemented here: no third-party script, and the CSP allows only
@@ -29,11 +29,6 @@ interface Intent {
   readonly card: HTMLElement;
 }
 
-/** "Hiring a civil engineer" reads after "I'm" as "hiring a civil engineer". */
-function asContinuation(label: string): string {
-  return label.charAt(0).toLowerCase() + label.slice(1);
-}
-
 function isIntentData(value: unknown): value is { label: string; domain: string } {
   return (
     typeof value === 'object' &&
@@ -55,7 +50,7 @@ function readIntents(typer: HTMLElement): Intent[] {
   if (!Array.isArray(data)) return [];
   return data.filter(isIntentData).flatMap((entry) => {
     const card = document.querySelector<HTMLElement>(`[data-domain-card="${CSS.escape(entry.domain)}"]`);
-    return card ? [{ text: asContinuation(entry.label), card }] : [];
+    return card ? [{ text: entry.label, card }] : [];
   });
 }
 

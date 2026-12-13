@@ -1,6 +1,6 @@
 ---
 /**
- * Hub intent line: "I'm hiring a civil engineer", typed one intent at a time
+ * Hub intent line: "I'm a Civil Engineer", typed one intent at a time
  * after the owner's previous site, highlighting the domain card it points to
  * (intent-typer.ts, DomainCard's `data-domain-card`). The cards are the
  * links; this line only points at them, so it is decorative: aria-hidden,
@@ -19,7 +19,7 @@ const intents = resolved(profile.intents) ?? [];
   intents.length > 0 && (
     <div data-intent-typer data-intents={JSON.stringify(intents)} hidden class="flex min-w-0 items-center gap-2">
       <p aria-hidden="true" class="min-w-0 overflow-hidden text-lead whitespace-nowrap">
-        I’m <span data-intent-typed class="font-display-italic text-accent-text italic" /><span class="intent-caret text-accent" />
+        I’m a <span data-intent-typed class="font-display-italic text-accent-text italic" /><span class="intent-caret text-accent" />
       </p>
       <button
         type="button"

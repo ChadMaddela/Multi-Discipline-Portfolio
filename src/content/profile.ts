@@ -10,14 +10,14 @@ export const profile = [
     // Approved by Chad, 2026-12-13.
     positioning:
       'Licensed civil engineer, educator and full-stack developer building at the meeting point of infrastructure and software.',
-    // Approved by Chad, 2026-12-13. One per domain audience in spec
-    // Section 1; each reads after "I'm" in the typed line.
+    // Chad's wording, 2026-12-13: one per domain, each read after "I'm a"
+    // in the hub's typed line.
     intents: [
-      { label: 'Hiring a civil engineer', domain: 'engineering' },
-      { label: 'Hiring an engineering instructor', domain: 'teaching' },
-      { label: 'Looking for a research collaborator', domain: 'research' },
-      { label: 'Hiring for Android app security', domain: 'security' },
-      { label: 'Looking for a full-stack developer', domain: 'development' },
+      { label: 'Civil Engineer', domain: 'engineering' },
+      { label: 'University Professor', domain: 'teaching' },
+      { label: 'Research Collaborator', domain: 'research' },
+      { label: 'Cybersecurity Analyst', domain: 'security' },
+      { label: 'Web Developer', domain: 'development' },
     ],
     email: 'charlesmaddela@gmail.com',
     // D2: no phone number. It is not stored in this repo, and the strict
