@@ -18,6 +18,9 @@ interface Props {
 const { role, projects = [] } = Astro.props;
 const title = [resolved(role.title), role.designation].filter(Boolean).join(', ');
 const bullets = resolved(role.bullets) ?? [];
+// The role's main project, when it is among the listed (cleared) projects.
+const main = role.mainProject !== undefined && projects.includes(role.mainProject) ? role.mainProject : undefined;
+const others = projects.filter((title) => title !== main);
 ---
 
 <CvEntry
@@ -36,10 +39,22 @@ const bullets = resolved(role.bullets) ?? [];
     )
   }
   {
-    projects.length > 0 && (
+    main ? (
       <p class="cv-text">
-        <span class="cv-strong">{projects.length === 1 ? 'Project:' : 'Projects:'}</span> {projects.join(', ')}
+        <span class="cv-strong">Main project:</span> {main}
+        {others.length > 0 && (
+          <>
+            ; <span class="cv-strong">{others.length === 1 ? 'other project:' : 'other projects:'}</span>{' '}
+            {others.join(', ')}
+          </>
+        )}
       </p>
+    ) : (
+      projects.length > 0 && (
+        <p class="cv-text">
+          <span class="cv-strong">{projects.length === 1 ? 'Project:' : 'Projects:'}</span> {projects.join(', ')}
+        </p>
+      )
     )
   }
 </CvEntry>

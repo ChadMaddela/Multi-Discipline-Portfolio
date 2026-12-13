@@ -111,6 +111,21 @@ export function groupProjectsByRole<P extends { readonly relatedExperience?: str
   return { byRole, rest };
 }
 
+/**
+ * A role's projects with its `mainProject` first. The main project joins the
+ * list even when its `relatedExperience` is another role (Vine Residences is
+ * the main project of both SMDC roles, related to the QA role).
+ */
+export function withMainProject<P extends { readonly shortTitle: string }>(
+  role: { readonly mainProject?: string | undefined },
+  list: readonly P[],
+  all: readonly P[],
+): P[] {
+  const main = role.mainProject && all.find((project) => project.shortTitle === role.mainProject);
+  if (!main) return [...list];
+  return [main, ...list.filter((project) => project !== main)];
+}
+
 /** Display label for a resolved credential type. */
 export const CREDENTIAL_TYPE_LABELS = {
   license: 'License',

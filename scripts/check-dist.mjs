@@ -172,10 +172,15 @@ for (const slug of CV_SLUGS) {
   const text = pdf.text.replace(/\s+/g, ' ');
   if (pdf.pages === 0) failures.push(`${rel}  [cv-pdf-pages] no pages`);
   if (pdf.images) failures.push(`${rel}  [cv-pdf-image] embeds an image: the CV must be text`);
-  if (pdf.fonts.length === 0 || pdf.fonts.some((font) => !font.hasToUnicode)) {
+  // Descendant CIDFonts carry no ToUnicode; their Type0 parent does.
+  const textFonts = pdf.fonts.filter((font) => !/^CIDFontType[02]$/.test(font.subtype ?? ''));
+  if (textFonts.length === 0 || textFonts.some((font) => !font.hasToUnicode)) {
     failures.push(`${rel}  [cv-pdf-font] a font has no ToUnicode map, so its text cannot be extracted`);
   }
-  if (!text.includes(owner.name.plain)) failures.push(`${rel}  [cv-pdf-text] no extractable text with the owner's name`);
+  if (pdf.fonts.some((font) => font.subtype === 'Type3')) {
+    failures.push(`${rel}  [cv-pdf-type3] a font is embedded as Type 3 outlines (variable font?); ATS parsers read these poorly`);
+  }
+  if (!text.includes(owner.name.full)) failures.push(`${rel}  [cv-pdf-text] no extractable text with the owner's name`);
   const scanned = `${text}\n${pdf.uris.join('\n')}\n${pdf.raw}`;
   for (const rule of FORBIDDEN) {
     if (rule.test.test(scanned)) failures.push(`${rel}  [${rule.id}] found in the PDF`);

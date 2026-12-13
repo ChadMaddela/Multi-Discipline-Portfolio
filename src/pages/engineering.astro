@@ -30,7 +30,7 @@ import {
   getProfile,
 } from '@/lib/collections';
 import { displayName } from '@/lib/display-name';
-import { groupProjectsByRole } from '@/lib/select';
+import { groupProjectsByRole, withMainProject } from '@/lib/select';
 import { resolved } from '@/lib/todo';
 
 const SLUG = 'engineering';
@@ -48,11 +48,15 @@ const [profile, domain, domains, roles, credentials, projects, education] = awai
 const formalName = displayName(profile.name, { formal: true });
 const licenses = credentials.filter((c) => resolved(c.credentialType) === 'license');
 const otherCredentials = credentials.filter((c) => !licenses.includes(c));
-const { byRole, rest } = groupProjectsByRole(
+const grouped = groupProjectsByRole(
   projects,
   roles.map((role) => role.id),
 );
-const restLabel = byRole.size > 0 ? 'Other projects' : rest.length === 1 ? 'Project' : 'Projects';
+const { rest } = grouped;
+const byRole = new Map(
+  roles.map((role) => [role.id, withMainProject(role, grouped.byRole.get(role.id) ?? [], projects)] as const),
+);
+const restLabel = grouped.byRole.size > 0 ? 'Other projects' : rest.length === 1 ? 'Project' : 'Projects';
 
 const title = `${domain.label} · ${formalName}`;
 ---

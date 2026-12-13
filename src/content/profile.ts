@@ -3,7 +3,8 @@ import type { ProfileInput } from '../schemas/profile.ts';
 export const profile = [
   {
     id: 'profile',
-    name: { plain: 'Chad Maddela', honorific: 'Engr.' },
+    // `full` is on the CVs (Chad, 2026-12-13), as his own CV gives it.
+    name: { plain: 'Chad Maddela', full: 'Charles Darwin C. Maddela', honorific: 'Engr.' },
     // As his EDAS author pages list him (see research.ts). D6 quotes
     // "Charles Darwin C. Maddela"; the author lists carry no middle initial.
     authorName: 'Charles Darwin Maddela',

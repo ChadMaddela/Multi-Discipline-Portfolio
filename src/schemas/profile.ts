@@ -13,6 +13,8 @@ export const Profile = z
     name: z
       .object({
         plain: z.string().trim().min(1),
+        /** Full legal name, for the CVs. */
+        full: z.string().trim().min(1),
         honorific: z.literal('Engr.'),
       })
       .strict(),

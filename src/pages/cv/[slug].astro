@@ -29,7 +29,7 @@ import { CV_SLUGS, CV_SPECS, cvFileName, selectCvRoles, toMonth, type CvSectionI
 import { formatPartialDate, formatPeriods } from '@/lib/dates';
 import { displayName } from '@/lib/display-name';
 import { isCleared, isPublishable } from '@/lib/publish';
-import { CREDENTIAL_TYPE_LABELS } from '@/lib/select';
+import { CREDENTIAL_TYPE_LABELS, withMainProject } from '@/lib/select';
 import { resolved } from '@/lib/todo';
 import { href } from '@/lib/url';
 import type { CredentialEntry } from '@/schemas/credentials';
@@ -59,7 +59,8 @@ const [profile, roles, allProjects, research, education, engineering, security, 
 
 /* ---- Header -------------------------------------------------------------- */
 
-const name = displayName(profile.name, { formal: spec.formal });
+// Full name on every CV (Chad, 2026-12-13); "Engr." where spec.formal.
+const name = displayName({ plain: profile.name.full, honorific: profile.name.honorific }, { formal: spec.formal });
 const intents = resolved(profile.intents) ?? [];
 const headline = spec.domains
   .map((domain) => intents.find((intent) => intent.domain === domain)?.label)
@@ -93,10 +94,13 @@ const credentialLine = (credential: CredentialEntry) =>
   ]
     .filter(Boolean)
     .join(', ');
+/** The role's cleared projects, its `mainProject` first (it may belong to another role). */
 const projectsOf = (role: ExperienceEntry) =>
-  allProjects
-    .filter((project) => project.relatedExperience === role.id && isPublishable(project))
-    .map((project) => project.shortTitle);
+  withMainProject(
+    role,
+    allProjects.filter((project) => project.relatedExperience === role.id && isPublishable(project)),
+    allProjects.filter(isPublishable),
+  ).map((project) => project.shortTitle);
 
 /* ---- Section data ---------------------------------------------------------- */
 

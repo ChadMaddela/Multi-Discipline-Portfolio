@@ -5,12 +5,13 @@
  * to the site; print hides it, and scripts/build-cv.mjs prints this page to
  * the PDF. noindex: the CVs restate the domain pages.
  *
- * The stylesheet is external (CSP: no inline styles). The two Newsreader
- * faces the sheet uses are preloaded so the print waits for no font swap.
+ * The stylesheet is external (CSP: no inline styles). The sheet's two main
+ * fixed-weight Newsreader faces (roman and italic, 400) are preloaded so the
+ * print waits for no font swap.
  */
 import '@/styles/cv.css';
-import newsreaderItalic from '@/assets/fonts/newsreader-latin-standard-italic.woff2?url';
-import newsreaderRoman from '@/assets/fonts/newsreader-latin-standard-normal.woff2?url';
+import newsreaderItalic from '@/assets/fonts/newsreader-latin-400-italic.woff2?url';
+import newsreaderRoman from '@/assets/fonts/newsreader-latin-400-normal.woff2?url';
 import { href } from '@/lib/url';
 
 interface Props {

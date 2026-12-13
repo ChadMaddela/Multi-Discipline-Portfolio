@@ -33,6 +33,14 @@ const bulletsOf = (domains: readonly DomainSlug[], exclude: readonly string[] = 
   selectCvRoles(experience, domains, exclude).flatMap((role) => (Array.isArray(role.bullets) ? role.bullets : []));
 const flat = (text: string) => text.replace(/\s+/g, ' ');
 
+describe('/cv/engineering/ SMDC roles', { skip }, () => {
+  it('names Vine Residences as the main project of both SMDC roles', async () => {
+    const { main } = await loadPage(route('engineering'));
+    const text = decode(main).replace(/\s+/g, ' ');
+    assert.equal([...text.matchAll(/Main project: Vine Residences/g)].length, 2);
+  });
+});
+
 describe('CV content inputs', () => {
   it('lists IT skills only from cleared project stacks and the security facets', () => {
     const known = new Set([
@@ -60,12 +68,12 @@ for (const slug of CV_SLUGS) {
   const spec = CV_SPECS[slug];
 
   describe(`/cv/${slug}/`, { skip }, () => {
-    it('is the CV page: noindex, the name (Engr. only on engineering and teaching), the hub title line', async () => {
+    it('is the CV page: noindex, the full name (Engr. only on engineering and teaching), the hub title line', async () => {
       const { html, main } = await loadPage(route(slug));
       assert.match(html, /<meta name="robots" content="noindex, follow"/);
       assert.equal([...html.matchAll(/<header\b/g)].length, 1, 'only the CV header, no site header');
       assert.match(html, /<header class="cv-header"/);
-      const name = `${spec.formal ? `${owner.name.honorific} ` : ''}${owner.name.plain}`;
+      const name = `${spec.formal ? `${owner.name.honorific} ` : ''}${owner.name.full}`;
       assert.deepEqual(h1s(html), [name]);
       const headline = spec.domains.map(intentLabel).join(' · ');
       assert.ok(decode(main).includes(headline), `title line "${headline}"`);
@@ -187,8 +195,9 @@ for (const slug of CV_SLUGS) {
       assert.ok(pdf.pages >= 1 && pdf.pages <= 2, `${pdf.pages} pages`);
       assert.equal(pdf.images, false);
       const text = flat(pdf.text);
-      assert.ok(text.includes(owner.name.plain));
+      assert.ok(text.includes(owner.name.full));
       assert.ok(text.includes(owner.email));
+      assert.ok(pdf.fonts.length > 0 && pdf.fonts.every((font) => font.subtype !== 'Type3'), 'fonts embedded as real fonts, not Type 3 outlines');
       for (const url of gatedUrls) assert.ok(!pdf.uris.includes(url), `gated link in PDF: ${url}`);
     });
   });

@@ -190,6 +190,8 @@ export const experience = [
       'Collaborated closely with the project manager to promptly address any outstanding issues.',
     ],
     projects: ['Vine Residences', 'Glam Residences'],
+    // Chad, 2026-12-13: Vine is the main project of his SMDC experience.
+    mainProject: 'Vine Residences',
   },
   {
     id: 'smdc-qa-engineer',
@@ -214,6 +216,8 @@ export const experience = [
       'Efficiently collaborated with the turnover team during the handover of approved units to unit owners, streamlining the process for maximum efficiency.',
     ],
     projects: ['Vine Residences', 'Trees Residences', 'Shore 2 Residences', 'Grass Residences'], // Shore 2 per Chad, 2026-12-13
+    // Chad, 2026-12-13: Vine is the main project of his SMDC experience.
+    mainProject: 'Vine Residences',
   },
   // Metrotech Steel (LinkedIn only) dropped at Chad's request, 2026-12-13.
 ] satisfies ExperienceInput[];
