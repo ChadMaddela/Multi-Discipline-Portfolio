@@ -1,4 +1,3 @@
-import { todo } from '../lib/todo.ts';
 import type { ProfileInput } from '../schemas/profile.ts';
 
 export const profile = [
@@ -28,7 +27,8 @@ export const profile = [
     ],
     email: 'charlesmaddela@gmail.com',
     // D11: the /contact form posts to Chad's own Apps Script web app.
-    contactEndpoint: todo('Contact form endpoint: Chad deploys contact-relay/Code.gs and sends the web app URL'),
+    contactEndpoint:
+      'https://script.google.com/macros/s/AKfycbxe1MetgnGH8rW5XQoSxTF1HfV9u9MPN-8rtjSZguvCzwmhEqzAOiMqEgjYx3dYnxHM/exec',
     // D2: no phone number in this repo, and the strict schema rejects a
     // `phone` field. The CVs (only) show a mobile number read at build time
     // from the CV_PHONE environment variable (Chad, 2026-12-13).
