@@ -36,7 +36,7 @@ const docx = cvFileName(slug, content.profile.name.full, 'docx');
   pdf={{ href: href(`/cv/${pdf}`), fileName: pdf }}
   docx={{ href: href(`/cv/${docx}`), fileName: docx }}
 >
-  <article data-cv={slug}>
+  <article data-cv={slug} class:list={[model.compact && 'cv-compact']}>
     <header class="cv-header">
       <h1 class="cv-name">{model.name}</h1>
       {model.headline && <p class="cv-headline">{model.headline}</p>}

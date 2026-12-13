@@ -121,6 +121,8 @@ export interface CvModel {
   /** Contact line 2: email, GitHub, LinkedIn, the mobile number (when given), Portfolio. */
   readonly contact: readonly CvSpan[];
   readonly sections: readonly CvSection[];
+  /** Slightly smaller body text (the spec's `compact`), on the page and in the DOCX. */
+  readonly compact: boolean;
 }
 
 export interface CvSources {
@@ -503,6 +505,7 @@ export function buildCvModel(slug: CvSlug, sources: CvSources): CvModel {
     location: profile.city ?? profile.location,
     contact,
     sections,
+    compact: spec.compact ?? false,
   };
 }
 

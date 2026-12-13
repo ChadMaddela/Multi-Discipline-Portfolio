@@ -137,6 +137,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Compact CVs (IT): body text a touch smaller to fit two pages; the gaps stay (Chad, 2026-12-13). */
+.cv-compact {
+  font-size: 9.5pt;
+}
+
 h1,
 h2,
 h3,

@@ -296,8 +296,8 @@ for (const slug of CV_SLUGS) {
       assert.equal(spec.sections.at(-1), 'additional');
     });
 
-    // Chad, 2026-12-13: three pages accepted for engineering and IT (summary and spacing).
-    const maxPages = slug === 'engineering' || slug === 'it' ? 3 : 2;
+    // Two pages each: 0.6" margins, and 9.5pt body text on the IT CV (Chad, 2026-12-13).
+    const maxPages = 2;
     it(`has a text PDF of at most ${maxPages} pages`, async () => {
       const file = new URL(`cv/${pdfName(slug)}`, dist);
       assert.ok(existsSync(file), `missing ${pdfName(slug)}`);

@@ -51,6 +51,8 @@ export interface CvSpec {
   /** Short name for link text and the page title ("Engineering CV"). */
   readonly label: string;
   readonly sections: readonly CvSectionId[];
+  /** Body text slightly smaller (9.5pt), gaps unchanged, to fit two pages (IT; Chad, 2026-12-13). */
+  readonly compact?: boolean;
 }
 
 export const CV_SPECS: Record<CvSlug, CvSpec> = {
@@ -107,6 +109,7 @@ export const CV_SPECS: Record<CvSlug, CvSpec> = {
     domains: ['security', 'development'],
     formal: false,
     label: 'IT CV',
+    compact: true,
     sections: [
       'summary',
       'security-experience',

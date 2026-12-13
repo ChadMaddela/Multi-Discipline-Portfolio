@@ -117,8 +117,9 @@ const style = (id, name, { pPr = '', rPr = '', basedOn = 'Normal', type = 'parag
   `<w:style w:type="${type}" w:styleId="${id}"><w:name w:val="${name}"/>${basedOn ? `<w:basedOn w:val="${basedOn}"/>` : ''}${extra}<w:qFormat/>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ''}${rPr ? `<w:rPr>${rPr}</w:rPr>` : ''}</w:style>`;
 const rightTab = `<w:tabs><w:tab w:val="right" w:pos="${RIGHT_TAB}"/></w:tabs>`;
 
-const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:styles ${W_NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:eastAsia="${FONT}" w:cs="${FONT}"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>${[
+/** Styles; body text 10pt, or 9.5pt on a compact CV (IT), as on the page (cv.css). */
+const stylesXml = (compact) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles ${W_NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:eastAsia="${FONT}" w:cs="${FONT}"/><w:sz w:val="${compact ? 19 : 20}"/><w:szCs w:val="${compact ? 19 : 20}"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>${[
   style('Normal', 'Normal', { basedOn: '', extra: '<w:uiPriority w:val="0"/>' }),
   style('Title', 'Title', { pPr: '<w:jc w:val="center"/>', rPr: '<w:b/><w:sz w:val="36"/><w:szCs w:val="36"/>' }),
   style('CvHeadline', 'CV Headline', { pPr: '<w:spacing w:before="20"/><w:jc w:val="center"/>', rPr: '<w:i/><w:sz w:val="22"/><w:szCs w:val="22"/>' }),
@@ -171,7 +172,7 @@ export function writeCvDocx(model, meta) {
     { name: 'docProps/app.xml', data: APP },
     { name: 'word/document.xml', data: xml },
     { name: 'word/_rels/document.xml.rels', data: documentRels },
-    { name: 'word/styles.xml', data: STYLES },
+    { name: 'word/styles.xml', data: stylesXml(model.compact) },
     { name: 'word/numbering.xml', data: NUMBERING },
   ]);
 }
