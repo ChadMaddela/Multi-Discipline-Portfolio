@@ -38,3 +38,4 @@ export const ResearchCollection = z
 
 export type ResearchInput = z.input<typeof Research>;
 export type ResearchEntry = z.output<typeof Research>;
+export type PublicationEntry = z.output<typeof Publication>;

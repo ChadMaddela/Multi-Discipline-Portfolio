@@ -1,0 +1,127 @@
+---
+/**
+ * /research (Phase 4, spec Section 2: publications, projects, methodology).
+ *
+ * For academic collaborators and grant panels, so the publications lead, as
+ * a numbered reference list with full author lists (PublicationList). Then
+ * the research projects: cleared projects tagged research, with the
+ * problem and approach a reader weighs as method. Where a listed research
+ * entry points at the project (`projectRef`), its role and status fill in.
+ *
+ * Gates: research entries render only when `listable` is cleared (Project
+ * ROSE is pending, so it is absent, publications and all). Entries that are
+ * listable but have no project of their own render as a plain entry.
+ * RCMED's research status and description are todo and render nothing.
+ */
+import DomainHead from '@/components/domain/DomainHead.astro';
+import DomainSection from '@/components/domain/DomainSection.astro';
+import ProjectList from '@/components/domain/ProjectList.astro';
+import PublicationList from '@/components/domain/PublicationList.astro';
+import RoleEntry from '@/components/domain/RoleEntry.astro';
+import Maybe from '@/components/Maybe.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getDomain,
+  getDomainExperience,
+  getDomainProjects,
+  getDomains,
+  getListedResearch,
+  getProfile,
+} from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { resolved } from '@/lib/todo';
+
+const SLUG = 'research';
+
+const [profile, domain, domains, research, projects, roles] = await Promise.all([
+  getProfile(),
+  getDomain(SLUG),
+  getDomains(),
+  getListedResearch(),
+  getDomainProjects(SLUG),
+  getDomainExperience(SLUG),
+]);
+
+const STATUS_LABELS = { proposal: 'Proposal', active: 'Active', completed: 'Completed' } as const;
+
+const publications = research.flatMap((entry) => resolved(entry.publications) ?? []);
+const researchByProject = new Map(
+  research.flatMap((entry) => (entry.projectRef === undefined ? [] : [[entry.projectRef, entry] as const])),
+);
+const projectIds = new Set(projects.map((project) => project.id));
+const standalone = research.filter((entry) => entry.projectRef === undefined || !projectIds.has(entry.projectRef));
+const projectCount = projects.length + standalone.length;
+
+const title = `${domain.label} · ${displayName(profile.name, { formal: false })}`;
+---
+
+<BaseLayout title={title} description={resolved(domain.description)} domain={SLUG}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <DomainHead domain={domain} />
+
+    {
+      publications.length > 0 && (
+        <DomainSection id="publications" label="Publications">
+          <PublicationList publications={publications} authorName={profile.authorName} />
+        </DomainSection>
+      )
+    }
+
+    {
+      projectCount > 0 && (
+        <DomainSection id="projects" label={projectCount === 1 ? 'Project' : 'Projects'}>
+          <div class="flex flex-col gap-12">
+            {projects.length > 0 && (
+              <ProjectList
+                projects={projects}
+                domains={domains}
+                details={(project) => {
+                  const entry = researchByProject.get(project.id);
+                  const status = entry && resolved(entry.status);
+                  return [
+                    { label: 'Role', value: project.role ?? (entry && resolved(entry.role)) },
+                    { label: 'Status', value: status && STATUS_LABELS[status] },
+                    { label: 'Context', value: project.context },
+                    { label: 'Description', value: entry && resolved(entry.description) },
+                    { label: 'Problem', value: resolved(project.problem) },
+                    { label: 'Approach', value: resolved(project.approach) },
+                  ];
+                }}
+              />
+            )}
+            {standalone.length > 0 && (
+              <ul>
+                {standalone.map((entry) => (
+                  <li class="flex flex-col gap-2 border-t border-rule py-6">
+                    <h3 class="text-lead italic">{entry.title}</h3>
+                    <p class="flex flex-wrap gap-x-3 font-ui text-meta text-fg-muted">
+                      <Maybe value={entry.role}>{(role: string) => <span>{role}</span>}</Maybe>
+                      <Maybe value={entry.status}>
+                        {(status: keyof typeof STATUS_LABELS) => <span>{STATUS_LABELS[status]}</span>}
+                      </Maybe>
+                    </p>
+                    <Maybe value={entry.description}>
+                      {(text: string) => <p class="max-w-measure">{text}</p>}
+                    </Maybe>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      roles.length > 0 && (
+        <DomainSection id="experience" label="Experience">
+          <div class="flex flex-col gap-16">
+            {roles.map((role) => (
+              <RoleEntry role={role} rhythm="compact" />
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+  </div>
+</BaseLayout>

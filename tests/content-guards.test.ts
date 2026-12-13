@@ -92,4 +92,19 @@ describe('content guards', () => {
       }
     }
   });
+  // /research bolds the owner's name in each author list; a list without it
+  // (or with it twice) would silently lose the highlight.
+  it('names the owner exactly once in every author list', () => {
+    const name = profile[0]?.authorName;
+    assert.ok(name);
+    for (const entry of research) {
+      if (!Array.isArray(entry.publications)) continue;
+      for (const publication of entry.publications) {
+        if (!Array.isArray(publication.authors)) continue;
+        const authors: readonly string[] = publication.authors;
+        const count: number = authors.filter((author) => author === name).length;
+        assert.equal(count, 1, publication.title);
+      }
+    }
+  });
 });

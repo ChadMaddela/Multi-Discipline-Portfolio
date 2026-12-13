@@ -1,0 +1,91 @@
+---
+/**
+ * Publications on /research as a numbered reference list, grouped by status
+ * (published, then accepted: an accepted paper is never presented as
+ * published). Numbering runs on across the groups, as in a bibliography.
+ *
+ * Each entry: title, the full author list in paper order, the venue, and a
+ * DOI link once IEEE Xplore indexes the paper. The author list is rendered
+ * verbatim, joined by commas; the owner's name (profile `authorName`) is set
+ * in bold, the academic convention for marking one's own name. `data-authors`
+ * lets the page guards compare the list with the source.
+ *
+ * The year shows only when the venue does not already carry it
+ * ("TENCON 2026", "2026 IEEE …"), so it is never said twice.
+ */
+import { indexNumber } from '@/lib/featured';
+import { resolved } from '@/lib/todo';
+import type { PublicationEntry } from '@/schemas/research';
+
+interface Props {
+  publications: readonly PublicationEntry[];
+  /** The owner's name as author lists carry it. */
+  authorName: string;
+}
+
+const { publications, authorName } = Astro.props;
+
+const STATUS_LABELS = { published: 'Published', accepted: 'Accepted' } as const;
+const STATUS_ORDER = ['published', 'accepted'] as const;
+
+let number = 0;
+const groups = STATUS_ORDER.map((status) => ({
+  status,
+  headingId: `publications-${status}`,
+  items: publications
+    .filter((publication) => publication.status === status)
+    .map((publication) => ({
+      publication,
+      number: ++number,
+      authors: resolved(publication.authors),
+      year: publication.venue.includes(publication.year) ? undefined : publication.year,
+    })),
+})).filter((group) => group.items.length > 0);
+---
+
+<div class="flex flex-col gap-12">
+  {
+    groups.map((group) => (
+      <section aria-labelledby={group.headingId} class="flex flex-col gap-4">
+        <h3 id={group.headingId} class="type-label text-accent-text">
+          {STATUS_LABELS[group.status]}
+        </h3>
+        <ol start={group.items[0]?.number}>
+          {group.items.map(({ publication, number, authors, year }) => (
+            <li class="flex items-baseline gap-4 border-t border-rule py-6 sm:gap-6">
+              <span aria-hidden="true" class="w-6 shrink-0 font-ui text-meta tabular-nums text-accent-text">
+                {indexNumber(number)}
+              </span>
+              <div class="flex min-w-0 flex-col gap-3">
+                <h4 class="max-w-measure text-lead">{publication.title}</h4>
+                {authors && (
+                  <p data-authors class="max-w-measure text-small text-fg-muted">
+                    {authors.map((author, index) => (
+                      <>
+                        {index > 0 && ', '}
+                        {author === authorName ? <strong class="font-semibold text-fg">{author}</strong> : author}
+                      </>
+                    ))}
+                  </p>
+                )}
+                <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-small">
+                  <cite class="max-w-measure">{publication.venue}</cite>
+                  {year && <span class="font-ui text-meta tabular-nums text-fg-muted">{year}</span>}
+                  {publication.doi && (
+                    <a
+                      href={`https://doi.org/${publication.doi}`}
+                      rel="noopener"
+                      class="font-ui text-meta underline decoration-accent hover:text-accent-text"
+                    >
+                      DOI {publication.doi}
+                    </a>
+                  )}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>

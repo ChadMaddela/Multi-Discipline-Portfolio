@@ -15,6 +15,12 @@ export const Profile = z
         honorific: z.literal('Engr.'),
       })
       .strict(),
+    /**
+     * The name as it appears in author lists (EDAS, IEEE). /research sets it
+     * in bold within each paper's authors; a content guard requires every
+     * author list to contain it exactly once.
+     */
+    authorName: z.string().trim().min(1),
     positioning: maybe(z.string().trim().min(1).max(160)),
     /** Hub visitor-intent row: "I'm hiring an engineer" → /engineering/. */
     intents: maybe(

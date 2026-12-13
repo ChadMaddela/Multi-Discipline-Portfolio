@@ -5,6 +5,9 @@ export const profile = [
   {
     id: 'profile',
     name: { plain: 'Chad Maddela', honorific: 'Engr.' },
+    // As his EDAS author pages list him (see research.ts). D6 quotes
+    // "Charles Darwin C. Maddela"; the author lists carry no middle initial.
+    authorName: 'Charles Darwin Maddela',
     positioning: todo(
       'positioning line, max 160 chars: Section 1 gives the idea (physical and digital infrastructure) but no approved wording',
     ),
