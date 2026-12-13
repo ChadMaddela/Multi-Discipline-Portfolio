@@ -105,7 +105,9 @@
    *   size = min + (max - min) * (100vw - 22.5rem) / 57.5rem
    * The rem intercept keeps the scale responsive to browser zoom.
    */
-  --text-display: clamp(3.25rem, 1rem + 10vw, 9rem);
+  /* Hub name. Max cut from 9rem when the domain descriptions arrived, so the
+     hub still fits roughly one 1440×900 viewport (owner, 2026-12-13). */
+  --text-display: clamp(3.25rem, 1rem + 6.5vw, 6.5rem);
   --text-display--line-height: 0.9;
   --text-display--letter-spacing: -0.035em;
 

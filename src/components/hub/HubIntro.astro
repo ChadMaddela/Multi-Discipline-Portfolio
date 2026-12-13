@@ -1,6 +1,7 @@
 ---
 /**
- * Name, location, and (once it exists) the positioning line. D4: surname in
+ * Name and (once it exists) the positioning line. The location line was
+ * removed at the owner's request (2026-12-13); `profile.location` stays. D4: surname in
  * italic at a heavier weight than the roman given name, so both halves carry
  * the same visual weight. Plain name on the hub; the honorific is for
  * /engineering, the PRC line and the CV.
@@ -17,7 +18,6 @@ const { given, surname } = splitName(profile.name.plain);
   <h1 class="text-display font-regular">
     {given}{surname && ' '}{surname && <span class="font-display-italic italic">{surname}</span>}
   </h1>
-  <p class="type-label text-fg-muted">{profile.location}</p>
   <Maybe value={profile.positioning}>
     {(line: string) => <p class="mt-2 max-w-measure-narrow text-lead">{line}</p>}
   </Maybe>
