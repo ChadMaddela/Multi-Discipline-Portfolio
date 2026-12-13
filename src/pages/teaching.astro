@@ -1,0 +1,87 @@
+---
+/**
+ * /teaching (Phase 4, spec Section 2: "reads approachable").
+ *
+ * For department heads and students: the courses first, set large, with
+ * where and to whom they were taught said once; then the instructor role,
+ * its bullets as plain paragraphs rather than a numbered register.
+ *
+ * Course materials and the teaching approach have no content yet (todo), so
+ * nothing renders for them. No teaching credentials or projects exist, so
+ * those sections are left out.
+ */
+import CourseList from '@/components/domain/CourseList.astro';
+import DomainHead from '@/components/domain/DomainHead.astro';
+import DomainSection from '@/components/domain/DomainSection.astro';
+import ProjectList from '@/components/domain/ProjectList.astro';
+import RoleEntry from '@/components/domain/RoleEntry.astro';
+import CredentialList from '@/components/domain/CredentialList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getDomain,
+  getDomainCourses,
+  getDomainCredentials,
+  getDomainExperience,
+  getDomainProjects,
+  getDomains,
+  getProfile,
+} from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { resolved } from '@/lib/todo';
+
+const SLUG = 'teaching';
+
+const [profile, domain, domains, courses, roles, credentials, projects] = await Promise.all([
+  getProfile(),
+  getDomain(SLUG),
+  getDomains(),
+  getDomainCourses(SLUG),
+  getDomainExperience(SLUG),
+  getDomainCredentials(SLUG),
+  getDomainProjects(SLUG),
+]);
+
+const title = `${domain.label} · ${displayName(profile.name, { formal: false })}`;
+---
+
+<BaseLayout title={title} description={resolved(domain.description)} domain={SLUG}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <DomainHead domain={domain} />
+
+    {
+      courses.length > 0 && (
+        <DomainSection id="courses" label={courses.length === 1 ? 'Course' : 'Courses'}>
+          <CourseList courses={courses} />
+        </DomainSection>
+      )
+    }
+
+    {
+      roles.length > 0 && (
+        <DomainSection id="experience" label="Experience">
+          <div class="flex flex-col gap-16">
+            {roles.map((role) => (
+              <RoleEntry role={role} rhythm="prose" />
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      credentials.length > 0 && (
+        <DomainSection id="credentials" label="Credentials">
+          <CredentialList credentials={credentials} />
+        </DomainSection>
+      )
+    }
+
+    {
+      projects.length > 0 && (
+        <DomainSection id="projects" label={projects.length === 1 ? 'Project' : 'Projects'}>
+          <ProjectList projects={projects} domains={domains} />
+        </DomainSection>
+      )
+    }
+  </div>
+</BaseLayout>

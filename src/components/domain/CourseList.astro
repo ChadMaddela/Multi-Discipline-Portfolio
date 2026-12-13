@@ -1,0 +1,82 @@
+---
+/**
+ * Courses on /teaching, grouped by where and to whom they were taught (all
+ * five are TUP Manila, engineering and technical students), so that line is
+ * said once instead of under every course. Course names are set large: the
+ * route reads approachable, and the courses are what a department head and
+ * a student scan for.
+ *
+ * Materials render once they exist and are cleared; today every course's
+ * `materials` is todo, so each entry is the course name alone.
+ */
+import { isCleared } from '@/lib/publish';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+import type { TeachingEntry } from '@/schemas/teaching';
+
+interface Props {
+  courses: readonly TeachingEntry[];
+}
+
+const { courses } = Astro.props;
+
+const groups: { key: string; place: string; learners: string; courses: TeachingEntry[] }[] = [];
+for (const course of courses) {
+  const key = [course.institution, course.unit, course.learners].join('|');
+  const group = groups.find((g) => g.key === key);
+  if (group) group.courses.push(course);
+  else
+    groups.push({
+      key,
+      place: `${course.institution}, ${course.unit}`,
+      // "For engineering and technical students", as the hub phrases audiences.
+      learners: `For ${course.learners.charAt(0).toLowerCase()}${course.learners.slice(1)}`,
+      courses: [course],
+    });
+}
+
+const materialsOf = (course: TeachingEntry) =>
+  (resolved(course.materials) ?? [])
+    .filter((material) => isCleared(material.clearance))
+    .map((material) => ({
+      ...material,
+      url: /^https:\/\//.test(material.href) ? material.href : href(material.href),
+    }));
+---
+
+<div class="flex flex-col gap-12">
+  {
+    groups.map((group) => (
+      <div class="flex flex-col gap-6">
+        <p class="flex flex-col gap-1 font-ui text-meta text-fg-muted">
+          <span>{group.place}</span>
+          <span>{group.learners}</span>
+        </p>
+        <ul class="grid gap-x-8 sm:grid-cols-2">
+          {group.courses.map((course) => {
+            const materials = materialsOf(course);
+            return (
+              <li class="flex flex-col gap-3 border-t border-rule py-6">
+                <div class="flex items-baseline gap-4">
+                  <span aria-hidden="true" class="size-2 shrink-0 -translate-y-1 bg-accent" />
+                  <h3 class="text-h3">{course.course}</h3>
+                </div>
+                {materials.length > 0 && (
+                  <ul class="flex flex-col gap-1 pl-6 font-ui text-meta">
+                    {materials.map((material) => (
+                      <li>
+                        <a href={material.url} class="underline decoration-accent hover:text-accent-text">
+                          {material.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  }
+</div>
