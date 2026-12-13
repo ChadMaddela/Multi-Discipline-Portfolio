@@ -1,0 +1,83 @@
+---
+/**
+ * /development (Phase 4, spec Section 2: live projects, stack, code).
+ *
+ * For clients and engineering managers, so the projects lead: what each is,
+ * the role, what it was built for, how it works, the stack, and the cleared
+ * links (source, live app). Links still behind a gate (Course Booking: its
+ * backend repo has committed credentials) render nothing; the project
+ * itself still shows. Then the development roles as a compact register and
+ * the training, issuer only while each type is todo.
+ */
+import CredentialList from '@/components/domain/CredentialList.astro';
+import DomainHead from '@/components/domain/DomainHead.astro';
+import DomainSection from '@/components/domain/DomainSection.astro';
+import ProjectList from '@/components/domain/ProjectList.astro';
+import RoleEntry from '@/components/domain/RoleEntry.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getDomain,
+  getDomainCredentials,
+  getDomainExperience,
+  getDomainProjects,
+  getDomains,
+  getProfile,
+} from '@/lib/collections';
+import { displayName } from '@/lib/display-name';
+import { resolved } from '@/lib/todo';
+
+const SLUG = 'development';
+
+const [profile, domain, domains, roles, credentials, projects] = await Promise.all([
+  getProfile(),
+  getDomain(SLUG),
+  getDomains(),
+  getDomainExperience(SLUG),
+  getDomainCredentials(SLUG),
+  getDomainProjects(SLUG),
+]);
+
+const title = `${domain.label} · ${displayName(profile.name, { formal: false })}`;
+---
+
+<BaseLayout title={title} description={resolved(domain.description)} domain={SLUG}>
+  <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
+    <DomainHead domain={domain} />
+
+    {
+      projects.length > 0 && (
+        <DomainSection id="projects" label={projects.length === 1 ? 'Project' : 'Projects'}>
+          <ProjectList
+            projects={projects}
+            domains={domains}
+            details={(project) => [
+              { label: 'Role', value: project.role },
+              { label: 'Context', value: project.context },
+              { label: 'Approach', value: resolved(project.approach) },
+            ]}
+          />
+        </DomainSection>
+      )
+    }
+
+    {
+      roles.length > 0 && (
+        <DomainSection id="experience" label="Experience">
+          <div class="flex flex-col gap-12">
+            {roles.map((role) => (
+              <RoleEntry role={role} rhythm="compact" />
+            ))}
+          </div>
+        </DomainSection>
+      )
+    }
+
+    {
+      credentials.length > 0 && (
+        <DomainSection id="credentials" label="Credentials">
+          <CredentialList credentials={credentials} />
+        </DomainSection>
+      )
+    }
+  </div>
+</BaseLayout>
