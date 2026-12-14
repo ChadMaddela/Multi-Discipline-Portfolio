@@ -26,14 +26,16 @@ const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/media/**
 const load = files[`/src/assets/media/${src}`];
 if (load === undefined) throw new Error(`MediaImage: no file src/assets/media/${src}`);
 const image = (await load()).default;
-const widths = [360, 720, 1080, 1440, 1920].filter((width) => width <= image.width);
+// Standard steps below the source width, plus the source width itself, so a
+// small source (the 603px portrait) still offers its full resolution.
+const widths = [...new Set([...[360, 720, 1080, 1440, 1920].filter((width) => width < image.width), image.width])];
 ---
 
 <Picture
   src={image}
   alt={alt}
   formats={['avif', 'webp']}
-  widths={widths.length > 0 ? widths : [image.width]}
+  widths={widths}
   sizes={sizes}
   loading={priority ? 'eager' : 'lazy'}
   decoding={priority ? 'sync' : 'async'}

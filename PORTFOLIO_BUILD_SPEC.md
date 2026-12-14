@@ -616,3 +616,22 @@ after a design review (front-end-developer agent) of where they would help.
   (Wikimedia Commons, 2026-12-14).
 - The old site's CV image (`Portfolio/assetsimage/image/CV.png`) is removed
   on the redirect branch, so old links to it 404.
+- The Flashcard System has three screens (review, student analytics, class
+  analytics) taken from a local run of its repository on SQLite, with demo
+  accounts and demo cards. Production data and storage were not touched.
+  Captions say "Demo data".
+
+**D13 — Lead image, no backdrop (2026-12-14).** Chad asked whether a
+case study's images should play as a small carousel behind the title, like a
+streaming-service backdrop. The design review (front-end-developer agent)
+advised against it, and it is not built:
+- text over a photo needs a scrim to meet contrast in both modes (Section 4),
+  and a cropped, dimmed screenshot no longer shows anything;
+- projects without images would look unfinished beside those with them;
+- a carousel needs client JS under the CSP, a pause control (WCAG 2.2.2),
+  and costs LCP.
+
+Instead the first cleared image leads: full content width, directly under
+the header, uncropped, nothing drawn over it, loaded eagerly. The other
+images stay in the Images section. A project without images renders no lead.
+Revisit a carousel only if a project has six or more screens.

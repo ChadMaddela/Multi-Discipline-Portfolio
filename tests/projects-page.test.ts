@@ -231,6 +231,21 @@ describe('/projects/<id>/ case studies', { skip }, () => {
         }
       });
 
+      it('leads with its first cleared image, before any section, the only one loaded eagerly (D13)', async () => {
+        const { main } = await loadPage(`projects/${project.id}`);
+        const cleared = project.media.filter((m) => m.clearance?.status === 'cleared');
+        const leads = [...main.matchAll(/data-media="([^"]+)" data-media-lead/g)].map((m) => m[1]);
+        assert.deepEqual(leads, cleared.slice(0, 1).map((m) => m.src));
+        const eager = (main.match(/<img\b[^>]*>/g) ?? []).filter((img) => /loading="eager"/.test(img));
+        assert.equal(eager.length, cleared.length > 0 ? 1 : 0);
+        if (cleared.length > 0) {
+          const leadAt = main.indexOf('data-media-lead');
+          const firstSection = main.indexOf('<section');
+          assert.ok(firstSection === -1 || leadAt < firstSection, 'lead image comes before the first section');
+          assert.ok(main.indexOf('</header>') < leadAt, 'lead image comes after the header');
+        }
+      });
+
       it('links exactly its cleared links (and the credits of its cleared media)', async () => {
         const { main } = await loadPage(`projects/${project.id}`);
         const external = [...main.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);

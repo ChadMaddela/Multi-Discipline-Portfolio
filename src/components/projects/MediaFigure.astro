@@ -1,0 +1,50 @@
+---
+/**
+ * One project image as a figure: the image in a 1px rule (so a white
+ * screenshot keeps an edge in dark mode), then its caption and, for a photo
+ * that isn't the owner's, its credit and licence. Nothing is drawn over the
+ * image (D13). Used for a case study's lead image and its Images section.
+ */
+import MediaImage from '@/components/MediaImage.astro';
+import type { ProjectEntry } from '@/schemas/projects';
+
+type Media = ProjectEntry['media'][number];
+
+interface Props {
+  item: Media;
+  /** The `sizes` attribute for this placement. */
+  sizes: string;
+  priority?: boolean;
+  /** Marks the case study's lead image. */
+  lead?: boolean;
+}
+
+const { item, sizes, priority = false, lead = false } = Astro.props;
+const narrow = item.layout === 'narrow';
+---
+
+<figure data-media={item.src} data-media-lead={lead ? '' : undefined} class="flex flex-col gap-3">
+  <div class:list={['border border-rule', narrow && 'max-w-measure-narrow']}>
+    <MediaImage
+      src={item.src}
+      alt={item.alt}
+      sizes={narrow ? '(min-width: 640px) 58ch, 100vw' : sizes}
+      priority={priority}
+    />
+  </div>
+  {
+    (item.caption || item.credit) && (
+      <figcaption class="flex max-w-measure flex-col gap-1 text-small text-fg-muted">
+        {item.caption && <span>{item.caption}</span>}
+        {item.credit && (
+          <span class="font-ui text-meta">
+            Photo: {item.credit.author},{' '}
+            <a href={item.credit.source} rel="noopener" class="underline hover:text-fg">
+              {item.credit.license}
+            </a>
+          </span>
+        )}
+      </figcaption>
+    )
+  }
+</figure>

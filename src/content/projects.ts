@@ -102,7 +102,29 @@ export const projects = [
       'Redis',
       'Google Gemini API',
     ],
-    media: [],
+    // Screens from a local demo run of the repository (D12), on SQLite with
+    // demo accounts and demo cards; no production data. Chad asked for these
+    // screenshots on 2026-12-14.
+    media: [
+      {
+        src: 'flashcard-system/review.webp',
+        alt: 'Flashcard System student view, “Learning Hub”: two multiple-choice cards on the heart, one answered “Left atrium” and rated “Confident”, each tagged with its sub-topic and mastery level.',
+        caption: 'Review: students answer each card and rate their confidence; cards are tagged by sub-topic and mastery level. Demo data.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
+      },
+      {
+        src: 'flashcard-system/student-analytics.webp',
+        alt: 'Flashcard System “My Learning Analytics”: cards seen, mastered and due, overall accuracy, and the number of cards at each mastery level from 0 to 5.',
+        caption: 'Student analytics: cards seen, due and mastered, with the spread across mastery levels. Demo data.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
+      },
+      {
+        src: 'flashcard-system/class-analytics.webp',
+        alt: 'Flashcard System teacher view, “Class Analytics”: student count, class accuracy, a table of average mastery and accuracy per sub-topic, and a PDF export button.',
+        caption: 'Class analytics: teachers see mastery and accuracy per sub-topic, per student, and can export a PDF. Demo data.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
+      },
+    ],
     links: [
       {
         label: 'Source on GitHub',
