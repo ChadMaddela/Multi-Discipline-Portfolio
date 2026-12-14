@@ -120,13 +120,13 @@ branch `redirect-to-new-site` (commit `39ba3e4`).
 
 In order, once the new site is live:
 
-1. [ ] **Confirm the new site.** `https://chadmaddela.github.io/` serves the
-   hub, and `/cv/` has the PDFs.
-2. [ ] **Redirect the old site.** Merge `redirect-to-new-site` (now at
+1. [x] **Confirm the new site.** `https://chadmaddela.github.io/` serves the
+   hub, and `/cv/` has the PDFs. Live 2026-12-14 (deploy of `973d1bc`).
+2. [x] **Redirect the old site.** Merge `redirect-to-new-site` (now at
    `6862807`) into
    `Portfolio`'s `main` and push. Its `sync-to-gitlab` workflow mirrors the
    stub to GitLab as well. Then check that `/Portfolio/` lands on the new
-   root.
+   root. Done 2026-12-14: `/Portfolio/` redirects, the old CV image 404s.
 3. [ ] **LinkedIn contact block.** The portfolio link points at
    `chadmaddela.github.io/Portfolio/`. Change it to
    `https://chadmaddela.github.io/`.
@@ -139,12 +139,15 @@ In order, once the new site is live:
    step 2 is pushed. Point anyone who needs a CV to `/cv/`.
 6. [ ] **GitHub profile.** The profile "Website" field is empty: set it to
    `https://chadmaddela.github.io/`.
-7. [ ] **Archive `ChadMaddela/Portfolio`** (Settings → Archive) rather than
+7. [x] **Archive `ChadMaddela/Portfolio`** (Settings → Archive) rather than
    deleting it. Archived repos keep serving Pages, so the redirect keeps
-   working.
-8. [ ] **Headers.** Run `https://securityheaders.com/?q=chadmaddela.github.io`.
+   working. Archived 2026-12-14; the redirect still serves.
+8. [x] **Headers.** Run `https://securityheaders.com/?q=chadmaddela.github.io`.
    Expect a low grade on GitHub Pages; `SECURITY-HEADERS.md` explains why and
-   how Cloudflare raises it to A.
+   how Cloudflare raises it to A. Checked 2026-12-14: the only response
+   header is `Strict-Transport-Security`; the CSP and referrer policy arrive
+   as `<meta>` tags, which the scanner does not count. (securityheaders.com
+   refuses scripted requests: open the link in a browser for its letter.)
 
 No other repo of the owner's links to the old URL (GitHub code search,
 2026-12-14).
