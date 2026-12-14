@@ -613,7 +613,9 @@ after a design review (front-end-developer agent) of where they would help.
   Developers' marketing photos are not used without the developer's
   permission: proof of employment does not license their copyright. No
   freely licensed photo of Vine Residences, Arillo or Maven was found
-  (Wikimedia Commons, 2026-12-14).
+  (Wikimedia Commons, 2026-12-14). Chad chose to keep those three projects
+  text-only (2026-12-14).
+- Chad approved the RCMED and Flashcard System captions (2026-12-14).
 - The old site's CV image (`Portfolio/assetsimage/image/CV.png`) is removed
   on the redirect branch, so old links to it 404.
 - The Flashcard System has three screens (review, student analytics, class
