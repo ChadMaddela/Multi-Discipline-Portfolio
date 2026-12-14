@@ -207,19 +207,40 @@ describe('/projects/<id>/ case studies', { skip }, () => {
         assert.doesNotMatch(main, /data-project-filter/);
       });
 
-      it('passes the shared page guards and shows no images', async () => {
-        const { html, main } = await loadPage(`projects/${project.id}`);
+      it('passes the shared page guards', async () => {
+        const { html } = await loadPage(`projects/${project.id}`);
         assertSharedGuards(html);
-        assert.doesNotMatch(main, /<img\b|<picture\b|<video\b/);
       });
 
-      it('links exactly its cleared links', async () => {
+      it('shows exactly its cleared media, each image self-hosted with alt and size', async () => {
+        const { main } = await loadPage(`projects/${project.id}`);
+        const cleared = project.media.filter((m) => m.clearance?.status === 'cleared');
+        const figures = [...main.matchAll(/data-media="([^"]+)"/g)].map((m) => m[1]);
+        assert.deepEqual(figures, cleared.map((m) => m.src));
+        assert.doesNotMatch(main, /<video\b/);
+        const images = main.match(/<img\b[^>]*>/g) ?? [];
+        assert.equal(images.length, cleared.length);
+        for (const [index, img] of images.entries()) {
+          assert.match(img, /\bsrc="\/_astro\//, 'self-hosted, processed by Astro');
+          assert.match(img, /\bwidth="\d+"/);
+          assert.match(img, /\bheight="\d+"/);
+          assert.equal(decode(/\balt="([^"]*)"/.exec(img)?.[1] ?? ''), cleared[index]?.alt);
+        }
+        for (const srcset of main.matchAll(/srcset="([^"]+)"/g)) {
+          for (const candidate of (srcset[1] ?? '').split(',')) assert.match(candidate.trim(), /^\/_astro\//);
+        }
+      });
+
+      it('links exactly its cleared links (and the credits of its cleared media)', async () => {
         const { main } = await loadPage(`projects/${project.id}`);
         const external = [...main.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
         const cleared = Array.isArray(project.links)
           ? project.links.filter((l) => l.clearance?.status === 'cleared').map((l) => l.url)
           : [];
-        assert.deepEqual(external, cleared);
+        const credits = project.media.flatMap((m) =>
+          m.clearance?.status === 'cleared' && m.credit ? [m.credit.source] : [],
+        );
+        assert.deepEqual(external, [...credits, ...cleared]);
       });
 
       it('shows its domain tags and the [organization] when it has one', async () => {
@@ -230,10 +251,12 @@ describe('/projects/<id>/ case studies', { skip }, () => {
     });
   }
 
-  it('renders RCMED text-only: problem, approach, stack, its one link, the related role', async () => {
+  it('renders RCMED: problem, approach, its three cleared screens with captions, stack, link, role', async () => {
     const rcmed = publishable.find((p) => p.id === 'rcmed');
-    assert.ok(rcmed && Array.isArray(rcmed.media) && rcmed.media.length === 0);
+    assert.ok(rcmed);
+    assert.deepEqual(rcmed.media.map((m) => m.src), ['rcmed/map.webp', 'rcmed/detections.webp', 'rcmed/architecture.webp']);
     const { text } = await loadPage('projects/rcmed');
+    for (const item of rcmed.media) assert.ok(item.caption && text.includes(item.caption), `caption ${item.src}`);
     assert.ok(typeof rcmed.problem === 'string' && text.includes(rcmed.problem));
     assert.ok(typeof rcmed.approach === 'string' && text.includes(rcmed.approach));
     for (const item of rcmed.stack ?? []) assert.ok(text.includes(item));

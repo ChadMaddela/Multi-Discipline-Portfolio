@@ -16,10 +16,34 @@ const Slug = z
     message: 'Project id must not equal a domain slug',
   });
 
+/**
+ * An image file under src/assets/media/ ("rcmed/map.webp"). Astro processes
+ * it at build time (sizes, AVIF/WebP), and the source is committed with its
+ * metadata already stripped (check-dist verifies the output).
+ */
+export const MediaSrc = z
+  .string()
+  .regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*\.(jpg|png|webp)$/, 'a path under src/assets/media/, lowercase');
+
+/** Who made a photo that is not the owner's own, and under what licence. */
+export const MediaCredit = z
+  .object({
+    author: z.string().trim().min(1),
+    license: z.string().trim().min(1),
+    source: z.url({ protocol: /^https$/ }),
+  })
+  .strict();
+
 export const ProjectMedia = z
   .object({
-    src: z.string().trim().min(1),
+    src: MediaSrc,
+    /** What the image shows and why it matters; never "image of". */
     alt: z.string().trim().min(1),
+    /** One line under the image. */
+    caption: z.string().trim().min(1).max(160).optional(),
+    credit: MediaCredit.optional(),
+    /** `narrow` keeps a tall image (a diagram) to the reading measure. */
+    layout: z.enum(['wide', 'narrow']).optional(),
     clearance: Clearance,
   })
   .strict();

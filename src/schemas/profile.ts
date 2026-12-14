@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { CV_SLUGS } from '../lib/cv.ts';
 import { DomainSlug, HttpsUrl, maybe } from './primitives.ts';
+import { MediaSrc } from './projects.ts';
 
 /** The work address must never appear on the site (spec Section 3). */
 const FORBIDDEN_EMAIL = /accenture/i;
@@ -26,6 +27,8 @@ export const Profile = z
     authorName: z.string().trim().min(1),
     /** The /about bio, one string per paragraph. Owner-approved copy only. */
     bio: maybe(z.array(z.string().trim().min(1)).min(1)).optional(),
+    /** The owner's photo on /about, a file under src/assets/media/. */
+    portrait: z.object({ src: MediaSrc, alt: z.string().trim().min(1) }).strict().optional(),
     /** Optional: the owner may choose to have none (omitted, not todo). */
     positioning: maybe(z.string().trim().min(1).max(160)).optional(),
     /** Hub visitor-intent row: "I'm hiring an engineer" → /engineering/. */

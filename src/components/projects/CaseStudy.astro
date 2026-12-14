@@ -5,15 +5,17 @@
  * Renders only what the content layer resolves, in this order:
  *   head      the per-tag accent bar and short title, the title (the h1),
  *             [organization], summary, domain tags
- *   sections  Role, Context, Problem, Approach, Outcome, Stack, Links,
- *             Experience (the related role)
+ *   sections  Role, Context, Problem, Approach, Outcome, Images, Stack,
+ *             Links, Experience (the related role)
  * A todo() or absent field renders nothing, section label included, and
  * reserves no space; a built project with only a role and an approach is a
  * short page, not a page of gaps. Section labels are structural.
  *
  * Links: only those cleared themselves (the project is cleared, or there is
- * no page). Media: nothing is rendered; no project has cleared media yet,
- * so `media: []` and text-only is the only state (spec Section 3).
+ * no page). Media likewise: each image needs its own clearance on top of the
+ * project's (D6), and renders as a figure with its caption and, for a photo
+ * that isn't the owner's, its credit and licence. The images sit in a 1px
+ * rule so a white screenshot keeps an edge in dark mode.
  *
  * Accent: the page takes a single-domain project's accent (BaseLayout's
  * `domain`); a multi-domain project stays neutral, and its bar shows every
@@ -22,6 +24,7 @@
 import DomainBar from '@/components/DomainBar.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import DomainSection from '@/components/domain/DomainSection.astro';
+import MediaImage from '@/components/MediaImage.astro';
 import PublicationList from '@/components/domain/PublicationList.astro';
 import { formatPeriods, toDatetimeAttr } from '@/lib/dates';
 import { isCleared } from '@/lib/publish';
@@ -58,6 +61,7 @@ const prose = [
 ].filter((field): field is { id: string; label: string; value: string } => Boolean(field.value));
 
 const links = (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance));
+const media = project.media.filter((item) => isCleared(item.clearance));
 
 const roleTitle = role && resolved(role.title);
 /** The Role section already names it (civil projects): show only org and dates. */
@@ -96,6 +100,40 @@ const roleStart = role?.periods.map((p) => resolved(p.start)).find((value) => va
         <p class="max-w-measure">{field.value}</p>
       </DomainSection>
     ))
+  }
+
+  {
+    media.length > 0 && (
+      <DomainSection id="images" label="Images">
+        <div class="flex flex-col gap-12">
+          {media.map((item, index) => (
+            <figure data-media={item.src} class="flex flex-col gap-3">
+              <div class:list={['border border-rule', item.layout === 'narrow' && 'max-w-measure-narrow']}>
+                <MediaImage
+                  src={item.src}
+                  alt={item.alt}
+                  sizes={item.layout === 'narrow' ? '(min-width: 640px) 58ch, 100vw' : '(min-width: 1024px) 56rem, 100vw'}
+                  priority={index === 0 && prose.length === 0}
+                />
+              </div>
+              {(item.caption || item.credit) && (
+                <figcaption class="flex max-w-measure flex-col gap-1 text-small text-fg-muted">
+                  {item.caption && <span>{item.caption}</span>}
+                  {item.credit && (
+                    <span class="font-ui text-meta">
+                      Photo: {item.credit.author},{' '}
+                      <a href={item.credit.source} rel="noopener" class="underline hover:text-fg">
+                        {item.credit.license}
+                      </a>
+                    </span>
+                  )}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      </DomainSection>
+    )
   }
 
   {

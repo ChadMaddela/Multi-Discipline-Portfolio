@@ -596,3 +596,23 @@ Apps Script web app deployed from his own account (`contact-relay/`).
   posts it in the background and reports the result on the page.
 - Until `profile.contactEndpoint` is set, `/contact` shows the per-field
   email links instead.
+
+**D12 — Photos (2026-12-14).** Chad asked for photos for a personal touch,
+after a design review (front-end-developer agent) of where they would help.
+- Case studies show cleared `media` as figures with captions, after the
+  prose. RCMED has three screens from its technical presentation (map view,
+  detection gallery, architecture); Chad has the project lead's go-ahead.
+- `/about` shows Chad's portrait beside the name and bio.
+- The hub, `/projects`, the domain pages, `/contact` and the CVs stay
+  text-only. No background images.
+- Every image is self-hosted under `src/assets/media/` and processed by
+  Astro (AVIF/WebP, intrinsic size). Sources are committed with their
+  metadata stripped. A content guard and check-dist fail on EXIF, XMP or
+  IPTC data, and on a file the content doesn't name.
+- A photo that is not Chad's own needs a credit and licence (`credit`).
+  Developers' marketing photos are not used without the developer's
+  permission: proof of employment does not license their copyright. No
+  freely licensed photo of Vine Residences, Arillo or Maven was found
+  (Wikimedia Commons, 2026-12-14).
+- The old site's CV image (`Portfolio/assetsimage/image/CV.png`) is removed
+  on the redirect branch, so old links to it 404.

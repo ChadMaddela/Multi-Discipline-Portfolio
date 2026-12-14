@@ -38,7 +38,30 @@ export const projects = [
       'AWS',
       'Python (AI/ML model)',
     ],
-    media: [],
+    // Screens from the RCMED technical presentation (D12): Chad has the project
+    // lead's go-ahead (2026-12-14). The signed-in account is "System Admin";
+    // the road photos show no readable plates or faces at this size.
+    media: [
+      {
+        src: 'rcmed/map.webp',
+        alt: 'RCMED map view: a pothole detected on Kamuning Road, pinned on satellite imagery with its kilometre marker and severity class, beside the severity and damage-category filters.',
+        caption: 'Map view: each detection is plotted at its kilometre post and filtered by severity and damage category.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
+      },
+      {
+        src: 'rcmed/detections.webp',
+        alt: 'RCMED media gallery: road photos from one upload batch, with the model’s pothole and crack detections boxed and scored.',
+        caption: 'Media gallery: uploaded road imagery with the detection model’s boxes and confidence scores.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
+      },
+      {
+        src: 'rcmed/architecture.webp',
+        alt: 'RCMED architecture: client media flows to the React frontend and the Django REST Framework API, backed by PostgreSQL and object storage on Supabase; Celery workers, coordinated through Redis, ingest and deduplicate uploads, run YOLO inference and build reports.',
+        caption: 'Architecture: Celery workers ingest and deduplicate uploads, run YOLO detection and build reports behind the Django REST API.',
+        layout: 'narrow',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
+      },
+    ],
     // Chad made RCMED-WebApp public on 2026-12-13 (visibility checked).
     links: [
       {

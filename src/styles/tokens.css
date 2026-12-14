@@ -164,6 +164,8 @@
   --container-measure: 68ch;
   --container-measure-wide: 75ch;
   --container-page: 80rem;
+  /* The /about portrait's width from lg (4:5, so 20rem x 25rem). */
+  --container-portrait: 20rem;
 
   /* ---- Breakpoints --------------------------------------------------- */
   --breakpoint-sm: 40rem;

@@ -65,6 +65,19 @@ Colours are semantic (`bg-bg`, `text-fg`, `text-fg-muted`, `border-rule`,
 `data-domain="security"` on an element to switch that subtree's accent, and
 `data-theme="dark"` to pin a subtree to one mode.
 
+## Images (D12)
+
+Images live in `src/assets/media/` and are named by the content layer:
+`media` on a project (`src`, `alt`, optional `caption`, `credit`,
+`layout: 'narrow'`, and its own `clearance`), and `portrait` on the profile.
+Astro processes them at build time; nothing is served from `public/`.
+
+Strip a photo's metadata **before** committing it: the repo is public, and
+git history keeps GPS and camera data for good. The content guard fails on
+EXIF/XMP/IPTC in a source file, and on a file in the folder that no content
+names. check-dist does the same for every image in `dist/`. A photo that is
+not the owner's own needs `credit` (author, licence, source link).
+
 ## Local Windows note
 
 If `astro build` fails with "Cannot find native binding" and
@@ -109,7 +122,8 @@ In order, once the new site is live:
 
 1. [ ] **Confirm the new site.** `https://chadmaddela.github.io/` serves the
    hub, and `/cv/` has the PDFs.
-2. [ ] **Redirect the old site.** Merge `redirect-to-new-site` into
+2. [ ] **Redirect the old site.** Merge `redirect-to-new-site` (now at
+   `6862807`) into
    `Portfolio`'s `main` and push. Its `sync-to-gitlab` workflow mirrors the
    stub to GitLab as well. Then check that `/Portfolio/` lands on the new
    root.
@@ -120,9 +134,9 @@ In order, once the new site is live:
    covers. In the CV source, change the URL to `https://chadmaddela.github.io/`,
    and replace the old link to `Portfolio/assetsimage/image/CV.png` with the
    PDF at `https://chadmaddela.github.io/cv/`.
-5. [ ] **The old CV image.** The stub keeps `assetsimage/image/CV.png`, so the
-   old PNG link still serves the old CV. Decide whether to keep it for links
-   already out there, or delete it so they 404.
+5. [x] **The old CV image.** `assetsimage/image/CV.png` is deleted on the
+   redirect branch (commit `6862807`), so the old PNG link will 404 once
+   step 2 is pushed. Point anyone who needs a CV to `/cv/`.
 6. [ ] **GitHub profile.** The profile "Website" field is empty: set it to
    `https://chadmaddela.github.io/`.
 7. [ ] **Archive `ChadMaddela/Portfolio`** (Settings → Archive) rather than

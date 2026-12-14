@@ -23,6 +23,7 @@
  *   - exists, is a ZIP (PK header) with word/document.xml, whose text has the
  *     owner's name
  *   - the same string rules on all its parts (links live in the .rels part)
+ * Every image (jpg/png/webp/avif): no EXIF, XMP or IPTC metadata.
  * /.well-known/security.txt: present, Contact is the owner's address,
  * Canonical is its served URL, Expires an RFC 3339 date in the future and at
  * most a year ahead (warns a month before).
@@ -43,6 +44,8 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import sharp from 'sharp';
 
 import { profile } from '../src/content/profile.ts';
 import { projects } from '../src/content/projects.ts';
@@ -345,13 +348,27 @@ if (existsSync(SECURITY_TXT)) {
   failures.push('dist/.well-known/security.txt  [security-txt] missing');
 }
 
+/*
+ * Images: none may carry EXIF, XMP or IPTC (a phone photo's GPS position, the
+ * camera, the date). Astro's processing drops them and the committed sources
+ * are stripped (content-guards test); this checks what actually ships.
+ */
+let images = 0;
+for await (const file of walk(DIST)) {
+  if (!/\.(jpe?g|png|webp|avif)$/i.test(file)) continue;
+  images += 1;
+  const meta = await sharp(file).metadata();
+  const blocks = ['exif', 'xmp', 'iptc'].filter((block) => meta[block]);
+  if (blocks.length > 0) failures.push(`${relative(ROOT, file)}  [image-metadata] carries ${blocks.join(', ')}`);
+}
+
 if (failures.length > 0) {
   console.error(`check-dist: ${failures.length} problem(s)\n`);
   console.error(failures.join('\n'));
   process.exit(1);
 }
 console.log(
-  `check-dist: OK (${pages} pages, ${textFiles} text files, ${pdfs} CV PDFs, ${docxs} CV DOCX; CSP hashed, internal links resolve, no forbidden strings or gated links; phone ${
+  `check-dist: OK (${pages} pages, ${textFiles} text files, ${pdfs} CV PDFs, ${docxs} CV DOCX, ${images} images without metadata; CSP hashed, internal links resolve, no forbidden strings or gated links; phone ${
     CV_PHONE === undefined ? 'absent (CV_PHONE unset)' : 'on the CVs only (CV_PHONE set)'
   })`,
 );

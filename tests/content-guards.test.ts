@@ -3,8 +3,12 @@
  * otherwise have to check by eye.
  */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import sharp from 'sharp';
 
 import { domains } from '../src/content/domains.ts';
 import { experience } from '../src/content/experience.ts';
@@ -60,13 +64,31 @@ describe('content guards', () => {
     assert.ok((rcmed.domainTodos ?? []).length > 0);
   });
 
-  // D6/D8: RCMED is public through its publications and its now-public repo,
-  // but no screenshots or data samples until those are cleared separately.
-  it('publishes RCMED without media', () => {
-    const rcmed = projects.find((p) => p.id === 'rcmed');
-    assert.ok(rcmed);
-    assert.equal(rcmed.clearance?.status, 'cleared');
-    assert.equal(rcmed.media.length, 0);
+  // D6/D12: every image needs its own clearance, and the committed file must
+  // carry no metadata (the repo is public: GPS or camera data in git history
+  // would be permanent).
+  it('names only committed, metadata-free images, each with its own clearance', async () => {
+    const owner = profile[0];
+    const sources = [
+      ...projects.flatMap((p) => p.media.map((m) => ({ src: m.src, cleared: m.clearance?.status === 'cleared' }))),
+      ...(owner?.portrait ? [{ src: owner.portrait.src, cleared: true }] : []),
+    ];
+    for (const { src, cleared } of sources) {
+      const file = fileURLToPath(new URL(`../src/assets/media/${src}`, import.meta.url));
+      assert.ok(existsSync(file), `missing src/assets/media/${src}`);
+      const meta = await sharp(file).metadata();
+      assert.ok(!meta.exif && !meta.xmp && !meta.iptc, `${src}: strip its metadata before committing`);
+      assert.ok(cleared, `${src}: not cleared`);
+    }
+  });
+
+  it('keeps the media folder to images the content names', async () => {
+    const owner = profile[0];
+    const named = new Set([...projects.flatMap((p) => p.media.map((m) => m.src)), ...(owner?.portrait ? [owner.portrait.src] : [])]);
+    const files = (await readdir(new URL('../src/assets/media/', import.meta.url), { recursive: true }))
+      .map((f) => f.replaceAll('\\', '/'))
+      .filter((f) => /\.(jpg|png|webp)$/.test(f));
+    assert.deepEqual(files.sort(), [...named].sort());
   });
 
   it('keeps the Course Booking links hidden (committed credentials)', () => {
