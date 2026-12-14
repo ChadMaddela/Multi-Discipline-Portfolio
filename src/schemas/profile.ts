@@ -31,6 +31,11 @@ export const Profile = z
     portrait: z.object({ src: MediaSrc, alt: z.string().trim().min(1) }).strict().optional(),
     /** Optional: the owner may choose to have none (omitted, not todo). */
     positioning: maybe(z.string().trim().min(1).max(160)).optional(),
+    /**
+     * The hub's meta description: search snippets only, never shown on the
+     * page. Falls back to `positioning` when omitted.
+     */
+    searchDescription: z.string().trim().min(1).max(160).optional(),
     /** Hub visitor-intent row: "I'm hiring an engineer" → /engineering/. */
     intents: maybe(
       z

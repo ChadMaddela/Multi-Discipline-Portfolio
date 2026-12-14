@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { profile } from '../src/content/profile.ts';
-import { dist, skip } from './dist-helpers.ts';
+import { decode, dist, skip } from './dist-helpers.ts';
 
 const root = fileURLToPath(dist);
 const htmlFiles = (dir: string): string[] =>
@@ -39,6 +39,16 @@ describe('search engines', { skip }, () => {
     const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
     assert.match(robots, /^Sitemap: https:\/\/chadmaddela\.github\.io\/sitemap\.xml$/m);
     assert.doesNotMatch(robots, /^Disallow: \/\s*$/m);
+  });
+
+  it('gives the hub its search description, in the head only', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    const expected = profile[0]?.searchDescription;
+    assert.ok(expected);
+    const meta = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
+    assert.equal(decode(meta ?? ''), expected);
+    const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+    assert.ok(!decode(main).includes(expected), 'the search description must not be shown on the page');
   });
 
   it('describes Chad on the hub as a schema.org Person, from the profile only', () => {

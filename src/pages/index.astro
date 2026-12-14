@@ -41,7 +41,7 @@ const structuredData = {
 };
 ---
 
-<BaseLayout title={name} description={resolved(profile.positioning)} structuredData={structuredData}>
+<BaseLayout title={name} description={profile.searchDescription ?? resolved(profile.positioning)} structuredData={structuredData}>
   <div class="mx-auto my-auto flex w-full max-w-page flex-col gap-8 px-gutter py-8">
     <HubIntro />
     <IntentRow />

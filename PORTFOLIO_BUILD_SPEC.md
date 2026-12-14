@@ -650,5 +650,6 @@ someone searches his name.
 - Indexing itself is Chad's step: Google Search Console (URL-prefix property,
   HTML-tag verification) and submitting the sitemap; Bing Webmaster Tools can
   import from it.
-- The hub still has no meta description (no positioning line); search
-  engines write their own snippet until one exists.
+- The hub's meta description is the profile's `searchDescription`, approved
+  by Chad (2026-12-14). It appears in search results only, not on the page,
+  so the hub stays without a positioning line.
