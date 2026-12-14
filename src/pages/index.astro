@@ -16,9 +16,32 @@ import { displayName } from '@/lib/display-name';
 import { resolved } from '@/lib/todo';
 
 const profile = await getProfile();
+const name = displayName(profile.name, { formal: false });
+const home = new URL(import.meta.env.BASE_URL, Astro.site).href;
+
+/*
+ * Who this site is about, for search engines: built only from the profile.
+ * alternateName lets a search for the full or author name match the person;
+ * sameAs ties the site to his GitHub and LinkedIn.
+ */
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${home}#website`, url: home, name, about: { '@id': `${home}#person` } },
+    {
+      '@type': 'Person',
+      '@id': `${home}#person`,
+      name,
+      alternateName: [...new Set([profile.name.full, profile.authorName])],
+      url: home,
+      jobTitle: resolved(profile.intents)?.map((intent) => intent.label),
+      sameAs: profile.socials.map((social) => social.url),
+    },
+  ],
+};
 ---
 
-<BaseLayout title={displayName(profile.name, { formal: false })} description={resolved(profile.positioning)}>
+<BaseLayout title={name} description={resolved(profile.positioning)} structuredData={structuredData}>
   <div class="mx-auto my-auto flex w-full max-w-page flex-col gap-8 px-gutter py-8">
     <HubIntro />
     <IntentRow />

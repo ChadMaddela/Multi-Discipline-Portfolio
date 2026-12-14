@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/build-cv.mjs",
+    "build": "astro build && node scripts/build-cv.mjs && node scripts/build-sitemap.mjs",
     "build:cv": "node scripts/build-cv.mjs",
     "preview": "astro preview",
     "check": "astro check",

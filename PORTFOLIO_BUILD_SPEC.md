@@ -637,3 +637,18 @@ Instead the first cleared image leads: full content width, directly under
 the header, uncropped, nothing drawn over it, loaded eagerly. The other
 images stay in the Images section. A project without images renders no lead.
 Revisit a carousel only if a project has six or more screens.
+
+**D14 — Search indexing (2026-12-14).** Chad wants the site to come up when
+someone searches his name.
+- `dist/sitemap.xml` is written after the build from each page's canonical
+  link; `noindex` pages (CVs, styleguide, filtered `/projects` views, the
+  404) are left out. `robots.txt` names the sitemap.
+- The hub carries schema.org JSON-LD (`WebSite` and `Person`) built only from
+  the profile: name, full and author names, the five intent labels, GitHub
+  and LinkedIn. No email, phone or address. The block is hashed into the CSP
+  like the other inline scripts.
+- Indexing itself is Chad's step: Google Search Console (URL-prefix property,
+  HTML-tag verification) and submitting the sitemap; Bing Webmaster Tools can
+  import from it.
+- The hub still has no meta description (no positioning line); search
+  engines write their own snippet until one exists.
