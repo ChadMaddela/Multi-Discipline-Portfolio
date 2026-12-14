@@ -1,6 +1,7 @@
 ---
 import { createHash } from 'node:crypto';
 import '@/styles/global.css';
+import FaviconLinks from '@/components/FaviconLinks.astro';
 import SiteFooter from '@/components/SiteFooter.astro';
 import SiteHeader from '@/components/SiteHeader.astro';
 import SkipLink from '@/components/SkipLink.astro';
@@ -52,6 +53,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
+    <FaviconLinks />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
   </head>

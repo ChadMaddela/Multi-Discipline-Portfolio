@@ -1,7 +1,8 @@
 ---
 /**
- * One entry of the hub's domain index. The whole entry is one link whose
- * accessible name is the domain label; the audience is its description.
+ * One entry of the hub's domain index. The whole entry is one link, named by
+ * its visible text (domain label, then audience), so speech input can say
+ * what it sees (WCAG 2.5.3, Label in Name).
  * Below `lg` it is a numbered row; at `lg` a column between hairline rules.
  * Every card is built identically, so none outranks another (spec Section 2).
  * The hub's typed intent line marks the card it points to (`data-active`,
@@ -30,11 +31,9 @@ interface Props {
 }
 
 const { domain, first, showDescription, cv } = Astro.props;
-const labelId = `domain-${domain.id}-label`;
 const audience = resolved(domain.audience);
 // "For firms, project owners": the audience is a lowercase-led phrase after "For".
 const audienceText = audience && `For ${audience.charAt(0).toLowerCase()}${audience.slice(1)}`;
-const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
 ---
 
 <li
@@ -44,8 +43,6 @@ const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
 >
   <a
     href={href(`/${domain.id}`)}
-    aria-labelledby={labelId}
-    aria-describedby={audienceId}
     class:list={[
       'group relative flex h-full min-w-0 flex-1 items-baseline gap-4 pt-4 pb-6 no-underline',
       'lg:flex-col lg:gap-3 lg:px-6 lg:pt-4 lg:pb-6',
@@ -65,14 +62,13 @@ const audienceId = audienceText ? `domain-${domain.id}-audience` : undefined;
     </span>
     <span class="flex flex-col gap-1 lg:gap-3">
       <span
-        id={labelId}
         class="text-h3 decoration-accent decoration-1 group-hover:underline intent-active:text-accent-text intent-active:underline"
       >
         {domain.label}
       </span>
       {
-        audienceId && (
-          <span id={audienceId} class="font-ui text-meta text-fg-muted">
+        audienceText && (
+          <span class="font-ui text-meta text-fg-muted">
             {audienceText}
           </span>
         )

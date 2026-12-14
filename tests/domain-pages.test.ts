@@ -7,7 +7,7 @@
  * every route; each route then has the checks specific to its content.
  */
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { credentials } from '../src/content/credentials.ts';
@@ -253,5 +253,26 @@ describe('/development', { skip }, () => {
     const labelled = new Set([...main.matchAll(/data-credential-type="([^"]+)"/g)].map((m) => m[1]));
     assert.deepEqual(labelled, new Set(['training', 'course']));
     assert.doesNotMatch(decode(main), /\bCertification\b|\bCertified\b/);
+  });
+});
+
+describe('/ (hub domain cards)', { skip }, () => {
+  it('names each card link by its visible text, label then audience (WCAG 2.5.3)', () => {
+    // loadPage takes a route slug; the hub is dist/index.html itself.
+    const main = readFileSync(new URL('index.html', dist), 'utf8');
+    for (const domain of domains) {
+      const card = new RegExp(`<li[^>]*data-domain-card="${domain.id}"[\\s\\S]*?</li>`).exec(main)?.[0];
+      assert.ok(card, `${domain.id}: card not found on the hub`);
+      const link = /<a\b[^>]*>[\s\S]*?<\/a>/.exec(card)?.[0];
+      assert.ok(link, `${domain.id}: card has no link`);
+      assert.doesNotMatch(link, /aria-labelledby|aria-label=/, `${domain.id}: no name override`);
+      const text = decode(link).replace(/\s+/g, ' ');
+      assert.ok(text.includes(domain.label), `${domain.id} label`);
+      if (typeof domain.audience === 'string') {
+        const { audience } = domain;
+        const phrase = `For ${audience.charAt(0).toLowerCase()}${audience.slice(1)}`;
+        assert.ok(text.includes(phrase), `${domain.id} audience: "${phrase}"`);
+      }
+    }
   });
 });
