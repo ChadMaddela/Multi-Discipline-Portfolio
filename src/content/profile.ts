@@ -10,6 +10,10 @@ export const profile = [
     authorName: 'Charles Darwin Maddela',
     // No positioning line: Chad removed it as redundant with the typed
     // intent line (2026-12-13).
+    // The hub's meta description, for search results only (D14). Approved by
+    // Chad, 2026-12-14.
+    searchDescription:
+      'Chad Maddela: licensed civil engineer, university instructor, research collaborator, cybersecurity analyst and web developer in the Philippines.',
     // Chad's wording, 2026-12-13: one per domain, each read after "I'm a"
     // in the hub's typed line.
     intents: [

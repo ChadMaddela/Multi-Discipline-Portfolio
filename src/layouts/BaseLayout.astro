@@ -25,9 +25,15 @@ interface Props {
    * emitted ahead of it, so a redirect starts as early as possible.
    */
   preludeScript?: string | undefined;
+  /**
+   * schema.org JSON-LD for search engines (the hub's Person and WebSite).
+   * A data block, never executed; hashed into the CSP anyway so every inline
+   * <script> body on the site is accounted for.
+   */
+  structuredData?: Record<string, unknown> | undefined;
 }
 
-const { title, description, domain, noindex = false, preludeScript } = Astro.props;
+const { title, description, domain, noindex = false, preludeScript, structuredData } = Astro.props;
 
 const scriptHash = (body: string) => `sha256-${createHash('sha256').update(body).digest('base64')}` as const;
 
@@ -40,6 +46,9 @@ const scriptHash = (body: string) => `sha256-${createHash('sha256').update(body)
 const themeInitScript = `(${initTheme.toString()})();`;
 Astro.csp?.insertScriptHash(scriptHash(themeInitScript));
 if (preludeScript !== undefined) Astro.csp?.insertScriptHash(scriptHash(preludeScript));
+// "<" escaped so no value can close the <script> element early.
+const jsonLd = structuredData && JSON.stringify(structuredData).replaceAll('<', '\\u003c');
+if (jsonLd !== undefined) Astro.csp?.insertScriptHash(scriptHash(jsonLd));
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -67,6 +76,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     */}
     {preludeScript !== undefined && <script is:inline data-prelude set:html={preludeScript} />}
     <script is:inline set:html={themeInitScript} />
+    {jsonLd !== undefined && <script is:inline type="application/ld+json" set:html={jsonLd} />}
     <SkipLink />
     <SiteHeader />
     {/* flex-1 + flex-col: a page can centre itself between header and footer (the hub does). */}
