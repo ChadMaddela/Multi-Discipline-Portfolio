@@ -65,6 +65,19 @@ Colours are semantic (`bg-bg`, `text-fg`, `text-fg-muted`, `border-rule`,
 `data-domain="security"` on an element to switch that subtree's accent, and
 `data-theme="dark"` to pin a subtree to one mode.
 
+## Images (D12)
+
+Images live in `src/assets/media/` and are named by the content layer:
+`media` on a project (`src`, `alt`, optional `caption`, `credit`,
+`layout: 'narrow'`, and its own `clearance`), and `portrait` on the profile.
+Astro processes them at build time; nothing is served from `public/`.
+
+Strip a photo's metadata **before** committing it: the repo is public, and
+git history keeps GPS and camera data for good. The content guard fails on
+EXIF/XMP/IPTC in a source file, and on a file in the folder that no content
+names. check-dist does the same for every image in `dist/`. A photo that is
+not the owner's own needs `credit` (author, licence, source link).
+
 ## Local Windows note
 
 If `astro build` fails with "Cannot find native binding" and
@@ -78,8 +91,60 @@ npm i --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.6.0
 
 Re-run it after any `npm install` or `npm ci`.
 
-## Migration (Section 7)
+## Deploy
 
-Once the site is live, these external references need their URLs updated:
-the portfolio link in the LinkedIn contact block, and the URL on the CV.
-The old `ChadMaddela/Portfolio` pages become redirect stubs (Phase 8).
+Every push to `main` runs `.github/workflows/verify.yml`. If every check
+passes, its last step (`scripts/deploy.sh`) force-pushes `dist/` as a single
+commit to
+[`ChadMaddela/ChadMaddela.github.io`](https://github.com/ChadMaddela/ChadMaddela.github.io),
+which GitHub Pages serves at `https://chadmaddela.github.io/` (spec Section 11, D1).
+Never edit that repo: the next deploy overwrites it.
+
+- **Credential:** `PAGES_DEPLOY_KEY`, a repository secret in this repo. It is
+  the private half of a deploy key on the user-site repo, with write access to
+  that repo and nothing else. To rotate it, make a new key pair, replace the
+  deploy key there and the secret here, and delete the local copy.
+- **CV phone number:** `CV_PHONE`, a repository secret (D2). The deploy builds
+  the CVs with it; nothing else gets it.
+- **Re-deploy without a push:** Actions → verify → Run workflow, on `main`.
+- **Monthly run:** a scheduled run on the 1st repeats the checks but does not
+  deploy. It fails if `security.txt` has expired or an npm advisory rated high
+  appears.
+
+## Migration checklist (Section 7)
+
+The old site, `https://chadmaddela.github.io/Portfolio/`, is the
+`ChadMaddela/Portfolio` repo. It is a single page, so one redirect covers
+it: `index.html` becomes a meta-refresh stub to the new root, on that repo's
+branch `redirect-to-new-site` (commit `39ba3e4`).
+
+In order, once the new site is live:
+
+1. [ ] **Confirm the new site.** `https://chadmaddela.github.io/` serves the
+   hub, and `/cv/` has the PDFs.
+2. [ ] **Redirect the old site.** Merge `redirect-to-new-site` (now at
+   `6862807`) into
+   `Portfolio`'s `main` and push. Its `sync-to-gitlab` workflow mirrors the
+   stub to GitLab as well. Then check that `/Portfolio/` lands on the new
+   root.
+3. [ ] **LinkedIn contact block.** The portfolio link points at
+   `chadmaddela.github.io/Portfolio/`. Change it to
+   `https://chadmaddela.github.io/`.
+4. [ ] **CV.** Any CV already sent out keeps the old URL, which the redirect
+   covers. In the CV source, change the URL to `https://chadmaddela.github.io/`,
+   and replace the old link to `Portfolio/assetsimage/image/CV.png` with the
+   PDF at `https://chadmaddela.github.io/cv/`.
+5. [x] **The old CV image.** `assetsimage/image/CV.png` is deleted on the
+   redirect branch (commit `6862807`), so the old PNG link will 404 once
+   step 2 is pushed. Point anyone who needs a CV to `/cv/`.
+6. [ ] **GitHub profile.** The profile "Website" field is empty: set it to
+   `https://chadmaddela.github.io/`.
+7. [ ] **Archive `ChadMaddela/Portfolio`** (Settings → Archive) rather than
+   deleting it. Archived repos keep serving Pages, so the redirect keeps
+   working.
+8. [ ] **Headers.** Run `https://securityheaders.com/?q=chadmaddela.github.io`.
+   Expect a low grade on GitHub Pages; `SECURITY-HEADERS.md` explains why and
+   how Cloudflare raises it to A.
+
+No other repo of the owner's links to the old URL (GitHub code search,
+2026-12-14).

@@ -20,6 +20,8 @@ export const profile = [
       { label: 'Web Developer', domain: 'development' },
     ],
     // /about only (not the hub). Approved by Chad, 2026-12-13.
+    // Chad's own portrait (2026-12-14), cropped 4:5, metadata stripped.
+    portrait: { src: 'portrait.jpg', alt: 'Chad Maddela' },
     bio: [
       'I’m a licensed civil engineer who also teaches, does research, and builds and secures software. Since 2018 I have worked on the developer’s side of residential and estate projects, at SM Development Corporation, Ortigas Land and Ayala Land.',
       'At TUP Manila I teach statics, dynamics, mechanics of deformable bodies, physics and STS to engineering and technical students. I’m also part of RCMED, an AI-based road condition monitoring project for the Department of Public Works and Highways: I built its dashboard and co-authored six conference papers on road damage detection.',

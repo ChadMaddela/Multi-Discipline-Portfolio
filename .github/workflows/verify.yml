@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  # Main runs queue instead: cancelling one could cut a deploy short.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -46,3 +47,13 @@ jobs:
           CV_PHONE: ${{ secrets.CV_PHONE }}
 
       - run: npm audit --audit-level=high
+
+      # Publish the checked dist/ to the user-site repo (D1): pushes to main
+      # and manual runs on main only, never pull requests or the monthly run.
+      # Runs only if every step above passed.
+      - name: Deploy to chadmaddela.github.io
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: bash scripts/deploy.sh
+        env:
+          DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+          SOURCE_SHA: ${{ github.sha }}

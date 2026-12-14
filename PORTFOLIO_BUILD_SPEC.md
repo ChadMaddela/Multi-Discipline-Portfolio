@@ -596,3 +596,44 @@ Apps Script web app deployed from his own account (`contact-relay/`).
   posts it in the background and reports the result on the page.
 - Until `profile.contactEndpoint` is set, `/contact` shows the per-field
   email links instead.
+
+**D12 — Photos (2026-12-14).** Chad asked for photos for a personal touch,
+after a design review (front-end-developer agent) of where they would help.
+- Case studies show cleared `media` as figures with captions, after the
+  prose. RCMED has three screens from its technical presentation (map view,
+  detection gallery, architecture); Chad has the project lead's go-ahead.
+- `/about` shows Chad's portrait beside the name and bio.
+- The hub, `/projects`, the domain pages, `/contact` and the CVs stay
+  text-only. No background images.
+- Every image is self-hosted under `src/assets/media/` and processed by
+  Astro (AVIF/WebP, intrinsic size). Sources are committed with their
+  metadata stripped. A content guard and check-dist fail on EXIF, XMP or
+  IPTC data, and on a file the content doesn't name.
+- A photo that is not Chad's own needs a credit and licence (`credit`).
+  Developers' marketing photos are not used without the developer's
+  permission: proof of employment does not license their copyright. No
+  freely licensed photo of Vine Residences, Arillo or Maven was found
+  (Wikimedia Commons, 2026-12-14). Chad chose to keep those three projects
+  text-only (2026-12-14).
+- Chad approved the RCMED and Flashcard System captions (2026-12-14).
+- The old site's CV image (`Portfolio/assetsimage/image/CV.png`) is removed
+  on the redirect branch, so old links to it 404.
+- The Flashcard System has three screens (review, student analytics, class
+  analytics) taken from a local run of its repository on SQLite, with demo
+  accounts and demo cards. Production data and storage were not touched.
+  Captions say "Demo data".
+
+**D13 — Lead image, no backdrop (2026-12-14).** Chad asked whether a
+case study's images should play as a small carousel behind the title, like a
+streaming-service backdrop. The design review (front-end-developer agent)
+advised against it, and it is not built:
+- text over a photo needs a scrim to meet contrast in both modes (Section 4),
+  and a cropped, dimmed screenshot no longer shows anything;
+- projects without images would look unfinished beside those with them;
+- a carousel needs client JS under the CSP, a pause control (WCAG 2.2.2),
+  and costs LCP.
+
+Instead the first cleared image leads: full content width, directly under
+the header, uncropped, nothing drawn over it, loaded eagerly. The other
+images stay in the Images section. A project without images renders no lead.
+Revisit a carousel only if a project has six or more screens.

@@ -3,7 +3,7 @@
  * /about (Phase 6, spec Section 2: "Full bio, timeline, downloadable CV").
  *
  *   head        the name, the hub's intent labels, the bio once approved
- *               (todo renders nothing)
+ *               (todo renders nothing), and the portrait beside them
  *   timeline    every shown role, newest first, whatever its domain: dates,
  *               title, organisation and place, the domains it counts for.
  *               The bullets stay on the domain pages.
@@ -20,6 +20,7 @@ import CredentialList from '@/components/domain/CredentialList.astro';
 import EducationList from '@/components/domain/EducationList.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import Maybe from '@/components/Maybe.astro';
+import MediaImage from '@/components/MediaImage.astro';
 import PageHead from '@/components/PageHead.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCredentialGroup, getDomains, getEducation, getProfile, getTimeline } from '@/lib/collections';
@@ -78,6 +79,18 @@ const linkClass = 'inline-flex py-1 text-fg underline decoration-accent decorati
           </div>
         )}
       </Maybe>
+      {
+        profile.portrait && (
+          <div slot="aside" data-portrait class="border border-rule">
+            <MediaImage
+              src={profile.portrait.src}
+              alt={profile.portrait.alt}
+              sizes="(min-width: 1024px) 20rem, 50vw"
+              priority
+            />
+          </div>
+        )
+      }
     </PageHead>
 
     {

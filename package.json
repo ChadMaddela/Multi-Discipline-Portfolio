@@ -29,6 +29,7 @@
     "@types/culori": "^4.0.1",
     "@types/node": "^24.19.5",
     "culori": "^4.0.2",
+    "sharp": "0.35.6",
     "typescript": "^6.0.3"
   }
 }
