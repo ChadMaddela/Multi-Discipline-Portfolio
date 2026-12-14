@@ -104,4 +104,10 @@ need to be copied into every rule.
 
 `/.well-known/security.txt` (RFC 9116) gives the owner's address. Its
 `Expires` must be renewed at least yearly: `check-dist` fails the build once it
-has passed, and warns from a month before.
+has passed, and warns from a month before. The check runs on every build and
+on a monthly scheduled CI run (`verify.yml`), so an expiring file fails CI,
+and GitHub emails the owner, even when nothing is pushed. GitHub turns
+scheduled workflows off after 60 days without repository activity; if that
+email ever says so, re-enable the workflow in the Actions tab. `check-dist`
+also checks `Canonical:` against `SITE_URL` and `BASE_PATH`, so a host change
+that forgets this file fails the build.

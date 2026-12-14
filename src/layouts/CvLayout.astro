@@ -10,6 +10,7 @@
  * print waits for no font swap.
  */
 import '@/styles/cv.css';
+import FaviconLinks from '@/components/FaviconLinks.astro';
 import newsreaderItalic from '@/assets/fonts/newsreader-latin-400-italic.woff2?url';
 import newsreaderRoman from '@/assets/fonts/newsreader-latin-400-normal.woff2?url';
 import { href } from '@/lib/url';
@@ -40,6 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={canonical} />
+    <FaviconLinks />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="preload" href={newsreaderRoman} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={newsreaderItalic} as="font" type="font/woff2" crossorigin />

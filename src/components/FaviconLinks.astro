@@ -1,0 +1,16 @@
+---
+/**
+ * The CM monogram (roman C, italic M, as in the hub's name), in both page
+ * layouts. Browsers with SVG favicons use favicon.svg, which swaps its tile
+ * and letters in dark mode; the rest use the 32px favicon.ico. iOS uses the
+ * square touch icon and rounds it itself.
+ *
+ * Without these links browsers request /favicon.ico anyway, and the 404 is a
+ * console error. All three files are same-origin, so img-src 'self' covers them.
+ */
+import { href } from '@/lib/url';
+---
+
+<link rel="icon" href={href('/favicon.ico')} sizes="32x32" />
+<link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Monthly, so time-based checks fail (and GitHub emails the owner) even
+  # with no pushes: security.txt's Expires, and new npm advisories.
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
 
 permissions:
   contents: read

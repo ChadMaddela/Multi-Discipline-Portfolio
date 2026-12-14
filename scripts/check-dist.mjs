@@ -24,7 +24,8 @@
  *     owner's name
  *   - the same string rules on all its parts (links live in the .rels part)
  * /.well-known/security.txt: present, Contact is the owner's address,
- * Expires in the future and at most a year ahead (warns a month before).
+ * Canonical is its served URL, Expires an RFC 3339 date in the future and at
+ * most a year ahead (warns a month before).
  *
  * The phone rule (D2). The number is never stored in this repo: only its
  * SHA-256 fingerprint (the 10 national digits). A file's digits are joined
@@ -55,6 +56,8 @@ const DIST = join(ROOT, 'dist');
 const TEXT = /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/;
 /** Same default as astro.config.mjs; CI sets BASE_PATH for another host. */
 const BASE = `${(process.env['BASE_PATH'] ?? '/').replace(/\/+$/, '')}/`;
+/** Same default as astro.config.mjs; CI sets SITE_URL for another host. */
+const SITE = process.env['SITE_URL'] ?? 'https://chadmaddela.github.io';
 
 /**
  * Routes the header already links to that a later phase builds. Reported,
@@ -103,6 +106,41 @@ const containsPhone = (text) => {
 
 /** The mobile number the build put on the CVs (scripts/build-cv.mjs), if any. */
 const CV_PHONE = process.env['CV_PHONE']?.trim() || undefined;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** RFC 9116: Expires is at most a year ahead. 366 allows a leap year. */
+const SECURITY_TXT_MAX_AHEAD_MS = 366 * DAY_MS;
+const SECURITY_TXT_RENEW_WARNING_MS = 30 * DAY_MS;
+/** RFC 3339 date-time, which RFC 9116 requires (Date.parse is looser). */
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * /.well-known/security.txt (spec Section 6; RFC 9116): Contact is the
+ * owner's address, Canonical is where the file is served, Expires is a valid
+ * date in the future and at most a year ahead (warns a month before).
+ */
+function checkSecurityTxt(text, now) {
+  const tag = 'dist/.well-known/security.txt  [security-txt]';
+  // `name` is always a literal field name here, never user input.
+  const field = (name) => new RegExp(`^${name}:\\s*(.+)$`, 'm').exec(text)?.[1]?.trim();
+  const problems = [];
+
+  const email = profile[0]?.email;
+  const contact = field('Contact');
+  if (email === undefined) problems.push(`${tag} the profile has no email to compare Contact with`);
+  else if (contact !== `mailto:${email}`) problems.push(`${tag} Contact is not the owner's address: ${contact}`);
+
+  const canonical = new URL(`${BASE}.well-known/security.txt`, SITE).href;
+  if (field('Canonical') !== canonical) problems.push(`${tag} Canonical is not ${canonical}`);
+
+  const expiresField = field('Expires') ?? '';
+  if (!RFC3339.test(expiresField)) return [...problems, `${tag} Expires is not an RFC 3339 date-time: ${expiresField}`];
+  const msLeft = Date.parse(expiresField) - now;
+  if (msLeft <= 0) problems.push(`${tag} expired: set a new Expires (at most a year ahead) in public/.well-known/security.txt`);
+  else if (msLeft > SECURITY_TXT_MAX_AHEAD_MS) problems.push(`${tag} Expires is more than a year ahead (RFC 9116)`);
+  else if (msLeft < SECURITY_TXT_RENEW_WARNING_MS) console.warn('check-dist: security.txt expires within 30 days: renew Expires');
+  return problems;
+}
+
 /** The owner's number may appear on the CVs only when CV_PHONE is that number. */
 const CV_PHONE_IS_OWNERS = CV_PHONE !== undefined && containsPhone(CV_PHONE);
 /** CV_PHONE's national digits, in any common formatting (spaces, dashes, dots, brackets). */
@@ -297,24 +335,14 @@ if (plannedSeen.size > 0) {
 if (GATED_URLS.length === 0) console.warn('check-dist: no gated project links to look for');
 
 /*
- * /.well-known/security.txt (spec Section 6; RFC 9116): present, contact is
- * the owner's address, Expires in the future and at most a year ahead.
- * Fails once it expires, so a stale file never ships; warns a month ahead.
+ * Failing on expiry means the monthly scheduled CI run (verify.yml) flags a
+ * stale file even when nothing is pushed.
  */
 const SECURITY_TXT = join(DIST, '.well-known', 'security.txt');
-if (!existsSync(SECURITY_TXT)) {
-  failures.push('dist/.well-known/security.txt  [security-txt] missing');
+if (existsSync(SECURITY_TXT)) {
+  failures.push(...checkSecurityTxt(await readFile(SECURITY_TXT, 'utf8'), Date.now()));
 } else {
-  const text = await readFile(SECURITY_TXT, 'utf8');
-  const field = (name) => new RegExp(`^${name}:\\s*(.+)$`, 'm').exec(text)?.[1]?.trim();
-  const contact = field('Contact');
-  const expires = Date.parse(field('Expires') ?? '');
-  const DAY = 24 * 60 * 60 * 1000;
-  if (contact !== `mailto:${profile[0]?.email}`) failures.push(`dist/.well-known/security.txt  [security-txt] Contact is not the owner's address: ${contact}`);
-  if (Number.isNaN(expires)) failures.push('dist/.well-known/security.txt  [security-txt] no valid Expires');
-  else if (expires <= Date.now()) failures.push('dist/.well-known/security.txt  [security-txt] expired: set a new Expires (at most a year ahead) in public/.well-known/security.txt');
-  else if (expires - Date.now() > 366 * DAY) failures.push('dist/.well-known/security.txt  [security-txt] Expires is more than a year ahead (RFC 9116)');
-  else if (expires - Date.now() < 30 * DAY) console.warn('check-dist: security.txt expires within 30 days: renew Expires');
+  failures.push('dist/.well-known/security.txt  [security-txt] missing');
 }
 
 if (failures.length > 0) {
