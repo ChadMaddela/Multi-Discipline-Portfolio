@@ -85,7 +85,7 @@ export const profile = [
       { label: 'Data', items: ['PostgreSQL (Supabase)', 'MongoDB (Mongoose)', 'Redis'], cvs: ['it'] },
       {
         label: 'Cloud and APIs',
-        items: ['AWS', 'ArcGIS JS SDK', 'Google Gemini API', 'JWT', 'Simple JWT', 'Passport (Google OAuth)'],
+        items: ['Google Cloud Platform', 'ArcGIS JS SDK', 'Google Gemini API', 'JWT', 'Simple JWT', 'Passport (Google OAuth)'],
         cvs: ['it'],
       },
       { label: 'Security', items: ['SAST', 'DAST', 'JADX', 'Frida', 'HTTP Toolkit'], cvs: ['it'] },
@@ -104,7 +104,7 @@ export const profile = [
       ],
       it: [
         'Security managed services associate at Accenture, assessing 13 Android apps per day with static and dynamic analysis (JADX, Frida, HTTP Toolkit); Skillsoft courses in CEH v13 and OWASP Top 10.',
-        'Web developer: built the RCMED dashboard (React, Django REST Framework, PostgreSQL, AWS) and an adaptive flashcard system.',
+        'Web developer: built the RCMED dashboard (React, Django REST Framework, PostgreSQL, Google Cloud Platform) and an adaptive flashcard system.',
       ],
     },
   },

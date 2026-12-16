@@ -116,7 +116,7 @@ export const experience = [
     bullets: [
       'Developed the Road Condition Monitoring and Evaluation Dashboard (RCMED) for the Department of Public Works and Highways, a full-stack web application that maps AI-detected road damage across the national road network to support maintenance prioritization.',
       'Built the frontend in React with ArcGIS mapping integration, georeferencing damage records against the Philippine RBIA kilometer post system for accurate field location.',
-      'Developed the backend using Django REST Framework with JWT authentication and a PostgreSQL database, deployed on AWS, covering dashboard analytics, map services, reporting, and administrative account management.',
+      'Developed the backend using Django REST Framework with JWT authentication and a PostgreSQL database, to be hosted on Google Cloud Platform, covering dashboard analytics, map services, reporting, and administrative account management.',
       'Coordinated and managed the dataset pipeline, including the precise labeling and annotation of road condition data for model training, supporting detection of potholes, cracks, alligator cracks, pumping, and depression with severity classification.',
       'Provided technical support to the project, ensuring milestones, development sprints, and deliverables were met on schedule.',
       "Contributed to the authoring of technical research papers, conference manuscripts, and literature reviews detailing the project's AI-driven infrastructure monitoring.",

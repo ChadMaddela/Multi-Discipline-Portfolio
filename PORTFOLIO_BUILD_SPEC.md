@@ -653,3 +653,9 @@ someone searches his name.
 - The hub's meta description is the profile's `searchDescription`, approved
   by Chad (2026-12-14). It appears in search results only, not on the page,
   so the hub stays without a positioning line.
+
+**D15 — RCMED hosting (2026-12-16).** Chad: RCMED will be hosted on Google
+Cloud Platform, not AWS. This corrects the seed data above (Section 3, the TUP
+entry and the RCMED stack). The stack and the IT CV's skills and summary now
+name Google Cloud Platform; the experience bullet reads "to be hosted on
+Google Cloud Platform". The three AWS course credentials are unaffected.

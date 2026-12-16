@@ -35,7 +35,8 @@ export const projects = [
       'Django REST Framework',
       'JWT',
       'PostgreSQL (Supabase)',
-      'AWS',
+      // Hosting target: Google Cloud Platform, not AWS (Chad, 2026-12-16).
+      'Google Cloud Platform',
       'Python (AI/ML model)',
     ],
     // Screens from the RCMED technical presentation (D12): Chad has the project
