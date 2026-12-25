@@ -1,0 +1,46 @@
+---
+/**
+ * Link-preview tags (Open Graph, X card). LinkedIn, Slack and X build their
+ * preview from these, not from the page. The image is cropped to 1200x627
+ * (LinkedIn's size, which also fits X's large card) and re-encoded as JPEG,
+ * which every crawler accepts and which carries no metadata.
+ *
+ * `image` is a src/assets/media path, as in content ("rcmed/map.webp"). Omit
+ * it for the default card, src/assets/og/default.png (made by
+ * scripts/og/make-card.mjs).
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  canonical: URL;
+  image?: { src: string; alt: string } | undefined;
+}
+
+const { title, description, canonical, image } = Astro.props;
+
+const WIDTH = 1200;
+const HEIGHT = 627;
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/{media,og}/**/*.{jpg,png,webp}');
+const path = image ? `/src/assets/media/${image.src}` : '/src/assets/og/default.png';
+const load = files[path];
+if (load === undefined) throw new Error(`OpenGraph: no image ${path}`);
+const preview = await getImage({ src: (await load()).default, width: WIDTH, height: HEIGHT, fit: 'cover', format: 'jpg', quality: 85 });
+const imageUrl = new URL(preview.src, Astro.site);
+const alt =
+  image?.alt ?? 'Chad Maddela: civil engineer, university instructor, research collaborator, cybersecurity analyst and web developer.';
+---
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Chad Maddela" />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(WIDTH)} />
+<meta property="og:image:height" content={String(HEIGHT)} />
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:card" content="summary_large_image" />

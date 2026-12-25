@@ -14,6 +14,7 @@ import ProjectIndex from '@/components/projects/ProjectIndex.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getDomains, getListedResearch, getProfile, getProjectsInContentOrder, getShownRole } from '@/lib/collections';
 import { resolved } from '@/lib/todo';
+import { isCleared } from '@/lib/publish';
 import { displayName } from '@/lib/display-name';
 import { DOMAIN_SLUGS, type DomainSlug } from '@/lib/domains';
 import { filterCounts, selectProjectIndex } from '@/lib/select';
@@ -50,6 +51,9 @@ const publications = research
 const role = project?.relatedExperience === undefined ? undefined : await getShownRole(project.relatedExperience);
 /** A single-domain project takes that domain's accent; a multi-domain one stays neutral (see CaseStudy). */
 const accent = project?.domains.length === 1 ? project.domains[0] : undefined;
+/** The link preview uses the case study's lead image, when it has one. */
+const leadImage = project?.media.find((item) => isCleared(item.clearance));
+const ogImage = leadImage && { src: leadImage.src, alt: leadImage.alt };
 ---
 
 {
@@ -66,7 +70,7 @@ const accent = project?.domains.length === 1 ? project.domains[0] : undefined;
 }
 {
   project && (
-    <BaseLayout title={`${project.shortTitle} · ${name}`} description={project.summary} domain={accent}>
+    <BaseLayout title={`${project.shortTitle} · ${name}`} description={project.summary} domain={accent} ogImage={ogImage}>
       <CaseStudy
         project={project}
         domains={domains}

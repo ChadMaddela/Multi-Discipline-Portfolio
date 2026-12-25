@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import '@/styles/global.css';
 import FaviconLinks from '@/components/FaviconLinks.astro';
+import OpenGraph from '@/components/OpenGraph.astro';
 import SiteFooter from '@/components/SiteFooter.astro';
 import SiteHeader from '@/components/SiteHeader.astro';
 import SkipLink from '@/components/SkipLink.astro';
@@ -31,9 +32,15 @@ interface Props {
    * <script> body on the site is accounted for.
    */
   structuredData?: Record<string, unknown> | undefined;
+  /**
+   * Link-preview image (LinkedIn, Slack, X): a src/assets/media path, as in
+   * content ("rcmed/map.webp"). Omit for the default card
+   * (src/assets/og/default.png, made by scripts/og/make-card.mjs).
+   */
+  ogImage?: { src: string; alt: string } | undefined;
 }
 
-const { title, description, domain, noindex = false, preludeScript, structuredData } = Astro.props;
+const { title, description, domain, noindex = false, preludeScript, structuredData, ogImage } = Astro.props;
 
 const scriptHash = (body: string) => `sha256-${createHash('sha256').update(body).digest('base64')}` as const;
 
@@ -51,6 +58,7 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replaceAll('<', 
 if (jsonLd !== undefined) Astro.csp?.insertScriptHash(scriptHash(jsonLd));
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
 ---
 
 <!doctype html>
@@ -62,6 +70,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
+    <OpenGraph title={title} description={description} canonical={canonical} image={ogImage} />
     <FaviconLinks />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
