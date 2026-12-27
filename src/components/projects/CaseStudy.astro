@@ -6,9 +6,9 @@
  *   head      the per-tag accent bar and short title, the title (the h1),
  *             [organization], summary, domain tags
  *   lead      the first cleared image, behind the head ("Site and Sheet",
- *             2026-12-25, replacing D13): a photo is the head's backdrop; a
- *             screenshot is blurred behind it and shown sharp just below,
- *             raised over the band's lower edge, with a full-size link
+ *             2026-12-25, replacing D13): sharp on the right, blurring as it
+ *             fades toward the text (2026-12-28); a screenshot lead is also
+ *             listed under Images, with its caption and full-size link
  *   sections  Role, Context, Problem, Approach, Outcome, Images (the other
  *             cleared images), Stack, Links, Experience (the related role)
  * A todo() or absent field renders nothing, section label included, and
@@ -66,10 +66,14 @@ const prose = [
 
 const links = (resolved(project.links) ?? []).filter((link) => isCleared(link.clearance));
 const media = project.media.filter((item) => isCleared(item.clearance));
-/** The first cleared image leads behind the head; the rest form Images. A diagram never leads. */
+/**
+ * The first cleared image leads behind the head; the rest form Images. A
+ * diagram never leads. A screenshot lead is also listed under Images, where
+ * its caption and full-size link are (the head shows it cropped).
+ */
 const lead = media[0]?.kind === 'diagram' ? undefined : media[0];
-const rest = lead ? media.slice(1) : media;
 const leadIsScreen = lead?.kind === 'screen';
+const rest = lead && !leadIsScreen ? media.slice(1) : media;
 
 const roleTitle = role && resolved(role.title);
 /** The Role section already names it (civil projects): show only org and dates. */
@@ -125,14 +129,7 @@ const roleStart = role?.periods.map((p) => resolved(p.start)).find((value) => va
     )
   }
 
-  {
-    lead && leadIsScreen && (
-      <div class="relative pb-12 md:-mt-12 lg:pb-16">
-        <MediaFigure item={lead} sizes="(min-width: 1280px) 74rem, 100vw" priority lead raised />
-      </div>
-    )
-  }
-  {lead && !leadIsScreen && <div class="pb-8 lg:pb-12" />}
+  {lead && <div class="pb-8 lg:pb-12" />}
 
   {
     prose.map((field) => (

@@ -319,8 +319,8 @@
  *                            the face; stacks on top below md
  *   data-variant="card"      image on top, fading into the card body, which
  *                            overlaps the faded part (any text length fits)
- *   data-kind="screen"       UI screenshot: blurred and dimmed behind; the
- *                            sharp image is shown elsewhere, never under text
+ *   data-kind="screen"       UI screenshot: shown like a photo; its caption
+ *                            and full-size link are under Images
  *   data-focus               which part of the image survives the crop
  */
 @layer components {
@@ -442,14 +442,24 @@
   }
 
   /*
-   * Screenshots behind a head: blurred, scaled past the blur's soft edge,
-   * dimmed. Cards keep them sharp: card text sits below the image, on the
-   * solid end of the fade, never over the readable part.
+   * Hero: the image stays sharp where it is shown and blurs as it fades
+   * toward the text (Chad, 2026-12-28): a blur layer on the scrim, masked to
+   * the fading side. Screenshots are treated like photos.
    */
-  .backdrop[data-variant='hero'][data-kind='screen'] > .backdrop-media img {
-    filter: blur(24px) saturate(0.8);
-    transform: scale(1.15);
-    opacity: 0.55;
+  .backdrop[data-variant='hero'] > .backdrop-scrim {
+    position: relative;
+  }
+  .backdrop[data-variant='hero'] > .backdrop-scrim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(14px);
+    mask-image: linear-gradient(to top, black 0%, black 15%, transparent 55%);
+  }
+  @media (width >= 48rem) {
+    .backdrop[data-variant='hero'] > .backdrop-scrim::before {
+      mask-image: linear-gradient(to right, black 0%, black 20%, transparent 55%);
+    }
   }
 
   /* Card hover: a slow 3% zoom, pointer devices with motion welcome only. */

@@ -254,8 +254,10 @@ describe('/projects/<id>/ case studies', { skip }, () => {
         const { main } = await loadPage(`projects/${project.id}`);
         const cleared = project.media.filter((m) => m.clearance?.status === 'cleared');
         const lead = cleared[0]?.kind === 'diagram' ? undefined : cleared[0];
+        // A photo lead is the head's described image; a screenshot lead is
+        // decorative there and listed under Images, with its caption.
         const leads = [...main.matchAll(/data-media="([^"]+)" data-media-lead/g)].map((m) => m[1]);
-        assert.deepEqual(leads, lead ? [lead.src] : []);
+        assert.deepEqual(leads, lead && lead.kind !== 'screen' ? [lead.src] : []);
         const firstSection = main.indexOf('<section');
         const before = firstSection === -1 ? main : main.slice(0, firstSection);
         const eagerAll = (main.match(/<img\b[^>]*>/g) ?? []).filter((img) => /loading="eager"/.test(img));
@@ -264,8 +266,11 @@ describe('/projects/<id>/ case studies', { skip }, () => {
         assert.equal(eagerAll.length > 0, lead !== undefined);
         if (lead) {
           assert.match(main, /class="backdrop[^"]*" data-variant="hero"/);
-          // A photo carries the h1 over it; a screenshot is blurred there and shown sharp below.
-          if (lead.kind === 'screen') assert.match(main, /data-kind="screen"[\s\S]*<h1[\s\S]*data-media-lead/);
+          if (lead.kind === 'screen') {
+            assert.match(main, /data-kind="screen"[\s\S]*<h1/);
+            const images = main.slice(main.indexOf('id="images"'));
+            assert.ok(main.includes('id="images"') && images.includes(`data-media="${lead.src}"`), 'screenshot lead missing from Images');
+          }
         }
       });
 
