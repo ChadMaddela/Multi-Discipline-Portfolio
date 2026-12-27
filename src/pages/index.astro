@@ -5,11 +5,13 @@
  * domain index, Professional snapshot, Explore my work and Let's collaborate.
  * Built sparse: copy that is still todo() renders nothing and reserves no
  * space. It scrolls now; the one-viewport rule was retired with the
- * redesign (Chad approved, 2026-12-25).
+ * redesign (Chad approved, 2026-12-25). From xl up, the skill network sits
+ * to the right of the name (Chad, 2026-12-28).
  */
 import DomainIndex from '@/components/hub/DomainIndex.astro';
 import HubIntro from '@/components/hub/HubIntro.astro';
 import IntentRow from '@/components/hub/IntentRow.astro';
+import SkillNetwork from '@/components/hub/SkillNetwork.astro';
 import Collaborate from '@/components/sections/Collaborate.astro';
 import Engagements from '@/components/sections/Engagements.astro';
 import ExploreWork from '@/components/sections/ExploreWork.astro';
@@ -48,17 +50,20 @@ const structuredData = {
 
 <BaseLayout title={name} description={profile.searchDescription ?? resolved(profile.positioning)} structuredData={structuredData}>
   <div class="mx-auto flex w-full max-w-page flex-col gap-16 px-gutter pt-12 pb-section lg:gap-24 lg:pt-16">
-    <div class="flex flex-col gap-8">
-      <HubIntro />
-      <IntentRow />
-      <div class="flex flex-wrap gap-3" data-hub-actions>
-        <a href={href('/projects')} class="type-label rounded-plate bg-fg px-4 py-3 text-bg no-underline hover:underline">
-          Explore my work
-        </a>
-        <a href={href('/contact')} class="type-label rounded-plate border border-fg px-4 py-3 text-fg no-underline hover:underline">
-          Let’s collaborate
-        </a>
+    <div class="grid items-center gap-8 xl:grid-cols-2 xl:gap-12">
+      <div class="flex min-w-0 flex-col gap-8">
+        <HubIntro />
+        <IntentRow />
+        <div class="flex flex-wrap gap-3" data-hub-actions>
+          <a href={href('/projects')} class="type-label rounded-plate bg-fg px-4 py-3 text-bg no-underline hover:underline">
+            Explore my work
+          </a>
+          <a href={href('/contact')} class="type-label rounded-plate border border-fg px-4 py-3 text-fg no-underline hover:underline">
+            Let’s collaborate
+          </a>
+        </div>
       </div>
+      <SkillNetwork />
     </div>
     <Engagements />
     <DomainIndex />

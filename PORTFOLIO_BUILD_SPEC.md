@@ -709,3 +709,12 @@ Ayala Land, Ortigas Land and FEU Institute of Technology from their own
 websites; SMDC cut from the Vine Residences badge Chad supplied. They are shown
 in their own colours on white plates, not recoloured. IEEE, PRC, DPWH and CHED
 marks are not used (endorsement or government seals); they stay named in text.
+
+**D19 — Skill network on the hub (2026-12-28).** Chad chose LinkedIn banner
+option 14 ("Network") and wanted it moving; LinkedIn shows banners still, so
+it went on the hub instead, to the right of the name. Security, Development,
+Teaching and Research are the linked nodes; Engineering is a small faint node
+at the edge (Chad wants it subtle but present). Skills link to their fields;
+every label comes from existing content (tests/skill-network.test.ts). Static
+SVG first, animated by a bundled script (no style attributes); decorative,
+shown from xl up, still under reduced motion, with a pause button (WCAG 2.2.2).
