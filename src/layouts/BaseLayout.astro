@@ -74,6 +74,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <FaviconLinks />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
+    {/* Google Search Console ownership check (Chad, 2026-12-28). Not secret. */}
+    <meta name="google-site-verification" content="C2OuQse58mbE0FOTXJ6LLm365sxitIKE3KUUZ5SVAKA" />
   </head>
   {/* id="top": target of the footer's back-to-top link. */}
   <body id="top" class="flex flex-col bg-bg text-fg">

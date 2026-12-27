@@ -51,6 +51,11 @@ describe('search engines', { skip }, () => {
     assert.ok(!decode(main).includes(expected), 'the search description must not be shown on the page');
   });
 
+  it('carries the Google Search Console verification tag on the hub', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    assert.match(html, /<meta name="google-site-verification" content="C2OuQse58mbE0FOTXJ6LLm365sxitIKE3KUUZ5SVAKA"/);
+  });
+
   it('gives About, Contact and Projects their descriptions, in the head only', () => {
     const descriptions = profile[0]?.pageDescriptions;
     assert.ok(descriptions);
