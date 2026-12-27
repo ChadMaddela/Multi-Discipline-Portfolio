@@ -29,8 +29,9 @@ const path = image ? `/src/assets/media/${image.src}` : '/src/assets/og/default.
 const load = files[path];
 if (load === undefined) throw new Error(`OpenGraph: no image ${path}`);
 const source = (await load()).default;
-// Astro never upscales, and would clamp only the width: size both from the source.
-const width = Math.min(WIDTH, source.width);
+// Astro never upscales, and would clamp only the width: size both from the
+// source, limited by its height too (a short, wide screenshot).
+const width = Math.min(WIDTH, source.width, Math.floor((source.height * WIDTH) / HEIGHT));
 const height = Math.round((width * HEIGHT) / WIDTH);
 const preview = await getImage({ src: source, width, height, fit: 'cover', format: 'jpg', quality: 85 });
 const imageUrl = new URL(preview.src, Astro.site);

@@ -8,8 +8,9 @@
  *   portrait  /about: the portrait on the right, never dimmed over the face
  *   card      image on top, fading into the card body below
  *
- * `kind: 'screen'` (a UI screenshot) blurs and dims the image: a screenshot
- * never sits sharp under text. Its sharp copy is shown by the page itself.
+ * In the hero the image is sharp where it shows and blurs as it fades toward
+ * the text (2026-12-28); a UI screenshot (`kind: 'screen'`) is treated like
+ * a photo, and the page shows its caption and full-size link under Images.
  * A diagram never goes behind text; callers don't pass one.
  *
  * The image is decorative here when the slot already says what it shows
@@ -41,18 +42,13 @@ const { variant, image, logo, decorative = false, priority = false, class: class
 const kind = image.kind === 'screen' ? 'screen' : 'photo';
 if (image.kind === 'diagram') throw new Error(`Backdrop: a diagram never goes behind text (${image.src})`);
 
-/*
- * How wide the image is laid out. A blurred screenshot needs no detail: the
- * smallest variant is enough, and it is the cheapest to blur.
- */
+/** How wide the image is laid out. */
 const sizes =
-  kind === 'screen' && variant === 'hero'
-    ? '360px'
-    : variant === 'card'
-      ? '(min-width: 1024px) 40rem, 100vw'
-      : variant === 'portrait'
-        ? '(min-width: 768px) 45vw, 100vw'
-        : '(min-width: 768px) 65vw, 100vw';
+  variant === 'card'
+    ? '(min-width: 1024px) 40rem, 100vw'
+    : variant === 'portrait'
+      ? '(min-width: 768px) 45vw, 100vw'
+      : '(min-width: 768px) 65vw, 100vw';
 
 const logoFiles = import.meta.glob<{ default: ImageMetadata }>('/src/assets/media/logos/*.png');
 const loadLogo = logo && logoFiles[`/src/assets/media/${logo.src}`];

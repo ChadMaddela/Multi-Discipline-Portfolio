@@ -170,7 +170,18 @@ export const projects = [
       'JWT',
       'Passport (Google OAuth)',
     ],
-    media: [],
+    // From the previous portfolio's project image ("Course Booking.png"),
+    // cropped to the top: the course cards below held test data. Chad asked
+    // for this crop on 2026-12-28.
+    media: [
+      {
+        src: 'course-booking/home.webp',
+        kind: 'screen',
+        alt: 'Course Booking System home page: a “Zuitt Booking” navigation bar with Home, Courses, Register and Login, the heading “Zuitt Coding Bootcamp”, the line “Opportunities for everyone, everywhere” and an “Enroll now!” button.',
+        caption: 'Home page, with links to the course list, registration and login.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-28' },
+      },
+    ],
     // Held back: Course-Booking-Backend has login credentials committed in
     // "s49 readme.txt". Clear these once that file is removed from the repo.
     links: [
