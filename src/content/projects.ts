@@ -282,10 +282,11 @@ function builtProjects(): ProjectInput[] {
       '45-storey residential tower on EDSA in South Triangle, Quezon City.'),
     built('trees-residences', 'Trees Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
       '8.3-hectare master-planned residential community near SM City Fairview, Quezon City.'),
-    // Chad worked on Shore 2 (2026-12-13).
-    built('shore-2-residences', 'Shore 2 Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
-      // SMDC property page for Shore 2.
-      'Resort-style residences on a 9-hectare property in the Mall of Asia Complex, Pasay City.'),
+    // Shore Residences, not Shore 2 (Chad corrected this 2026-12-25). Only the
+    // location is stated: SMDC's own page for it is gone, and the area and
+    // tower count in other sources disagree or describe Shore 2.
+    built('shore-residences', 'Shore Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
+      'Residential towers in the Mall of Asia Complex, Pasay City.'),
     built('grass-residences', 'Grass Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
       'Residential towers beside SM City North EDSA, linked to the mall by a covered bridgeway, Quezon City.'),
   ];

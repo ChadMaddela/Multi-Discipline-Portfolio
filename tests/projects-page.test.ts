@@ -15,6 +15,9 @@ import { domains } from '../src/content/domains.ts';
 import { projects } from '../src/content/projects.ts';
 import { PROJECT_FILTERS, selectProjectIndex, type ProjectFilter } from '../src/lib/select.ts';
 import type { ProjectInput } from '../src/schemas/projects.ts';
+
+/** Old project addresses kept as refresh stubs (src/pages/projects/<old>/). */
+const MOVED = ['shore-2-residences'] as const;
 import { assertSharedGuards, decode, dist, h1s, loadPage, skip } from './dist-helpers.ts';
 
 /** Content entries with the schema's default clearance applied. */
@@ -191,11 +194,18 @@ describe('/projects site-wide rules', { skip }, () => {
 });
 
 describe('/projects/<id>/ case studies', { skip }, () => {
+  it('keeps each renamed project\'s old address as a noindex refresh to the new one', async () => {
+    const html = await readFile(new URL('projects/shore-2-residences/index.html', dist), 'utf8');
+    assert.match(html, /<meta http-equiv="refresh" content="0;url=\/projects\/shore-residences\/"/);
+    assert.match(html, /<meta name="robots" content="noindex, follow"/);
+  });
+
   it('exists for every publishable project and no other', async () => {
     const built = (await readdir(new URL('projects/', dist), { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
-      .filter((name) => !(PROJECT_FILTERS as readonly string[]).includes(name));
+      .filter((name) => !(PROJECT_FILTERS as readonly string[]).includes(name))
+      .filter((name) => !(MOVED as readonly string[]).includes(name));
     assert.deepEqual(built.sort(), publishable.map((p) => p.id).sort());
   });
 
