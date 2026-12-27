@@ -694,6 +694,10 @@ approved the direction and its copy.
 - Shore 2 Residences is Shore Residences (Chad's correction): renamed on the
   site and the CVs; only its location is stated, because the area and tower
   figures came from Shore 2. The old address refreshes to the new page.
+- Chad approved the draft wording on 2026-12-27: photo alt texts, Research
+  profile labels, "Open full size", "All projects", "All publications", and
+  the Contact and LinkedIn buttons. The same day the portfolio project got two
+  screenshots of the site itself, because it had no image.
 
 **D18 — Project photos and logos (2026-12-25).** Chad has verbal confirmation
 to use the developers' marketing images and logos, and his own photos, with

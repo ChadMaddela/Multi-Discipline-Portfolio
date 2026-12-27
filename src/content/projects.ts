@@ -203,7 +203,24 @@ export const projects = [
       'A static Astro site with typed, schema-validated content, self-hosted fonts, no third-party requests, and a strict Content Security Policy.',
     outcome: todo('Portfolio outcome: securityheaders.com grade and Lighthouse scores once live'),
     stack: ['Astro', 'TypeScript', 'Tailwind CSS', 'Zod'],
-    media: [],
+    // Screenshots of the site itself, taken from the local build on
+    // 2026-12-27. Chad asked for a picture on this project the same day.
+    media: [
+      {
+        src: 'portfolio/projects.webp',
+        kind: 'screen',
+        alt: 'The portfolio’s Projects page in dark mode: domain filters with project counts, and project cards with screenshots of RCMED and the Flashcard System behind their titles.',
+        caption: 'Projects page, dark mode: filter by domain; each card shows its project’s image behind the title.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-27' },
+      },
+      {
+        src: 'portfolio/case-study.webp',
+        kind: 'screen',
+        alt: 'The portfolio’s Arillo case study in light mode: the title, developer and summary on the left, and an aerial photo of the estate with the Arillo logo on the right, fading into the page.',
+        caption: 'Case study, light mode: the project photo sits behind the heading and fades into the page.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-27' },
+      },
+    ],
     // Made public by Chad on 2026-12-13 (visibility checked).
     links: [
       {
