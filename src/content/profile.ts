@@ -14,6 +14,15 @@ export const profile = [
     // Chad, 2026-12-14.
     searchDescription:
       'Chad Maddela: licensed civil engineer, university instructor, research collaborator, cybersecurity analyst and web developer in the Philippines.',
+    // Search snippets and link previews for /about, /contact and /projects.
+    // Drafted 2026-12-28 from approved wording (bio, domain descriptions);
+    // Chad asked for them the same day.
+    pageDescriptions: {
+      about:
+        'About Chad Maddela: a licensed civil engineer who also teaches at TUP Manila, does research, and builds and secures software.',
+      contact: 'Contact Chad Maddela about civil engineering, teaching, research, cybersecurity or web development.',
+      projects: 'Projects by Chad Maddela: residential towers and estates, a road-monitoring dashboard and an adaptive learning tool.',
+    },
     // Chad's wording, 2026-12-13: one per domain, each read after "I'm a"
     // in the hub's typed line.
     intents: [

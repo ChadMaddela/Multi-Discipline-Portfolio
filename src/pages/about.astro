@@ -75,7 +75,7 @@ const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 const linkClass = 'inline-flex py-1 text-fg underline decoration-accent decoration-1 hover:text-accent-text';
 ---
 
-<BaseLayout title={`About · ${name}`}>
+<BaseLayout title={`About · ${name}`} description={profile.pageDescriptions?.about}>
   <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
     {
       profile.portrait ? (

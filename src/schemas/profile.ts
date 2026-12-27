@@ -36,6 +36,18 @@ export const Profile = z
      * page. Falls back to `positioning` when omitted.
      */
     searchDescription: z.string().trim().min(1).max(160).optional(),
+    /**
+     * Meta descriptions for pages with no content-derived one (search
+     * snippets and link previews only, never shown on the page).
+     */
+    pageDescriptions: z
+      .object({
+        about: z.string().trim().min(1).max(160),
+        contact: z.string().trim().min(1).max(160),
+        projects: z.string().trim().min(1).max(160),
+      })
+      .strict()
+      .optional(),
     /** Hub visitor-intent row: "I'm hiring an engineer" → /engineering/. */
     intents: maybe(
       z
