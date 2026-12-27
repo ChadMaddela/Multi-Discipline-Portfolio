@@ -14,6 +14,11 @@ import { domains } from '../src/content/domains.ts';
 import { experience } from '../src/content/experience.ts';
 import { profile } from '../src/content/profile.ts';
 import { projects } from '../src/content/projects.ts';
+import { INSTITUTION_LOGOS } from '../src/lib/institutions.ts';
+import type { ProjectInput } from '../src/schemas/projects.ts';
+
+/** The projects as the schema's input type (the content file's own types are narrower). */
+const projectInputs: readonly ProjectInput[] = projects;
 import { research } from '../src/content/research.ts';
 import { teaching } from '../src/content/teaching.ts';
 import { DOMAIN_SLUGS } from '../src/lib/domains.ts';
@@ -71,6 +76,8 @@ describe('content guards', () => {
     const owner = profile[0];
     const sources = [
       ...projects.flatMap((p) => p.media.map((m) => ({ src: m.src, cleared: m.clearance?.status === 'cleared' }))),
+      ...projectInputs.flatMap((p) => (p.logo ? [{ src: p.logo.src, cleared: true }] : [])),
+      ...Object.values(INSTITUTION_LOGOS).map((src) => ({ src, cleared: true })),
       ...(owner?.portrait ? [{ src: owner.portrait.src, cleared: true }] : []),
     ];
     for (const { src, cleared } of sources) {
@@ -84,7 +91,12 @@ describe('content guards', () => {
 
   it('keeps the media folder to images the content names', async () => {
     const owner = profile[0];
-    const named = new Set([...projects.flatMap((p) => p.media.map((m) => m.src)), ...(owner?.portrait ? [owner.portrait.src] : [])]);
+    const named = new Set([
+      ...projects.flatMap((p) => p.media.map((m) => m.src)),
+      ...projectInputs.flatMap((p) => (p.logo ? [p.logo.src] : [])),
+      ...Object.values(INSTITUTION_LOGOS),
+      ...(owner?.portrait ? [owner.portrait.src] : []),
+    ]);
     const files = (await readdir(new URL('../src/assets/media/', import.meta.url), { recursive: true }))
       .map((f) => f.replaceAll('\\', '/'))
       .filter((f) => /\.(jpg|png|webp)$/.test(f));

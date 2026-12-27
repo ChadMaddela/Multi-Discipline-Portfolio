@@ -2,7 +2,8 @@
 /**
  * Link-preview tags (Open Graph, X card). LinkedIn, Slack and X build their
  * preview from these, not from the page. The image is cropped to 1200x627
- * (LinkedIn's size, which also fits X's large card) and re-encoded as JPEG,
+ * (LinkedIn's size, which also fits X's large card; a smaller source keeps
+ * the ratio at its own width) and re-encoded as JPEG,
  * which every crawler accepts and which carries no metadata.
  *
  * `image` is a src/assets/media path, as in content ("rcmed/map.webp"). Omit
@@ -27,7 +28,11 @@ const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/{media,o
 const path = image ? `/src/assets/media/${image.src}` : '/src/assets/og/default.png';
 const load = files[path];
 if (load === undefined) throw new Error(`OpenGraph: no image ${path}`);
-const preview = await getImage({ src: (await load()).default, width: WIDTH, height: HEIGHT, fit: 'cover', format: 'jpg', quality: 85 });
+const source = (await load()).default;
+// Astro never upscales, and would clamp only the width: size both from the source.
+const width = Math.min(WIDTH, source.width);
+const height = Math.round((width * HEIGHT) / WIDTH);
+const preview = await getImage({ src: source, width, height, fit: 'cover', format: 'jpg', quality: 85 });
 const imageUrl = new URL(preview.src, Astro.site);
 const alt =
   image?.alt ?? 'Chad Maddela: civil engineer, university instructor, research collaborator, cybersecurity analyst and web developer.';
@@ -40,7 +45,7 @@ const alt =
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imageUrl} />
 <meta property="og:image:type" content="image/jpeg" />
-<meta property="og:image:width" content={String(WIDTH)} />
-<meta property="og:image:height" content={String(HEIGHT)} />
+<meta property="og:image:width" content={String(width)} />
+<meta property="og:image:height" content={String(height)} />
 <meta property="og:image:alt" content={alt} />
 <meta name="twitter:card" content="summary_large_image" />

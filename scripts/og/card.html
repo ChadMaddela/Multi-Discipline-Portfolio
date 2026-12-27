@@ -8,20 +8,20 @@
 <meta charset="utf-8" />
 <style>
   @font-face { font-family: 'Newsreader'; font-weight: 400 700; src: url('../../src/assets/fonts/newsreader-latin-standard-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url('../../src/assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Public Sans'; font-weight: 100 900; src: url('../../src/assets/fonts/public-sans-latin-wght-normal.woff2') format('woff2'); }
   html, body { margin: 0; width: 1200px; height: 627px; overflow: hidden; }
   body {
     display: grid; grid-template-columns: 1fr 502px;
-    background: oklch(0.175 0.005 75); color: oklch(0.968 0.004 75);
+    background: oklch(0.175 0.022 258); color: oklch(0.955 0.006 250);
     font-family: 'Newsreader', serif;
   }
   .text { padding: 72px 64px; display: flex; flex-direction: column; justify-content: space-between; }
-  .kicker { font: 500 18px/1 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: oklch(0.72 0.008 75); }
+  .kicker { font: 500 18px/1 'Public Sans', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: oklch(0.74 0.015 250); }
   h1 { font-weight: 600; font-size: 92px; line-height: .95; letter-spacing: -.02em; margin: 28px 0 0; }
-  ul { list-style: none; margin: 0; padding: 0; font: 400 21px/1.75 'JetBrains Mono', monospace; color: oklch(0.87 0.006 75); }
-  li::before { content: ''; display: inline-block; width: 22px; height: 2px; margin: 0 14px 6px 0; background: oklch(0.6 0.009 75); }
-  .url { font: 500 18px/1 'JetBrains Mono', monospace; color: oklch(0.72 0.008 75); }
-  .photo { background: url('../../src/assets/media/portrait.jpg') center 22% / cover; border-left: 1px solid oklch(0.31 0.007 75); }
+  ul { list-style: none; margin: 0; padding: 0; font: 400 21px/1.75 'Public Sans', sans-serif; color: oklch(0.87 0.008 250); }
+  li::before { content: ''; display: inline-block; width: 22px; height: 2px; margin: 0 14px 6px 0; background: oklch(0.6 0.018 255); }
+  .url { font: 500 18px/1 'Public Sans', sans-serif; color: oklch(0.74 0.015 250); }
+  .photo { background: url('../../src/assets/media/portrait.jpg') center 22% / cover; border-left: 1px solid oklch(0.32 0.02 258); }
 </style>
 </head>
 <body>

@@ -229,30 +229,43 @@ describe('/projects/<id>/ case studies', { skip }, () => {
         assert.deepEqual(figures, cleared.map((m) => m.src));
         assert.doesNotMatch(main, /<video\b/);
         const images = main.match(/<img\b[^>]*>/g) ?? [];
-        assert.equal(images.length, cleared.length);
-        for (const [index, img] of images.entries()) {
+        for (const img of images) {
           assert.match(img, /\bsrc="\/_astro\//, 'self-hosted, processed by Astro');
           assert.match(img, /\bwidth="\d+"/);
           assert.match(img, /\bheight="\d+"/);
-          assert.equal(decode(/\balt="([^"]*)"/.exec(img)?.[1] ?? ''), cleared[index]?.alt);
         }
+        // Described images: one per cleared image, in order, with its alt.
+        const described = images.filter((img) => !/\balt(=""|(?=[\s>]))/.test(img));
+        assert.deepEqual(
+          described.map((img) => decode(/\balt="([^"]*)"/.exec(img)?.[1] ?? '')),
+          cleared.map((m) => m.alt),
+        );
+        // Decorative images: only a screenshot's blurred copy behind the head and the logo.
+        const decorative = images.length - described.length;
+        const blurredCopy = cleared[0]?.kind === 'screen' ? 1 : 0;
+        const logo = project.logo && cleared.length > 0 ? 1 : 0;
+        assert.equal(decorative, blurredCopy + logo);
         for (const srcset of main.matchAll(/srcset="([^"]+)"/g)) {
           for (const candidate of (srcset[1] ?? '').split(',')) assert.match(candidate.trim(), /^\/_astro\//);
         }
       });
 
-      it('leads with its first cleared image, before any section, the only one loaded eagerly (D13)', async () => {
+      it('puts its first cleared image behind the head, the only images loaded eagerly', async () => {
         const { main } = await loadPage(`projects/${project.id}`);
         const cleared = project.media.filter((m) => m.clearance?.status === 'cleared');
+        const lead = cleared[0]?.kind === 'diagram' ? undefined : cleared[0];
         const leads = [...main.matchAll(/data-media="([^"]+)" data-media-lead/g)].map((m) => m[1]);
-        assert.deepEqual(leads, cleared.slice(0, 1).map((m) => m.src));
-        const eager = (main.match(/<img\b[^>]*>/g) ?? []).filter((img) => /loading="eager"/.test(img));
-        assert.equal(eager.length, cleared.length > 0 ? 1 : 0);
-        if (cleared.length > 0) {
-          const leadAt = main.indexOf('data-media-lead');
-          const firstSection = main.indexOf('<section');
-          assert.ok(firstSection === -1 || leadAt < firstSection, 'lead image comes before the first section');
-          assert.ok(main.indexOf('</header>') < leadAt, 'lead image comes after the header');
+        assert.deepEqual(leads, lead ? [lead.src] : []);
+        const firstSection = main.indexOf('<section');
+        const before = firstSection === -1 ? main : main.slice(0, firstSection);
+        const eagerAll = (main.match(/<img\b[^>]*>/g) ?? []).filter((img) => /loading="eager"/.test(img));
+        const eagerHead = (before.match(/<img\b[^>]*>/g) ?? []).filter((img) => /loading="eager"/.test(img));
+        assert.equal(eagerAll.length, eagerHead.length, 'eager images only in the head');
+        assert.equal(eagerAll.length > 0, lead !== undefined);
+        if (lead) {
+          assert.match(main, /class="backdrop[^"]*" data-variant="hero"/);
+          // A photo carries the h1 over it; a screenshot is blurred there and shown sharp below.
+          if (lead.kind === 'screen') assert.match(main, /data-kind="screen"[\s\S]*<h1[\s\S]*data-media-lead/);
         }
       });
 

@@ -47,14 +47,22 @@ describe('link previews', { skip }, () => {
     }
   });
 
-  it('serves each preview image at 1200x627', async () => {
-    const images = new Set(pages.map(({ html }) => meta(html, 'og:image') ?? ''));
-    for (const url of images) {
+  it('serves each preview image as a JPEG at 1200:627, its size as declared', async () => {
+    const seen = new Set<string>();
+    for (const { html } of pages) {
+      const url = meta(html, 'og:image') ?? '';
+      if (seen.has(url)) continue;
+      seen.add(url);
       const path = join(root, decodeURIComponent(new URL(url).pathname));
       assert.ok(existsSync(path), `${url} is not in dist/`);
-      const { width, height, format } = await sharp(path).metadata();
-      assert.deepEqual({ width, height, format }, { width: 1200, height: 627, format: 'jpeg' }, url);
+      const { width = 0, height = 0, format } = await sharp(path).metadata();
+      assert.equal(format, 'jpeg', url);
+      assert.equal(String(width), meta(html, 'og:image:width'), `${url} width`);
+      assert.equal(String(height), meta(html, 'og:image:height'), `${url} height`);
+      assert.ok(Math.abs(width / height - 1200 / 627) < 0.02, `${url}: ${width}x${height} is not 1200:627`);
+      assert.ok(width >= 400, `${url}: ${width}px is too narrow for a preview`);
     }
+    assert.ok([...seen].some((url) => /default\./.test(url)), 'the default card is used somewhere');
   });
 
   it('previews a case study with its lead image, and the hub with the default card', () => {

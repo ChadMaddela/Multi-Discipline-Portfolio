@@ -1,0 +1,57 @@
+---
+/**
+ * Let's collaborate: a navy band (same in both modes) pairing each domain
+ * with who it serves (domains[].audience) and a link to that domain, then
+ * Contact and LinkedIn. No email or phone here: the contact form is the way
+ * in (D11).
+ */
+import { getDomains, getProfile } from '@/lib/collections';
+import { href } from '@/lib/url';
+
+interface Props {
+  headingId?: string;
+}
+
+const { headingId = 'collaborate-heading' } = Astro.props;
+const [domains, profile] = await Promise.all([getDomains(), getProfile()]);
+const linkedin = profile.socials.find((social) => social.platform === 'linkedin');
+---
+
+<section aria-labelledby={headingId} data-collaborate class="rounded-panel border border-rule bg-band text-on-band">
+  <div class="grid gap-8 p-6 sm:p-10 lg:grid-cols-5 lg:gap-12 lg:p-12">
+    <div class="flex flex-col gap-6 lg:col-span-2">
+      <h2 id={headingId} class="text-h2 font-medium">Let’s collaborate</h2>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={href('/contact')}
+          class="type-label rounded-plate bg-on-band px-4 py-3 text-band no-underline hover:underline"
+        >
+          Contact
+        </a>
+        {
+          linkedin && (
+            <a
+              href={linkedin.url}
+              rel="noopener"
+              class="type-label rounded-plate border border-on-band px-4 py-3 text-on-band no-underline hover:underline"
+            >
+              LinkedIn
+            </a>
+          )
+        }
+      </div>
+    </div>
+    <ul class="flex flex-col lg:col-span-3">
+      {
+        domains.map((domain) => (
+          <li class="border-t border-on-band-muted first:border-t-0 lg:first:border-t">
+            <a href={href(`/${domain.id}`)} class="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 no-underline">
+              <span class="text-lead group-hover:underline">{domain.label}</span>
+              <span class="font-ui text-meta text-on-band-muted">{domain.audience}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

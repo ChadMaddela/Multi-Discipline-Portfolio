@@ -66,7 +66,7 @@ export function selectCredentials<T extends CredentialLike>(entries: readonly T[
   return entries.filter((entry) => entry.group === group && !entry.unresolved);
 }
 
-interface ProjectLike {
+export interface ProjectLike {
   readonly domains: readonly DomainSlug[];
   readonly clearance: ClearanceLike;
   readonly featuredOrder?: number | undefined;

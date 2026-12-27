@@ -14,7 +14,14 @@
  * The title link is stretched over the card, so the card is one tab stop and
  * one click target whose accessible name is the title. The card holds no
  * other link. The accent bar on the top edge has one segment per domain tag.
+ *
+ * With a cleared photo or screenshot, the card opens with it ("Site and
+ * Sheet"): the image fades into the card body (Backdrop, card variant), with
+ * the development's logo on a plate. A diagram is never used; a project with
+ * no image keeps the plain card.
  */
+import Backdrop from '@/components/Backdrop.astro';
+import { isCleared } from '@/lib/publish';
 import DomainBar from '@/components/DomainBar.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import { href } from '@/lib/url';
@@ -24,31 +31,53 @@ import type { ProjectEntry } from '@/schemas/projects';
 interface Props {
   project: ProjectEntry;
   domains: readonly Pick<DomainEntry, 'id' | 'accent' | 'shortLabel'>[];
+  /** Spans two columns from lg (the first card on the hub). */
+  wide?: boolean;
 }
 
-const { project, domains } = Astro.props;
+const { project, domains, wide = false } = Astro.props;
 const headingId = `project-${project.id}`;
 const tags = project.domains.flatMap((slug) => domains.find((domain) => domain.id === slug) ?? []);
 const toolCount = project.organization === undefined ? (project.stack?.length ?? 0) : 0;
+const cover = project.media.find((item) => isCleared(item.clearance) && item.kind !== 'diagram');
 ---
 
 <li
   data-project={project.id}
-  class="group relative flex flex-col border border-rule outline-focus hover:border-rule-strong card-focus:outline-2 card-focus:outline-offset-3"
+  data-cover={cover ? '' : undefined}
+  class:list={[wide && 'lg:col-span-2', 'group relative flex flex-col overflow-hidden border border-rule bg-bg outline-focus hover:border-rule-strong card-focus:outline-2 card-focus:outline-offset-3']}
 >
-  <DomainBar domains={tags} class="absolute -top-px -left-px w-24" />
+  <DomainBar domains={tags} class="absolute -top-px -left-px z-10 w-24" />
   <article aria-labelledby={headingId} class="flex flex-1 flex-col">
-    <div class="flex flex-col gap-3 px-6 pt-6 pb-8">
-      <h2 id={headingId} class="text-lead italic">
-        <a
-          href={href(`/projects/${project.id}`)}
-          class="no-underline decoration-1 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none"
-        >
-          {project.shortTitle}
-        </a>
-      </h2>
-      {project.summary && <p class="text-small text-fg-muted">{project.summary}</p>}
-    </div>
+    {
+      cover ? (
+        <Backdrop variant="card" image={cover} logo={project.logo} decorative>
+          <div class="flex flex-col gap-3 px-6 pb-8">
+            <h2 id={headingId} class="text-lead italic">
+              <a
+                href={href(`/projects/${project.id}`)}
+                class="no-underline decoration-1 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none"
+              >
+                {project.shortTitle}
+              </a>
+            </h2>
+            {project.summary && <p class="text-small text-fg-muted">{project.summary}</p>}
+          </div>
+        </Backdrop>
+      ) : (
+        <div class="flex flex-col gap-3 px-6 pt-6 pb-8">
+          <h2 id={headingId} class="text-lead italic">
+            <a
+              href={href(`/projects/${project.id}`)}
+              class="no-underline decoration-1 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none"
+            >
+              {project.shortTitle}
+            </a>
+          </h2>
+          {project.summary && <p class="text-small text-fg-muted">{project.summary}</p>}
+        </div>
+      )
+    }
     <div class="mt-auto flex flex-col gap-2 border-t border-rule px-6 py-4">
       {
         project.organization && (

@@ -3,8 +3,12 @@
  * One project image as a figure: the image in a 1px rule (so a white
  * screenshot keeps an edge in dark mode), then its caption and, for a photo
  * that isn't the owner's, its credit and licence. Nothing is drawn over the
- * image (D13). Used for a case study's lead image and its Images section.
+ * image itself. Used for a case study's sharp lead screenshot (`raised` over
+ * the head's lower edge) and its Images section. Screenshots and diagrams
+ * link to the full-size file, since the figure scales them down.
  */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import MediaImage from '@/components/MediaImage.astro';
 import type { ProjectEntry } from '@/schemas/projects';
 
@@ -17,14 +21,20 @@ interface Props {
   priority?: boolean;
   /** Marks the case study's lead image. */
   lead?: boolean;
+  /** Raised panel over the image behind the head (shadow, page background). */
+  raised?: boolean;
 }
 
-const { item, sizes, priority = false, lead = false } = Astro.props;
+const { item, sizes, priority = false, lead = false, raised = false } = Astro.props;
 const narrow = item.layout === 'narrow';
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/media/**/*.{jpg,png,webp}');
+const load = files[`/src/assets/media/${item.src}`];
+/** Screens and diagrams: a plain link to the full-size image (no lightbox, no JS). */
+const fullSize = item.kind === 'screen' || item.kind === 'diagram' ? load && (await getImage({ src: (await load()).default, format: 'webp' })).src : undefined;
 ---
 
 <figure data-media={item.src} data-media-lead={lead ? '' : undefined} class="flex flex-col gap-3">
-  <div class:list={['border border-rule', narrow && 'max-w-measure-narrow']}>
+  <div class:list={['border border-rule', narrow && 'max-w-measure-narrow', raised && 'rounded-plate bg-bg shadow-raise overflow-hidden']}>
     <MediaImage
       src={item.src}
       alt={item.alt}
@@ -33,9 +43,14 @@ const narrow = item.layout === 'narrow';
     />
   </div>
   {
-    (item.caption || item.credit) && (
+    (item.caption || item.credit || fullSize) && (
       <figcaption class="flex max-w-measure flex-col gap-1 text-small text-fg-muted">
         {item.caption && <span>{item.caption}</span>}
+        {fullSize && (
+          <a href={fullSize} class="type-label w-fit underline hover:text-fg" data-full-size>
+            Open full size
+          </a>
+        )}
         {item.credit && (
           <span class="font-ui text-meta">
             Photo: {item.credit.author},{' '}

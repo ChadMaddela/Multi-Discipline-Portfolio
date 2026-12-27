@@ -44,7 +44,28 @@ export const ProjectMedia = z
     credit: MediaCredit.optional(),
     /** `narrow` keeps a tall image (a diagram) to the reading measure. */
     layout: z.enum(['wide', 'narrow']).optional(),
+    /**
+     * What kind of image it is, which decides how it sits behind text
+     * (Backdrop): a `photo` (default) is the backdrop itself; a `screen` (UI
+     * screenshot) is blurred behind and shown sharp in front; a `diagram`
+     * never goes behind text.
+     */
+    kind: z.enum(['photo', 'screen', 'diagram']).optional(),
+    /** Which part of the image to keep when it is cropped (object-position). */
+    focus: z.enum(['left', 'center', 'right', 'top', 'bottom']).optional(),
     clearance: Clearance,
+  })
+  .strict();
+
+/**
+ * A project's own logo (a development's mark), shown on a white plate in the
+ * corner of its photos. `round` for circular badges, `wide` for wordmarks.
+ * Decorative there (alt=""): the heading already names the project.
+ */
+export const ProjectLogo = z
+  .object({
+    src: MediaSrc,
+    shape: z.enum(['round', 'wide']),
   })
   .strict();
 
@@ -80,6 +101,7 @@ export const Project = z
     /** Software stack. Built-environment projects have none. */
     stack: z.array(z.string().trim().min(1)).min(1).optional(),
     media: z.array(ProjectMedia),
+    logo: ProjectLogo.optional(),
     links: z.union([Todo, z.array(ProjectLink)]),
     relatedExperience: z.string().trim().min(1).optional(),
   })

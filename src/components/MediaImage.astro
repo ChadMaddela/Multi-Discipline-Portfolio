@@ -18,10 +18,12 @@ interface Props {
   sizes: string;
   /** Above the fold: load at once, at high priority. */
   priority?: boolean;
+  /** Fill the parent box, cropped (Backdrop); otherwise keep the image's own ratio. */
+  fill?: boolean;
   class?: string;
 }
 
-const { src, alt, sizes, priority = false, class: className } = Astro.props;
+const { src, alt, sizes, priority = false, fill = false, class: className } = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/media/**/*.{jpg,png,webp}');
 const load = files[`/src/assets/media/${src}`];
 if (load === undefined) throw new Error(`MediaImage: no file src/assets/media/${src}`);
@@ -40,5 +42,5 @@ const widths = [...new Set([...[360, 720, 1080, 1440, 1920].filter((width) => wi
   loading={priority ? 'eager' : 'lazy'}
   decoding={priority ? 'sync' : 'async'}
   fetchpriority={priority ? 'high' : 'auto'}
-  class:list={['block h-auto w-full', className]}
+  class:list={['block w-full', fill ? 'h-full object-cover' : 'h-auto', className]}
 />
