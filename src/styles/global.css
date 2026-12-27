@@ -497,3 +497,85 @@
     --color-focus: var(--color-on-band);
   }
 }
+
+/*
+ * Hub skill network (SkillNetwork.astro, skill-network.ts). Field rings take
+ * their domain's accent from the [data-domain] scopes; everything else is
+ * neutral. Labels get a halo in the page colour, so links can pass behind
+ * them. Engineering and its skills ([data-quiet]) are deliberately faint.
+ */
+@layer components {
+  .skill-net {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-2);
+  }
+  .skill-net text {
+    font-family: var(--font-ui);
+    paint-order: stroke;
+    stroke: var(--color-bg);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+  .skill-net-links line {
+    stroke: var(--color-rule-strong);
+    stroke-width: 1.5;
+  }
+  .skill-net-links line[data-quiet] {
+    stroke: var(--color-rule);
+    stroke-dasharray: 4 6;
+    stroke-width: 1;
+  }
+  .skill-net-spokes line {
+    stroke: var(--color-rule-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    opacity: 0.7;
+  }
+  .skill-net-spokes line[data-quiet] {
+    stroke: var(--color-rule);
+  }
+  .skill-net-pulses [data-pulse] {
+    fill: var(--color-fg);
+  }
+  .skill-net-pulses [data-flow] {
+    fill: var(--color-accent);
+  }
+  .skill-net-skills circle {
+    fill: var(--color-fg-muted);
+  }
+  .skill-net-skills text {
+    fill: var(--color-fg-muted);
+    font-size: 14px;
+  }
+  .skill-net-skills [data-quiet] {
+    opacity: 0.75;
+  }
+  .skill-net-skills [data-quiet] text {
+    font-size: 12px;
+  }
+  .skill-net-fields .skill-net-dot {
+    fill: var(--color-bg);
+    stroke: var(--color-accent);
+    stroke-width: 4;
+  }
+  .skill-net-fields .skill-net-ring {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.2;
+  }
+  .skill-net-fields text {
+    fill: var(--color-fg);
+    font-size: 19px;
+    font-weight: var(--font-weight-semibold);
+  }
+  .skill-net-fields [data-quiet] .skill-net-dot {
+    fill: var(--color-fg-muted);
+    stroke: none;
+  }
+  .skill-net-fields [data-quiet] text {
+    fill: var(--color-fg-muted);
+    font-size: 15px;
+    font-weight: var(--font-weight-regular);
+  }
+}
