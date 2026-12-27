@@ -411,8 +411,16 @@
       margin-block-start: 0;
       align-self: center;
     }
+    /*
+     * One image height on every case study (Chad, 2026-12-28): the band's
+     * height, whatever the image's own shape; a tall photo is cropped, not
+     * stretched. A longer head can still make the band taller; the image
+     * then stays this height, centred beside it.
+     */
     .backdrop[data-variant='hero'] > :is(.backdrop-media, .backdrop-scrim) {
       margin-inline-start: 35%;
+      block-size: clamp(26rem, 58vh, 38rem);
+      align-self: center;
     }
     /*
      * The text column ends at 50% of the band, i.e. 23% into the image: the
