@@ -22,7 +22,7 @@ const title = `Projects · ${displayName(profile.name, { formal: false })}`;
 const aliasScript = projectAliasScript(DOMAIN_SLUGS, import.meta.env.BASE_URL);
 ---
 
-<BaseLayout title={title} preludeScript={aliasScript}>
+<BaseLayout title={title} description={profile.pageDescriptions?.projects} preludeScript={aliasScript}>
   <ProjectIndex
     filter="all"
     projects={selectProjectIndex(entries, 'all')}

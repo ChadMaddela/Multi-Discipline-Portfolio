@@ -51,6 +51,18 @@ describe('search engines', { skip }, () => {
     assert.ok(!decode(main).includes(expected), 'the search description must not be shown on the page');
   });
 
+  it('gives About, Contact and Projects their descriptions, in the head only', () => {
+    const descriptions = profile[0]?.pageDescriptions;
+    assert.ok(descriptions);
+    for (const [page, expected] of Object.entries(descriptions)) {
+      const html = readFileSync(join(root, page, 'index.html'), 'utf8');
+      const meta = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
+      assert.equal(decode(meta ?? ''), expected, `/${page}/ meta description`);
+      const og = /<meta property="og:description" content="([^"]*)"/.exec(html)?.[1];
+      assert.equal(decode(og ?? ''), expected, `/${page}/ og:description`);
+    }
+  });
+
   it('describes Chad on the hub as a schema.org Person, from the profile only', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
