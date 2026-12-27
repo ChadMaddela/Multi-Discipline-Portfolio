@@ -1,8 +1,11 @@
 ---
 /**
- * Wordmark, primary nav and the theme toggle (direction A). The hairline sits
- * inside the page container, so it spans the content width, not the viewport.
- * The domains are reached from the hub's index, not from here.
+ * Wordmark, primary nav and the theme toggle. Sticky ("Site and Sheet"): it
+ * stays at the top on scroll, on a lightly frosted background (solid where
+ * backdrop-filter is missing or reduced transparency is asked for; see
+ * `header-glass`). Contact is set as a button. html scroll-padding keeps
+ * focused and anchored elements clear of it. The domains are reached from
+ * the hub's index, not from here.
  *
  * Below `sm` the nav takes its own row under the wordmark, and the toggle
  * stays top right, beside the wordmark. From `sm` it is one row:
@@ -20,12 +23,14 @@ const home = href('/');
 const primary = [
   { label: 'Projects', path: href('/projects') },
   { label: 'About', path: href('/about') },
-  { label: 'Contact', path: href('/contact') },
 ];
+const contact = href('/contact');
+const ariaCurrent = (path: string) =>
+  currentPath === path ? 'page' : currentPath.startsWith(path) ? 'true' : undefined;
 ---
 
-<header class="mx-auto w-full max-w-page px-gutter">
-  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-rule py-4">
+<header class="header-glass sticky top-0 z-20 w-full border-b border-rule">
+  <div class="mx-auto flex min-h-header w-full max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-2 px-gutter py-3">
     <a
       href={home}
       aria-current={currentPath === home ? 'page' : undefined}
@@ -34,15 +39,13 @@ const primary = [
       {displayName(profile.name, { formal: false })}
     </a>
     <nav aria-label="Primary" class="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
-      <ul class="type-label flex flex-wrap gap-x-6 gap-y-2">
+      <ul class="type-label flex flex-wrap items-center gap-x-6 gap-y-2">
         {
           primary.map((item) => (
             <li>
               <a
                 href={item.path}
-                aria-current={
-                  currentPath === item.path ? 'page' : currentPath.startsWith(item.path) ? 'true' : undefined
-                }
+                aria-current={ariaCurrent(item.path)}
                 class="text-fg-muted no-underline hover:text-fg current-page:text-fg"
               >
                 {item.label}
@@ -50,6 +53,15 @@ const primary = [
             </li>
           ))
         }
+        <li>
+          <a
+            href={contact}
+            aria-current={ariaCurrent(contact)}
+            class="rounded-plate border border-fg px-3 py-2 text-fg no-underline hover:bg-fg hover:text-bg current-page:bg-fg current-page:text-bg"
+          >
+            Contact
+          </a>
+        </li>
       </ul>
     </nav>
     <ThemeToggle />

@@ -1,0 +1,50 @@
+---
+/**
+ * Professional snapshot, set as an engineering drawing's title block: one
+ * ruled cell per domain, each with its accent rule, figure and label. The
+ * figures are counted from content (src/lib/snapshot.ts).
+ */
+import { getCredentialGroup, getDomainCourses, getDomains, getListedResearch, getProjectsInContentOrder } from '@/lib/collections';
+import { computeSnapshot } from '@/lib/snapshot';
+import { resolved } from '@/lib/todo';
+
+interface Props {
+  headingId?: string;
+}
+
+const { headingId = 'snapshot-heading' } = Astro.props;
+const [projects, courses, research, security, domains] = await Promise.all([
+  getProjectsInContentOrder(),
+  getDomainCourses('teaching'),
+  getListedResearch(),
+  getCredentialGroup('security'),
+  getDomains(),
+]);
+const cells = computeSnapshot({
+  projects,
+  teachingCourses: courses.length,
+  publications: research.flatMap((entry) => resolved(entry.publications) ?? []),
+  securityCredentials: security.length,
+});
+const shortLabel = new Map(domains.map((domain) => [domain.id, domain.shortLabel]));
+---
+
+{
+  cells.length > 0 && (
+    <section aria-labelledby={headingId} data-snapshot class="flex flex-col gap-6">
+      <h2 id={headingId} class="type-label text-fg-muted">Professional snapshot</h2>
+      <dl class="grid grid-cols-2 border-t border-l border-rule sm:grid-cols-3 lg:grid-cols-5">
+        {cells.map((cell) => (
+          <div data-domain={cell.domain} data-snapshot-cell={cell.domain} class="relative flex flex-col gap-2 border-r border-b border-rule p-4 lg:p-6">
+            <span aria-hidden="true" class="absolute -top-px left-0 h-1 w-12 bg-accent" />
+            <dt class="type-label text-accent-text">{shortLabel.get(cell.domain)}</dt>
+            <dd class="flex flex-col gap-1">
+              <span class="text-h2 font-medium tabular-nums">{cell.value}</span>
+              <span class="text-small text-fg-muted">{cell.label}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}

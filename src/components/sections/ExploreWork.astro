@@ -1,0 +1,28 @@
+---
+/**
+ * Explore my work (hub): the featured projects (D5, featuredOrder) as project
+ * cards in an uneven grid, the first card spanning two columns from lg, then
+ * a link to every project. Replaces the featured carousel ("Site and Sheet").
+ */
+import ProjectCard from '@/components/projects/ProjectCard.astro';
+import { getDomains, getFeaturedProjects } from '@/lib/collections';
+import { href } from '@/lib/url';
+
+const [projects, domains] = await Promise.all([getFeaturedProjects(), getDomains()]);
+---
+
+{
+  projects.length > 0 && (
+    <section aria-labelledby="explore-heading" data-explore class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="explore-heading" class="type-label text-fg-muted">Explore my work</h2>
+        <a href={href('/projects')} class="type-label underline hover:text-fg-muted">All projects</a>
+      </div>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project, index) => (
+          <ProjectCard project={project} domains={domains} wide={index === 0} />
+        ))}
+      </ul>
+    </section>
+  )
+}

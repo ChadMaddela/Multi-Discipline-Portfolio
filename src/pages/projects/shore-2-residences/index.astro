@@ -1,0 +1,23 @@
+---
+/**
+ * Old address of Shore Residences (it was listed as Shore 2 until Chad
+ * corrected it, 2026-12-25). GitHub Pages has no server redirects, so this
+ * page refreshes to the new one; noindex.
+ */
+import { href } from '@/lib/url';
+
+const target = href('/projects/shore-residences/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shore Residences</title>
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta name="robots" content="noindex, follow" />
+  </head>
+  <body>
+    <p>This page moved to <a href={target}>Shore Residences</a>.</p>
+  </body>
+</html>

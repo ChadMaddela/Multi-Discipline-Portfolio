@@ -83,6 +83,8 @@ for (const mode of MODES) {
   pair('--color-rule-strong', '--color-bg', 3);
   pair('--color-focus', '--color-bg', 3);
   pair('--color-focus', '--color-surface', 3);
+  pair('--color-on-band', '--color-band', 4.5);
+  pair('--color-on-band-muted', '--color-band', 4.5);
   for (const domain of DOMAINS) {
     const scope = domainScopes.get(domain);
     pair('--color-accent-text', '--color-bg', 4.5, scope, `${domain}: accent-text on bg`);

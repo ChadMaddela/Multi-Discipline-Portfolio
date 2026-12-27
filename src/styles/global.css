@@ -4,7 +4,8 @@
 
 /*
  * Self-hosted variable fonts (SIL OFL 1.1, licences alongside the files).
- * Copied from @fontsource-variable/newsreader and /jetbrains-mono 5.3.1.
+ * Copied from @fontsource-variable/newsreader and /jetbrains-mono 5.3.1, and
+ * /public-sans 6.0.1 (UI face since the "Site and Sheet" direction).
  * Newsreader "standard" carries both wght and opsz axes, so one family can
  * serve display and body with proper optical sizing.
  */
@@ -64,6 +65,28 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
     U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
     U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/public-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+2BB-2BC, U+2C6, U+2DA, U+2DC,
+    U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/public-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1D4,
+    U+1EA-1EB, U+1FA-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+1E0C-1E0D, U+1E24-1E25, U+1E44-1E45,
+    U+1E5A-1E5B, U+1E62-1E63, U+1E6C-1E6D, U+1E80-1E85, U+1E92-1E93, U+1EF2-1EF9, U+20A1, U+20A3-20A4,
+    U+20A6, U+20A9, U+20AB, U+20B9-20BA, U+2113;
 }
 
 /* Named variant instead of the arbitrary aria-[current=page]: form. */
@@ -200,7 +223,23 @@
 
 @custom-variant intent-active (&:is([data-active] *, [data-active]));
 
-/* UI labels: mono, caps, tracked. */
+/*
+ * Sticky header background: frosted where supported and welcome, solid
+ * otherwise (no backdrop-filter, or prefers-reduced-transparency).
+ */
+@utility header-glass {
+  background-color: var(--color-bg);
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: color-mix(in oklch, var(--color-bg) 85%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-bg);
+    backdrop-filter: none;
+  }
+}
+
+/* UI labels: sans, caps, tracked. */
 @utility type-label {
   font-family: var(--font-ui);
   font-size: var(--text-label);
@@ -211,6 +250,8 @@
 
 @layer base {
   html {
+    /* The sticky header never covers a focused or anchored element. */
+    scroll-padding-top: calc(var(--spacing-header) + var(--spacing-4));
     background-color: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-text);
@@ -259,5 +300,200 @@
   ::selection {
     background-color: var(--color-fg);
     color: var(--color-bg);
+  }
+}
+
+/*
+ * ---- Backdrop: image behind text ("Site and Sheet", 2026-12-25) ---------
+ * Backdrop.astro. Every child shares one grid cell, so the block's height
+ * follows its text and the image fills whatever that is.
+ *
+ * The scrim is always the page background (--color-bg), so text over it has
+ * page contrast in both modes. Rule: text sits only where the scrim is at
+ * least 90% opaque; the gradients below keep the text column inside that.
+ *
+ *   data-variant="hero"      wide band: image on the right ~65%, fading left
+ *                            into the page under the text column (from md;
+ *                            below md the image stacks on top and fades down)
+ *   data-variant="portrait"  /about: image on the right 45%, never dimmed over
+ *                            the face; stacks on top below md
+ *   data-variant="card"      image on top, fading into the card body, which
+ *                            overlaps the faded part (any text length fits)
+ *   data-kind="screen"       UI screenshot: blurred and dimmed behind; the
+ *                            sharp image is shown elsewhere, never under text
+ *   data-focus               which part of the image survives the crop
+ */
+@layer components {
+  .backdrop {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+  }
+  .backdrop > * {
+    grid-area: 1 / 1;
+  }
+  .backdrop-media {
+    position: relative;
+    z-index: -2;
+    overflow: hidden;
+  }
+  .backdrop-media picture,
+  .backdrop-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .backdrop-media[data-focus='left'] img { object-position: left center; }
+  .backdrop-media[data-focus='right'] img { object-position: right center; }
+  .backdrop-media[data-focus='top'] img { object-position: center 15%; }
+  .backdrop-media[data-focus='bottom'] img { object-position: center bottom; }
+
+  .backdrop-scrim {
+    z-index: -1;
+    pointer-events: none;
+  }
+  .backdrop-body {
+    position: relative;
+  }
+
+  /* Stacked (all card widths; hero and portrait below md): image on top. */
+  .backdrop[data-variant] {
+    grid-template-rows: auto auto;
+  }
+  .backdrop[data-variant] > .backdrop-media,
+  .backdrop[data-variant] > .backdrop-scrim {
+    grid-area: 1 / 1;
+    aspect-ratio: 4 / 3;
+  }
+  .backdrop[data-variant='card'] > .backdrop-media,
+  .backdrop[data-variant='card'] > .backdrop-scrim {
+    aspect-ratio: 16 / 10;
+  }
+  .backdrop[data-variant] > .backdrop-scrim {
+    background: linear-gradient(to top, var(--color-bg) 0%, var(--color-bg) 22%, transparent 70%);
+  }
+  .backdrop[data-variant='card'] > .backdrop-scrim {
+    background: linear-gradient(
+      to top,
+      var(--scrim-colour, var(--color-bg)) 0%,
+      var(--scrim-colour, var(--color-bg)) 22%,
+      transparent 72%
+    );
+  }
+  .backdrop[data-variant] > .backdrop-body {
+    grid-area: 2 / 1;
+    /* Pull up into the solid part of the fade (22% of a 4:3 image >= 3rem at 360px). */
+    margin-block-start: calc(var(--spacing-12) * -1);
+  }
+  .backdrop[data-variant='card'] > .backdrop-body {
+    margin-block-start: calc(var(--spacing-8) * -1);
+  }
+  .backdrop > .backdrop-lockup {
+    grid-area: 1 / 1;
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    margin: var(--spacing-4);
+  }
+
+  /* From md: hero and portrait become one band, image on the right. */
+  @media (width >= 48rem) {
+    .backdrop:is([data-variant='hero'], [data-variant='portrait']) {
+      grid-template-rows: auto;
+      min-block-size: clamp(26rem, 58vh, 38rem);
+    }
+    .backdrop:is([data-variant='hero'], [data-variant='portrait']) > :is(.backdrop-media, .backdrop-scrim, .backdrop-body) {
+      grid-area: 1 / 1;
+      aspect-ratio: auto;
+    }
+    .backdrop:is([data-variant='hero'], [data-variant='portrait']) > .backdrop-body {
+      margin-block-start: 0;
+      align-self: center;
+    }
+    .backdrop[data-variant='hero'] > :is(.backdrop-media, .backdrop-scrim) {
+      margin-inline-start: 35%;
+    }
+    /*
+     * The text column ends at 50% of the band, i.e. 23% into the image: the
+     * scrim is solid to 15% and still 90% at 25% of the image's width.
+     */
+    .backdrop[data-variant='hero'] > .backdrop-scrim {
+      background:
+        linear-gradient(
+          to right,
+          var(--color-bg) 0%,
+          var(--color-bg) 15%,
+          color-mix(in oklch, var(--color-bg) 90%, transparent) 25%,
+          color-mix(in oklch, var(--color-bg) 40%, transparent) 50%,
+          transparent 75%
+        ),
+        linear-gradient(to top, var(--color-bg) 0%, transparent 30%);
+    }
+    .backdrop[data-variant='portrait'] > :is(.backdrop-media, .backdrop-scrim) {
+      margin-inline-start: 55%;
+    }
+    /* Only the image's left edge fades; the face is never dimmed. */
+    .backdrop[data-variant='portrait'] > .backdrop-scrim {
+      background:
+        linear-gradient(to right, var(--color-bg) 0%, transparent 28%),
+        linear-gradient(to top, var(--color-bg) 0%, transparent 18%);
+    }
+  }
+
+  /*
+   * Screenshots behind a head: blurred, scaled past the blur's soft edge,
+   * dimmed. Cards keep them sharp: card text sits below the image, on the
+   * solid end of the fade, never over the readable part.
+   */
+  .backdrop[data-variant='hero'][data-kind='screen'] > .backdrop-media img {
+    filter: blur(24px) saturate(0.8);
+    transform: scale(1.15);
+    opacity: 0.55;
+  }
+
+  /* Card hover: a slow 3% zoom, pointer devices with motion welcome only. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .backdrop[data-variant='card'] > .backdrop-media img {
+      transition: transform var(--duration-slow) var(--ease-out);
+    }
+    .group:hover .backdrop[data-variant='card'][data-kind='photo'] > .backdrop-media img {
+      transform: scale(1.03);
+    }
+  }
+
+  /* Logo plate: white in both modes (the marks are colour-on-white). */
+  .logo-plate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-plate);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 0.1);
+  }
+  .logo-plate img {
+    display: block;
+    block-size: 100%;
+    inline-size: auto;
+    max-inline-size: none;
+  }
+  .logo-plate[data-shape='wide'] {
+    border-radius: var(--radius-plate);
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+  .logo-plate[data-shape='round'] {
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+  .logo-plate[data-shape='round'] img {
+    inline-size: 100%;
+    object-fit: contain;
+  }
+}
+
+/* On the navy band the focus ring and selection use the band's own text colour. */
+@layer base {
+  [data-collaborate] {
+    --color-focus: var(--color-on-band);
   }
 }

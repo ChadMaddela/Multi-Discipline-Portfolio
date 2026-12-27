@@ -623,7 +623,7 @@ after a design review (front-end-developer agent) of where they would help.
   accounts and demo cards. Production data and storage were not touched.
   Captions say "Demo data".
 
-**D13 — Lead image, no backdrop (2026-12-14).** Chad asked whether a
+**D13 — Lead image, no backdrop (2026-12-14). Superseded by D17 (2026-12-25).** Chad asked whether a
 case study's images should play as a small carousel behind the title, like a
 streaming-service backdrop. The design review (front-end-developer agent)
 advised against it, and it is not built:
@@ -659,3 +659,53 @@ Cloud Platform, not AWS. This corrects the seed data above (Section 3, the TUP
 entry and the RCMED stack). The stack and the IT CV's skills and summary now
 name Google Cloud Platform; the experience bullet reads "to be hosted on
 Google Cloud Platform". The three AWS course credentials are unaffected.
+
+**D16 — Link previews (2026-12-25).** LinkedIn showed no thumbnail for the
+site's links: the pages had no Open Graph tags. Every page now carries
+`og:title`, `og:description` (where the page has a description), `og:url`,
+`og:image` and an X large card. A case study previews with its lead image; every
+other page, the CVs included, uses a name card (`src/assets/og/default.png`,
+rendered once from `scripts/og/card.html` with the site's fonts by
+`scripts/og/make-card.mjs`, so CI needs no browser). Images are 1200x627 JPEG,
+or the same ratio at the source's width when the source is narrower. LinkedIn
+caches previews: refresh a link once in its Post Inspector after a deploy.
+
+**D17 — "Site and Sheet" redesign (2026-12-25).** From Chad's inspiration
+images and immanuelvalencia.dev, reviewed by the designer agent; Chad
+approved the direction and its copy.
+- Palette: a cool concrete-and-navy neutral ramp (hue 250–258) replaces the
+  warm one; domain accents unchanged; a navy band colour for Let's
+  collaborate. UI face: Public Sans (OFL, self-hosted); JetBrains Mono kept for
+  code-like data (stack lists).
+- Images behind text (replaces D13): a photo is the case-study head's
+  backdrop, on the right, fading into the page under the text; the scrim is the
+  page background, and text sits only where it is at least 90% opaque. UI
+  screenshots are blurred behind the head and shown sharp just below, with an
+  "Open full size" link; a diagram never goes behind text. Project cards open
+  with their image fading into the card. /about's portrait is the head's
+  backdrop, never dimmed over the face.
+- New sections: sticky header with a Contact button; Institutional
+  engagements (organisation logos, Chad's choice over text names); Professional
+  snapshot (one figure per domain, counted from content); Research profile
+  (paper counts, venues, research projects); Explore my work (featured project
+  cards, replacing the carousel); Let's collaborate (domains with their
+  audiences, Contact and LinkedIn). The hub scrolls now; the one-viewport rule
+  is retired.
+- Shore 2 Residences is Shore Residences (Chad's correction): renamed on the
+  site and the CVs; only its location is stated, because the area and tower
+  figures came from Shore 2. The old address refreshes to the new page.
+- Chad approved the draft wording on 2026-12-27: photo alt texts, Research
+  profile labels, "Open full size", "All projects", "All publications", and
+  the Contact and LinkedIn buttons. The same day the portfolio project got two
+  screenshots of the site itself, because it had no image.
+
+**D18 — Project photos and logos (2026-12-25).** Chad has verbal confirmation
+to use the developers' marketing images and logos, and his own photos, with
+no per-image credit. This reverses D12's text-only choice for the developer
+projects. The Arillo and Maven logos are cut from their marketing images (the
+photos are cropped clear of the printed logo and copy); Glam's wordmark is part
+of its only image. Institution logos: Accenture from Wikimedia Commons; TUP,
+Ayala Land, Ortigas Land and FEU Institute of Technology from their own
+websites; SMDC cut from the Vine Residences badge Chad supplied. They are shown
+in their own colours on white plates, not recoloured. IEEE, PRC, DPWH and CHED
+marks are not used (endorsement or government seals); they stay named in text.

@@ -25,7 +25,7 @@ const cvFor = (domain: (typeof domains)[number]) => {
 };
 ---
 
-<nav aria-label="Domains">
+<nav aria-label="Domains" data-domain-index>
   <ol class="border-b border-rule lg:grid lg:grid-cols-5 lg:border-b-0">
     {domains.map((domain, index) => (
       <DomainCard domain={domain} first={index === 0} showDescription={showDescriptions} cv={cvFor(domain)} />

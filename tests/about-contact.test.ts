@@ -36,15 +36,17 @@ describe('/about', { skip }, () => {
     assert.equal(main.includes('data-bio'), owner.bio !== undefined && !isTodo(owner.bio));
   });
 
-  it('shows the portrait as the only image: self-hosted, sized, loaded first', async () => {
+  it('shows the portrait as the only described image: self-hosted, sized, loaded first', async () => {
     const { main } = await loadPage('about');
-    const images = main.match(/<img\b[^>]*>/g) ?? [];
+    // The engagement logos are captioned with their names, so their alt is empty.
+    const images = (main.match(/<img\b[^>]*>/g) ?? []).filter((img) => !/\balt(=""|(?=[\s>]))/.test(img));
     if (!owner.portrait) {
       assert.equal(images.length, 0);
       return;
     }
     assert.equal(images.length, 1);
     const [img = ''] = images;
+    assert.strictEqual(main.match(/<img\b[^>]*>/g)?.[0], img, 'the portrait is the first image');
     assert.match(main, /data-portrait/);
     assert.equal(decode(/\balt="([^"]*)"/.exec(img)?.[1] ?? ''), owner.portrait.alt);
     assert.match(img, /\bsrc="\/_astro\//);

@@ -45,18 +45,21 @@ export const projects = [
     media: [
       {
         src: 'rcmed/map.webp',
+        kind: 'screen',
         alt: 'RCMED map view: a pothole detected on Kamuning Road, pinned on satellite imagery with its kilometre marker and severity class, beside the severity and damage-category filters.',
         caption: 'Map view: each detection is plotted at its kilometre post and filtered by severity and damage category.',
         clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
       },
       {
         src: 'rcmed/detections.webp',
+        kind: 'screen',
         alt: 'RCMED media gallery: road photos from one upload batch, with the model’s pothole and crack detections boxed and scored.',
         caption: 'Media gallery: uploaded road imagery with the detection model’s boxes and confidence scores.',
         clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
       },
       {
         src: 'rcmed/architecture.webp',
+        kind: 'diagram',
         alt: 'RCMED architecture: client media flows to the React frontend and the Django REST Framework API, backed by PostgreSQL and object storage on Supabase; Celery workers, coordinated through Redis, ingest and deduplicate uploads, run YOLO inference and build reports.',
         caption: 'Architecture: Celery workers ingest and deduplicate uploads, run YOLO detection and build reports behind the Django REST API.',
         layout: 'narrow',
@@ -109,18 +112,21 @@ export const projects = [
     media: [
       {
         src: 'flashcard-system/review.webp',
+        kind: 'screen',
         alt: 'Flashcard System student view, “Learning Hub”: two multiple-choice cards on the heart, one answered “Left atrium” and rated “Confident”, each tagged with its sub-topic and mastery level.',
         caption: 'Review: students answer each card and rate their confidence; cards are tagged by sub-topic and mastery level. Demo data.',
         clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
       },
       {
         src: 'flashcard-system/student-analytics.webp',
+        kind: 'screen',
         alt: 'Flashcard System “My Learning Analytics”: cards seen, mastered and due, overall accuracy, and the number of cards at each mastery level from 0 to 5.',
         caption: 'Student analytics: cards seen, due and mastered, with the spread across mastery levels. Demo data.',
         clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
       },
       {
         src: 'flashcard-system/class-analytics.webp',
+        kind: 'screen',
         alt: 'Flashcard System teacher view, “Class Analytics”: student count, class accuracy, a table of average mastery and accuracy per sub-topic, and a PDF export button.',
         caption: 'Class analytics: teachers see mastery and accuracy per sub-topic, per student, and can export a PDF. Demo data.',
         clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-14' },
@@ -197,7 +203,24 @@ export const projects = [
       'A static Astro site with typed, schema-validated content, self-hosted fonts, no third-party requests, and a strict Content Security Policy.',
     outcome: todo('Portfolio outcome: securityheaders.com grade and Lighthouse scores once live'),
     stack: ['Astro', 'TypeScript', 'Tailwind CSS', 'Zod'],
-    media: [],
+    // Screenshots of the site itself, taken from the local build on
+    // 2026-12-27. Chad asked for a picture on this project the same day.
+    media: [
+      {
+        src: 'portfolio/projects.webp',
+        kind: 'screen',
+        alt: 'The portfolio’s Projects page in dark mode: domain filters with project counts, and project cards with screenshots of RCMED and the Flashcard System behind their titles.',
+        caption: 'Projects page, dark mode: filter by domain; each card shows its project’s image behind the title.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-27' },
+      },
+      {
+        src: 'portfolio/case-study.webp',
+        kind: 'screen',
+        alt: 'The portfolio’s Arillo case study in light mode: the title, developer and summary on the left, and an aerial photo of the estate with the Arillo logo on the right, fading into the page.',
+        caption: 'Case study, light mode: the project photo sits behind the heading and fades into the page.',
+        clearance: { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-27' },
+      },
+    ],
     // Made public by Chad on 2026-12-13 (visibility checked).
     links: [
       {
@@ -226,6 +249,16 @@ function builtProjects(): ProjectInput[] {
   const smdcEngineerScope =
     'Project Engineer on the developer’s side: coordination with clients, architects, designers and contractors, and the quality assurance protocols for the project.';
 
+  /** One cleared photo and the development's logo, when Chad supplied them. */
+  type Visuals = {
+    photo?: { src: string; alt: string; focus?: 'left' | 'center' | 'right' | 'top' | 'bottom' };
+    logo?: { src: string; shape: 'round' | 'wide' };
+  };
+  // Developers' marketing images and Chad's own photos, with his verbal
+  // confirmation to use them; no per-image credit (Chad, 2026-12-25). The
+  // Arillo and Maven logos are cut from their marketing images.
+  const photoClearance = { status: 'cleared', clearedBy: 'Chad Maddela', clearedOn: '2026-12-25' } as const;
+
   const built = (
     id: string,
     title: string,
@@ -235,6 +268,7 @@ function builtProjects(): ProjectInput[] {
     relatedExperience: string,
     featuredOrder?: number,
     summary?: string,
+    visuals: Visuals = {},
   ): ProjectInput => ({
     id,
     title,
@@ -248,7 +282,8 @@ function builtProjects(): ProjectInput[] {
     problem: todo(`${title}: project-specific problem or scope`),
     approach,
     outcome: todo(`${title}: outcome (turnover, scale, figures)`),
-    media: [],
+    media: visuals.photo ? [{ ...visuals.photo, kind: 'photo', clearance: photoClearance }] : [],
+    ...(visuals.logo ? { logo: visuals.logo } : {}),
     links: [],
     relatedExperience,
   });
@@ -265,28 +300,54 @@ function builtProjects(): ProjectInput[] {
       2,
       // Ayala Land and Inquirer coverage of the estate's launch (Dec 2023).
       '62-hectare leisure and eco-tourism estate in Nasugbu, Batangas.',
+      {
+        photo: { src: 'arillo/estate.jpg', alt: 'Aerial view of the Arillo estate: rolling grassland with a pond and scattered trees, wooded hills and a mountain range behind.', focus: 'center' },
+        logo: { src: 'logos/arillo.png', shape: 'wide' },
+      },
     ),
     built('maven-capitol-commons', 'Maven @ Capitol Commons', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', 4,
       // Ortigas Land and CTBUH Skyscraper Center listings.
-      '62-storey residential tower at Capitol Commons, Pasig City.'),
+      '62-storey residential tower at Capitol Commons, Pasig City.', {
+        photo: { src: 'maven-capitol-commons/tower.jpg', alt: 'Rendering of the Maven tower against a bright blue sky.', focus: 'top' },
+        logo: { src: 'logos/maven-capitol-commons.png', shape: 'wide' },
+      }),
     built('the-empress', 'The Empress', 'Ortigas Land Corporation', 'Project Officer', ortigasScope, 'ortigas-land', undefined,
       // Ortigas Land, Inquirer and BusinessWorld coverage.
-      '56-storey residential tower at Capitol Commons, Ortigas Center, Pasig City.'),
+      '56-storey residential tower at Capitol Commons, Ortigas Center, Pasig City.', {
+        photo: { src: 'the-empress/tower.jpg', alt: 'The Empress tower seen from street level, rising above trees beside a neighbouring tower.', focus: 'top' },
+        logo: { src: 'logos/the-empress.png', shape: 'wide' },
+      }),
     // Chad: "Vine Residences I am QA Engineer".
     built('vine-residences', 'Vine Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', 6,
       // SMDC property page and Inquirer coverage.
-      'Five residential towers on a 3.1-hectare site in Novaliches, Quezon City.'),
+      'Five residential towers on a 3.1-hectare site in Novaliches, Quezon City.', {
+        photo: { src: 'vine-residences/courtyard.jpg', alt: 'Vine Residences courtyard: landscaped gardens and a pool between the residential towers.', focus: 'center' },
+        logo: { src: 'logos/vine-residences.png', shape: 'round' },
+      }),
     // Summaries below from SMDC property pages and Inquirer/Philstar coverage
     // (2026-12-13). Tower counts are left out where sources disagree.
     built('glam-residences', 'Glam Residences', 'SM Development Corporation', 'Project Engineer', smdcEngineerScope, 'smdc-project-engineer', undefined,
-      '45-storey residential tower on EDSA in South Triangle, Quezon City.'),
+      '45-storey residential tower on EDSA in South Triangle, Quezon City.', {
+        // The Glam wordmark is part of this image; there is no separate logo.
+        photo: { src: 'glam-residences/tower.jpg', alt: 'Glam Residences tower lit at dusk, with the Glam Residences wordmark across it.', focus: 'center' },
+      }),
     built('trees-residences', 'Trees Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
-      '8.3-hectare master-planned residential community near SM City Fairview, Quezon City.'),
-    // Chad worked on Shore 2 (2026-12-13).
-    built('shore-2-residences', 'Shore 2 Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
-      // SMDC property page for Shore 2.
-      'Resort-style residences on a 9-hectare property in the Mall of Asia Complex, Pasay City.'),
+      '8.3-hectare master-planned residential community near SM City Fairview, Quezon City.', {
+        photo: { src: 'trees-residences/pool.jpg', alt: 'Trees Residences: a pool deck in front of low-rise residential buildings under a blue sky.', focus: 'center' },
+        logo: { src: 'logos/trees-residences.png', shape: 'round' },
+      }),
+    // Shore Residences, not Shore 2 (Chad corrected this 2026-12-25). Only the
+    // location is stated: SMDC's own page for it is gone, and the area and
+    // tower count in other sources disagree or describe Shore 2.
+    built('shore-residences', 'Shore Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
+      'Residential towers in the Mall of Asia Complex, Pasay City.', {
+        photo: { src: 'shore-residences/pool.jpg', alt: 'Shore Residences: a wide amenity pool between white residential towers at sunset.', focus: 'center' },
+        logo: { src: 'logos/shore-residences.png', shape: 'round' },
+      }),
     built('grass-residences', 'Grass Residences', 'SM Development Corporation', 'Quality Assurance Engineer', smdcQaScope, 'smdc-qa-engineer', undefined,
-      'Residential towers beside SM City North EDSA, linked to the mall by a covered bridgeway, Quezon City.'),
+      'Residential towers beside SM City North EDSA, linked to the mall by a covered bridgeway, Quezon City.', {
+        photo: { src: 'grass-residences/towers-night.jpg', alt: 'Grass Residences at night, seen from above: lit pools and gardens between the towers.', focus: 'center' },
+        logo: { src: 'logos/grass-residences.png', shape: 'round' },
+      }),
   ];
 }

@@ -1,0 +1,54 @@
+---
+/**
+ * Research profile: the figures behind the publication list, all counted
+ * from research.ts. No citation counts or h-index: none are in the content
+ * (add an ORCID or Scholar link to profile socials to show one). `linkToList`
+ * adds a link to the full list on /research (used on /about).
+ */
+import { getListedResearch } from '@/lib/collections';
+import { resolved } from '@/lib/todo';
+import { href } from '@/lib/url';
+
+interface Props {
+  linkToList?: boolean;
+  headingId?: string;
+}
+
+const { linkToList = false, headingId = 'research-profile-heading' } = Astro.props;
+const research = await getListedResearch();
+const publications = research.flatMap((entry) => resolved(entry.publications) ?? []);
+const published = publications.filter((p) => p.status === 'published').length;
+const accepted = publications.filter((p) => p.status === 'accepted').length;
+const venues = new Set(publications.map((p) => p.venue)).size;
+
+const facts = [
+  { label: 'Conference papers', value: String(publications.length) },
+  { label: 'Published', value: String(published) },
+  { label: 'Accepted', value: String(accepted) },
+  { label: 'Conferences', value: String(venues) },
+  { label: 'Research projects', value: String(research.length) },
+].filter((fact) => fact.value !== '0');
+---
+
+{
+  publications.length > 0 && (
+    <section aria-labelledby={headingId} data-research-profile data-domain="research" class="flex flex-col gap-6">
+      <h2 id={headingId} class="type-label text-fg-muted">Research profile</h2>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+        {facts.map((fact) => (
+          <div class="flex flex-col gap-1 border-t border-accent pt-2">
+            <dt class="type-label text-fg-muted">{fact.label}</dt>
+            <dd class="text-h3 font-medium tabular-nums">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {linkToList && (
+        <p class="type-label">
+          <a href={href('/research/#publications')} class="underline decoration-accent hover:text-accent-text">
+            All publications
+          </a>
+        </p>
+      )}
+    </section>
+  )
+}

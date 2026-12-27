@@ -2,8 +2,12 @@
 /**
  * /about (Phase 6, spec Section 2: "Full bio, timeline, downloadable CV").
  *
- *   head        the name, the hub's intent labels, the bio once approved
- *               (todo renders nothing), and the portrait beside them
+ *   head        the name, the hub's intent labels and the bio over the
+ *               portrait backdrop ("Site and Sheet"): the portrait sits on
+ *               the right and fades into the page; it is never dimmed over
+ *               the face. Without a portrait, a plain head.
+ *   then        Professional snapshot, Research profile, Institutional
+ *               engagements (with names)
  *   timeline    every shown role, newest first, whatever its domain: dates,
  *               title, organisation and place, the domains it counts for.
  *               The bullets stay on the domain pages.
@@ -11,6 +15,7 @@
  *               each group in its domain's accent; general training last
  *   education
  *   CVs         the four CVs: preview, PDF and Word
+ *   Let's collaborate
  *
  * Everything comes from the content layer; a section with nothing to show
  * is left out.
@@ -20,8 +25,12 @@ import CredentialList from '@/components/domain/CredentialList.astro';
 import EducationList from '@/components/domain/EducationList.astro';
 import DomainTag from '@/components/DomainTag.astro';
 import Maybe from '@/components/Maybe.astro';
-import MediaImage from '@/components/MediaImage.astro';
+import Backdrop from '@/components/Backdrop.astro';
 import PageHead from '@/components/PageHead.astro';
+import Collaborate from '@/components/sections/Collaborate.astro';
+import Engagements from '@/components/sections/Engagements.astro';
+import ResearchProfile from '@/components/sections/ResearchProfile.astro';
+import Snapshot from '@/components/sections/Snapshot.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCredentialGroup, getDomains, getEducation, getProfile, getTimeline } from '@/lib/collections';
 import { CV_SLUGS, CV_SPECS, cvFileName } from '@/lib/cv';
@@ -68,30 +77,50 @@ const linkClass = 'inline-flex py-1 text-fg underline decoration-accent decorati
 
 <BaseLayout title={`About · ${name}`}>
   <div class="mx-auto flex w-full max-w-page flex-col px-gutter">
-    <PageHead label="About" title={name}>
-      {intents.length > 0 && <p class="font-ui text-meta text-fg-muted">{intents.join(' · ')}</p>}
-      <Maybe value={profile.bio}>
-        {(paragraphs: string[]) => (
-          <div data-bio class="flex max-w-measure flex-col gap-4 text-lead">
-            {paragraphs.map((paragraph) => (
-              <p>{paragraph}</p>
-            ))}
-          </div>
-        )}
-      </Maybe>
-      {
-        profile.portrait && (
-          <div slot="aside" data-portrait class="border border-rule">
-            <MediaImage
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              sizes="(min-width: 1024px) 20rem, 50vw"
-              priority
-            />
-          </div>
-        )
-      }
-    </PageHead>
+    {
+      profile.portrait ? (
+        <div data-portrait class="pt-8 lg:pt-12">
+          <Backdrop variant="portrait" image={{ ...profile.portrait, focus: 'top' }} priority>
+            <div class="flex flex-col gap-4 pb-10 md:w-1/2 md:py-12">
+              <p aria-hidden="true" class="type-label flex items-center gap-3 text-accent-text">
+                <span class="w-8 border-t-2 border-accent" />
+                About
+              </p>
+              <h1 class="text-h1 font-medium">{name}</h1>
+              {intents.length > 0 && <p class="font-ui text-meta">{intents.join(' · ')}</p>}
+              <Maybe value={profile.bio}>
+                {(paragraphs: string[]) => (
+                  <div data-bio class="flex max-w-measure flex-col gap-4 text-lead">
+                    {paragraphs.map((paragraph) => (
+                      <p>{paragraph}</p>
+                    ))}
+                  </div>
+                )}
+              </Maybe>
+            </div>
+          </Backdrop>
+        </div>
+      ) : (
+        <PageHead label="About" title={name}>
+          {intents.length > 0 && <p class="font-ui text-meta text-fg-muted">{intents.join(' · ')}</p>}
+          <Maybe value={profile.bio}>
+            {(paragraphs: string[]) => (
+              <div data-bio class="flex max-w-measure flex-col gap-4 text-lead">
+                {paragraphs.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+            )}
+          </Maybe>
+        </PageHead>
+      )
+    }
+
+    <div class="flex flex-col gap-16 py-16 lg:gap-24">
+      <Snapshot />
+      <ResearchProfile linkToList />
+      <Engagements captions />
+    </div>
 
     {
       roles.length > 0 && (
@@ -193,5 +222,9 @@ const linkClass = 'inline-flex py-1 text-fg underline decoration-accent decorati
         }
       </ul>
     </DomainSection>
+
+    <div class="pt-8 pb-section">
+      <Collaborate />
+    </div>
   </div>
 </BaseLayout>

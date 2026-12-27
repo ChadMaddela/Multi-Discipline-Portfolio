@@ -220,10 +220,10 @@ export const experience = [
       'Oversaw the adherence to safety regulations by monitoring quality control procedures.',
       "Managed fit-out repairs conducted by a diverse team of contractors, ensuring that all work met the company's standards.",
       // Scope from Chad, 2026-12-13 (approved 2026-12-13).
-      'Conducted daily quality assurance inspections of all units, amenities, parking and equipment across the five towers of Vine Residences, Towers 4 and 5 of Grass Residences (Fern Residences) and, with five other engineers, Towers C and D of Shore 2 Residences, pinpointing problems and inconsistencies.',
+      'Conducted daily quality assurance inspections of all units, amenities, parking and equipment across the five towers of Vine Residences, Towers 4 and 5 of Grass Residences (Fern Residences) and, with five other engineers, Towers C and D of Shore Residences, pinpointing problems and inconsistencies.',
       'Efficiently collaborated with the turnover team during the handover of approved units to unit owners, streamlining the process for maximum efficiency.',
     ],
-    projects: ['Vine Residences', 'Trees Residences', 'Shore 2 Residences', 'Grass Residences'], // Shore 2 per Chad, 2026-12-13
+    projects: ['Vine Residences', 'Trees Residences', 'Shore Residences', 'Grass Residences'], // Shore Residences, not Shore 2 (Chad, 2026-12-25)
     // Chad, 2026-12-13: Vine is the main project of his SMDC experience.
     mainProject: 'Vine Residences',
   },
